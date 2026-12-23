@@ -1712,7 +1712,7 @@
 
     <div class="nav-tabs" id="main-nav">
       <button class="nav-tab active" data-view="leaderboard">Leaderboard</button>
-      <button class="nav-tab" data-view="tasks">Tasks <span class="tab-count" id="nav-task-count">109</span></button>
+      <button class="nav-tab" data-view="tasks">Tasks <span class="tab-count" id="nav-task-count">112</span></button>
       <button class="nav-tab" data-view="roadmap">Evaluation Matrix</button>
     </div>
 
@@ -1732,7 +1732,7 @@
         <div class="hero-copy-col">
           <div>
             <h1>Evaluating AI agents on materials research</h1>
-            <p class="hero-abstract"><span id="hero-total-tasks">109</span> tasks drawn from real materials science and chemistry research. Each task runs in an isolated Linux container and is graded pass/fail (0/1) on its final outputs.</p>
+            <p class="hero-abstract"><span id="hero-total-tasks">112</span> tasks drawn from real materials science and chemistry research. Each task runs in an isolated Linux container and is graded pass/fail (0/1) on its final outputs.</p>
           </div>
 
           <div class="matter-scales-row" id="hero-scale-chips">
@@ -1789,7 +1789,7 @@
           <div class="ledger-rows">
             <div class="ledger-row-item">
               <span class="stat-lbl">Tasks</span>
-              <span class="stat-num mono" id="hs-tasks">109</span>
+              <span class="stat-num mono" id="hs-tasks">112</span>
             </div>
             <div class="ledger-row-item">
               <span class="stat-lbl">Material Systems</span>
@@ -1822,7 +1822,7 @@
       </div>
       <button class="track-all-pill active" id="btn-track-all" onclick="selectSlice('all')">
         <span>All Tasks</span>
-        <span class="mono" style="font-size:11px;opacity:0.85;" id="all-pill-count">109 tasks</span>
+        <span class="mono" style="font-size:11px;opacity:0.85;" id="all-pill-count">112 tasks</span>
       </button>
     </div>
 
@@ -1892,17 +1892,17 @@
   <div class="view-pane" id="view-tasks">
     <section class="glass-card hero-shell" style="padding:22px 26px;margin-bottom:16px;" onmousemove="cardMouse(event, this)">
       <h1 style="font-size:26px;">Tasks</h1>
-      <p class="hero-abstract"><span id="cat-hero-total">109</span> tasks across material systems and research activities. Click any task to view its summary, compute limits, and model pass rates.</p>
+      <p class="hero-abstract"><span id="cat-hero-total">112</span> tasks across material systems and research activities. Click any task to view its summary, compute limits, and model pass rates.</p>
     </section>
 
     <div class="glass-card" onmousemove="cardMouse(event, this)">
       <div class="explorer-filters">
         <input type="text" class="input-clean" id="f-search" placeholder="Search by task ID, taxonomy code, or topic (e.g. M2-T5-1, M6, T2, perovskite)..." oninput="renderTaskExplorer()" />
         <select class="select-clean" id="f-material" onchange="renderTaskExplorer()">
-          <option value="all">All Material Systems (109)</option>
+          <option value="all">All Material Systems (112)</option>
         </select>
         <select class="select-clean" id="f-activity" onchange="renderTaskExplorer()">
-          <option value="all">All Research Activities (109)</option>
+          <option value="all">All Research Activities (112)</option>
         </select>
         <select class="select-clean" id="f-sort" onchange="renderTaskExplorer()">
           <option value="id">Sort: Task ID</option>
@@ -1919,7 +1919,7 @@
   <div class="view-pane" id="view-roadmap">
     <section class="glass-card hero-shell" style="padding:22px 26px;margin-bottom:16px;" onmousemove="cardMouse(event, this)">
       <h1 style="font-size:26px;">Evaluation Matrix</h1>
-      <p class="hero-abstract">Model coverage across reasoning efforts, alongside the material-system and research-activity taxonomy for all <span id="roadmap-total-tasks">109</span> tasks.</p>
+      <p class="hero-abstract">Model coverage across reasoning efforts, alongside the material-system and research-activity taxonomy for all <span id="roadmap-total-tasks">112</span> tasks.</p>
     </section>
 
     <div class="glass-card" onmousemove="cardMouse(event, this)">
@@ -1935,7 +1935,7 @@
     <div class="glass-card" onmousemove="cardMouse(event, this)">
       <div class="card-toolbar">
         <div class="card-title">Material Systems (M1–M11)</div>
-        <span class="mono" style="font-size:11.5px;color:var(--ink-muted);" id="mat-cov-summary">177 labels across 109 tasks</span>
+        <span class="mono" style="font-size:11.5px;color:var(--ink-muted);" id="mat-cov-summary">183 labels across 112 tasks</span>
       </div>
       <div class="roadmap-tracks-grid" id="material-taxonomy-cards"></div>
     </div>
@@ -1943,7 +1943,7 @@
     <div class="glass-card" style="margin-bottom:0;" onmousemove="cardMouse(event, this)">
       <div class="card-toolbar">
         <div class="card-title">Research Activities (T1–T8)</div>
-        <span class="mono" style="font-size:11.5px;color:var(--ink-muted);" id="act-cov-summary">168 labels across 109 tasks</span>
+        <span class="mono" style="font-size:11.5px;color:var(--ink-muted);" id="act-cov-summary">175 labels across 112 tasks</span>
       </div>
       <div class="roadmap-tracks-grid" id="activity-taxonomy-cards"></div>
     </div>

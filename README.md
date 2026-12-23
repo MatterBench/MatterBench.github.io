@@ -1,6 +1,6 @@
 # MatterBench Leaderboard
 
-Public read-only static leaderboard for **MatterBench** — evaluating autonomous scientific agents on 109 finalized research workflows spanning 11 material systems (`M1–M11`) and 8 research activities (`T1–T8`) under strict **Outcome-Only 0/1** verification.
+Public read-only static leaderboard for **MatterBench** — evaluating autonomous scientific agents on 112 finalized research workflows spanning 11 material systems (`M1–M11`) and 8 research activities (`T1–T8`) under strict **Outcome-Only 0/1** verification.
 
 ## Features
 
