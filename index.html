@@ -1873,7 +1873,7 @@
     <div class="glass-card" onmousemove="cardMouse(event, this)">
       <div class="card-toolbar">
         <div class="card-title">Material Systems (M1–M11)</div>
-        <span class="mono" style="font-size:11.5px;color:var(--ink-muted);" id="mat-cov-summary">109 primary · 177 all labels</span>
+        <span class="mono" style="font-size:11.5px;color:var(--ink-muted);" id="mat-cov-summary">177 labels across 109 tasks</span>
       </div>
       <div class="roadmap-tracks-grid" id="material-taxonomy-cards"></div>
     </div>
@@ -1881,7 +1881,7 @@
     <div class="glass-card" style="margin-bottom:0;" onmousemove="cardMouse(event, this)">
       <div class="card-toolbar">
         <div class="card-title">Research Activities (T1–T8)</div>
-        <span class="mono" style="font-size:11.5px;color:var(--ink-muted);" id="act-cov-summary">109 primary · 168 all labels</span>
+        <span class="mono" style="font-size:11.5px;color:var(--ink-muted);" id="act-cov-summary">168 labels across 109 tasks</span>
       </div>
       <div class="roadmap-tracks-grid" id="activity-taxonomy-cards"></div>
     </div>
@@ -2128,8 +2128,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { closeModal
 function tasksForSlice(sliceCode = ACTIVE_SLICE) {
   if (!STATE) return [];
   if (sliceCode === "all") return STATE.tasks;
-  if (sliceCode.startsWith("M")) return STATE.tasks.filter(t => t.primary_material === sliceCode);
-  if (sliceCode.startsWith("T")) return STATE.tasks.filter(t => t.primary_activity === sliceCode);
+  if (sliceCode.startsWith("M")) return STATE.tasks.filter(t => (t.material_tags || [t.primary_material]).includes(sliceCode));
+  if (sliceCode.startsWith("T")) return STATE.tasks.filter(t => (t.rnd_tags || [t.primary_activity]).includes(sliceCode));
   return STATE.tasks;
 }
 
@@ -2228,7 +2228,7 @@ function renderTopMeta() {
   if (matSel) {
     const prev = matSel.value || "all";
     matSel.innerHTML = `<option value="all">All Material Systems (${STATE.total_tasks})</option>` +
-      mats.map(m => `<option value="${esc(m.code)}">${esc(m.code)} · ${esc(m.name)} (${m.count})</option>`).join("");
+      mats.map(m => `<option value="${esc(m.code)}">${esc(m.code)} · ${esc(m.name)} (${m.all_count})</option>`).join("");
     if ([...matSel.options].some(o => o.value === prev)) matSel.value = prev;
   }
 
@@ -2236,7 +2236,7 @@ function renderTopMeta() {
   if (actSel) {
     const prev = actSel.value || "all";
     actSel.innerHTML = `<option value="all">All Research Activities (${STATE.total_tasks})</option>` +
-      acts.map(a => `<option value="${esc(a.code)}">${esc(a.code)} · ${esc(a.name)} (${a.count})</option>`).join("");
+      acts.map(a => `<option value="${esc(a.code)}">${esc(a.code)} · ${esc(a.name)} (${a.all_count})</option>`).join("");
     if ([...actSel.options].some(o => o.value === prev)) actSel.value = prev;
   }
 
@@ -2262,7 +2262,7 @@ function renderTaxonomyStrip() {
   wrap.innerHTML = items.map(it => {
     const isAct = ACTIVE_SLICE === it.code;
     const acc = it.accent || "#9BF0E1";
-    const subCount = it.all_count > it.count ? `${it.count} primary · ${it.all_count} total` : `${it.count} primary`;
+    const subCount = fmtTasks(it.all_count);
     return `
       <button class="tax-card ${isAct ? "active" : ""}" onclick="selectSlice('${esc(it.code)}')" onmousemove="cardMouse(event, this)">
         <div>
@@ -2289,7 +2289,7 @@ function selectSlice(code) {
     const hit = mats.find(x => x.code === code) || acts.find(x => x.code === code);
     if (hit && hit.specimen) setSpecimenMode(hit.specimen);
     if (hit) {
-      document.getElementById("lb-scope-title").textContent = `${hit.code}: ${hit.name} (${fmtTasks(hit.count)})`;
+      document.getElementById("lb-scope-title").textContent = `${hit.code}: ${hit.name} (${fmtTasks(hit.all_count)})`;
     }
   }
   renderTaxonomyStrip();
@@ -2580,8 +2580,8 @@ function renderCapabilityMatrix(profiles, items, label) {
     },
     ...items.map(it => ({
       title: it.code,
-      subTitle: `${it.name.split(" ")[0]} · ${it.count}`,
-      fullTitle: `${it.code}: ${it.name} (${it.count} primary)`,
+      subTitle: `${it.name.split(" ")[0]} · ${it.all_count}`,
+      fullTitle: `${it.code}: ${it.name} (${fmtTasks(it.all_count)}, multi-label)`,
       val: p => { const s = scopedProfileStats(p, it.code); return s ? s.meanScore : null; },
       sub: p => { const s = scopedProfileStats(p, it.code); return s ? `${s.fullCountLabel}/${s.n}` : "—"; },
     })),
@@ -2634,7 +2634,7 @@ function renderCapabilityMatrix(profiles, items, label) {
       </table>
     </div>
     <div class="cap-scale-legend">
-      <span>${esc(label)} · 0/1 pass rate (0–100% · ★ Column leader)</span>
+      <span>${esc(label)} · Soft-label 0/1 pass rate (0–100% · ★ Column leader)</span>
       <div style="display:flex;align-items:center;gap:8px;">
         <span>0%</span>
         <div class="crameri-ramp"></div>
@@ -2690,7 +2690,7 @@ function renderCapabilityChart() {
           <span class="serif" style="font-weight:600;color:var(--ink);font-size:13.5px;">${esc(it.code)} · ${esc(it.name)}</span>
           <span style="display:inline-flex;align-items:center;gap:6px;">
             ${winner ? `<span class="leader-crown">★ ${esc(winner.p.base_model)}</span>` : ""}
-            <span class="mono" style="font-size:10.5px;color:var(--ink-muted);">${fmtTasks(it.count)}</span>
+            <span class="mono" style="font-size:10.5px;color:var(--ink-muted);">${fmtTasks(it.all_count)}</span>
           </span>
         </div>
         <div>${lines || `<span style="font-size:11.5px;color:var(--ink-muted);">Evaluation in progress</span>`}</div>
@@ -2891,6 +2891,9 @@ function renderTaskExplorer() {
 
   document.getElementById("f-count-lbl").textContent = fmtTasks(list.length);
 
+  const matNameByCode = Object.fromEntries(((STATE.taxonomy && STATE.taxonomy.materials) || []).map(x => [x.code, x.name]));
+  const actNameByCode = Object.fromEntries(((STATE.taxonomy && STATE.taxonomy.activities) || []).map(x => [x.code, x.name]));
+
   document.getElementById("task-explorer-list").innerHTML = list.map(({ t, trials }) => {
     const sortedTrials = trials.slice().sort((a, b) => b.score - a.score);
     const pills = sortedTrials.map(tr => {
@@ -2903,13 +2906,18 @@ function renderTaskExplorer() {
       </span>`;
     }).join("");
 
+    const mTags = t.material_tags && t.material_tags.length ? t.material_tags : [t.primary_material];
+    const aTags = t.rnd_tags && t.rnd_tags.length ? t.rnd_tags : [t.primary_activity];
+    const mNames = mTags.map(c => matNameByCode[c] || t.material_label).join(", ");
+    const aNames = aTags.map(c => actNameByCode[c] || t.rnd_label).join(", ");
+
     return `
       <div class="task-list-row" onclick="openTaskModal('${esc(t.slug)}')">
         <div>
           <div class="t-code">${esc(t.task_code)}</div>
           <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
-            ${(t.material_tags || []).map((c, i) => `<span class="${i === 0 ? 'tax-pill-mat' : 'tax-pill-mat-sec'}" title="${i === 0 ? esc(t.material_label) : 'Additional material label'}">${i === 0 ? esc(c) : '+' + esc(c)}</span>`).join("")}
-            ${(t.rnd_tags || []).map((c, i) => `<span class="${i === 0 ? 'tax-pill-act' : 'tax-pill-act-sec'}" title="${i === 0 ? esc(t.rnd_label) : 'Additional activity label'}">${i === 0 ? esc(c) : '+' + esc(c)}</span>`).join("")}
+            ${mTags.map(c => `<span class="tax-pill-mat" title="${esc(matNameByCode[c] || c)}">${esc(c)}</span>`).join("")}
+            ${aTags.map(c => `<span class="tax-pill-act" title="${esc(actNameByCode[c] || c)}">${esc(c)}</span>`).join("")}
           </div>
         </div>
         <div>
@@ -2917,8 +2925,8 @@ function renderTaskExplorer() {
           <div class="t-desc">${esc(t.description)}</div>
         </div>
         <div style="font-size:12px;color:var(--ink-secondary);">
-          <div style="color:var(--ink-secondary);font-weight:500;font-size:11.8px;">${esc(t.material_label)}</div>
-          <div style="color:var(--ink-muted);font-size:11.2px;margin-top:2px;">${esc(t.rnd_label)}</div>
+          <div style="color:var(--ink-secondary);font-weight:500;font-size:11.8px;">${esc(mNames)}</div>
+          <div style="color:var(--ink-muted);font-size:11.2px;margin-top:2px;">${esc(aNames)}</div>
           <div class="mono" style="color:var(--ink-faint);font-size:10.5px;margin-top:4px;">${t.cpus} vCPU · ${Math.round(t.memory_mb / 1024)} GB · ${Math.round(t.timeout_sec / 60)}m</div>
         </div>
         <div class="score-pills-wrap">
@@ -2972,43 +2980,66 @@ function renderRoadmapView() {
 
   const mats = (STATE.taxonomy && STATE.taxonomy.materials) || [];
   const acts = (STATE.taxonomy && STATE.taxonomy.activities) || [];
+  const maxMatAll = Math.max(1, ...mats.map(x => Number(x.all_count || 0)));
+  const maxActAll = Math.max(1, ...acts.map(x => Number(x.all_count || 0)));
   document.getElementById("mat-cov-summary").textContent =
-    `${STATE.total_tasks} primary · ${STATE.taxonomy.total_material_labels} all labels · ${STATE.taxonomy.multilabel_material_tasks} multi-label`;
+    `${STATE.taxonomy.total_material_labels} labels across ${STATE.total_tasks} tasks · ${STATE.taxonomy.multilabel_material_tasks} multi-material`;
   document.getElementById("act-cov-summary").textContent =
-    `${STATE.total_tasks} primary · ${STATE.taxonomy.total_activity_labels} all labels · ${STATE.taxonomy.multilabel_activity_tasks} multi-label`;
+    `${STATE.taxonomy.total_activity_labels} labels across ${STATE.total_tasks} tasks · ${STATE.taxonomy.multilabel_activity_tasks} multi-activity`;
 
-  document.getElementById("material-taxonomy-cards").innerHTML = mats.map(m => `
+  document.getElementById("material-taxonomy-cards").innerHTML = mats.map(m => {
+    const pct = (100 * m.all_count / STATE.total_tasks).toFixed(1);
+    const barW = Math.max(5, Math.round(100 * m.all_count / maxMatAll));
+    return `
     <div style="border:1px solid var(--border-subtle);border-radius:14px;padding:14px 16px;background:rgba(14,13,12,0.55);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
         <span class="tax-code-chip" style="color:${m.accent};border-color:${m.accent}44;">${esc(m.code)}</span>
-        <span class="cov-chip cov-done">${m.count} primary · ${m.all_count} all</span>
+        <span class="cov-chip cov-done">${fmtTasks(m.all_count)} (${pct}%)</span>
       </div>
       <div class="tax-group-lbl">${esc(m.group)}</div>
       <div class="serif" style="font-weight:600;font-size:15.5px;color:var(--ink);">${esc(m.name)}</div>
-      <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;line-height:1.45;">${esc(m.scope)}</div>
-    </div>`).join("");
+      <div style="height:4px;border-radius:999px;background:rgba(255,252,240,0.08);margin:8px 0 6px;overflow:hidden;">
+        <div style="width:${barW}%;height:100%;background:${m.accent};border-radius:999px;opacity:0.85;"></div>
+      </div>
+      <div style="font-size:12px;color:var(--ink-muted);line-height:1.45;">${esc(m.scope)}</div>
+    </div>`;
+  }).join("");
 
-  document.getElementById("activity-taxonomy-cards").innerHTML = acts.map(a => `
+  document.getElementById("activity-taxonomy-cards").innerHTML = acts.map(a => {
+    const pct = (100 * a.all_count / STATE.total_tasks).toFixed(1);
+    const barW = Math.max(5, Math.round(100 * a.all_count / maxActAll));
+    return `
     <div style="border:1px solid var(--border-subtle);border-radius:14px;padding:14px 16px;background:rgba(14,13,12,0.55);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
         <span class="tax-code-chip" style="color:${a.accent};border-color:${a.accent}44;">${esc(a.code)}</span>
-        <span class="cov-chip cov-part">${a.count} primary · ${a.all_count} all</span>
+        <span class="cov-chip cov-part">${fmtTasks(a.all_count)} (${pct}%)</span>
       </div>
       <div class="tax-group-lbl">${esc(a.group)}</div>
       <div class="serif" style="font-weight:600;font-size:15.5px;color:var(--ink);">${esc(a.name)}</div>
-      <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;line-height:1.45;">${esc(a.scope)}</div>
-    </div>`).join("");
+      <div style="height:4px;border-radius:999px;background:rgba(255,252,240,0.08);margin:8px 0 6px;overflow:hidden;">
+        <div style="width:${barW}%;height:100%;background:${a.accent};border-radius:999px;opacity:0.85;"></div>
+      </div>
+      <div style="font-size:12px;color:var(--ink-muted);line-height:1.45;">${esc(a.scope)}</div>
+    </div>`;
+  }).join("");
 }
 
 function openTaskModal(slug) {
   const t = (STATE.tasks || []).find(x => x.slug === slug);
   if (!t) return;
-  document.getElementById("md-kicker").textContent = `${t.task_code} · ${t.primary_material} (${t.material_label}) · ${t.primary_activity} (${t.rnd_label})`;
+  const matNameByCode = Object.fromEntries(((STATE.taxonomy && STATE.taxonomy.materials) || []).map(x => [x.code, x.name]));
+  const actNameByCode = Object.fromEntries(((STATE.taxonomy && STATE.taxonomy.activities) || []).map(x => [x.code, x.name]));
+  const mTags = t.material_tags && t.material_tags.length ? t.material_tags : [t.primary_material];
+  const aTags = t.rnd_tags && t.rnd_tags.length ? t.rnd_tags : [t.primary_activity];
+  const mFull = mTags.map(c => `${c} (${matNameByCode[c] || t.material_label})`).join(" · ");
+  const aFull = aTags.map(c => `${c} (${actNameByCode[c] || t.rnd_label})`).join(" · ");
+
+  document.getElementById("md-kicker").textContent = `${t.task_code} · ${mTags.join(", ")} · ${aTags.join(", ")}`;
   document.getElementById("md-title").textContent = t.title;
   document.getElementById("md-env-meta").innerHTML =
     `<div><b>Task ID:</b> <span class="mono">${esc(t.task_code)}</span></div>
-     <div><b>Material System:</b> ${esc(t.primary_material)} — ${esc(t.material_label)} (${(t.material_tags || []).join(" | ")})</div>
-     <div><b>Research Activity:</b> ${esc(t.primary_activity)} — ${esc(t.rnd_label)} (${(t.rnd_tags || []).join(" | ")})</div>
+     <div><b>Material Systems:</b> ${esc(mFull)}</div>
+     <div><b>Research Activities:</b> ${esc(aFull)}</div>
      <div><b>Resources:</b> ${t.cpus} vCPU · ${Math.round(t.memory_mb / 1024)} GB RAM · ${Math.round(t.timeout_sec / 60)} min limit</div>
      <div><b>Software Stack:</b> ${t.closed_tools.length ? esc(t.closed_tools.join(", ")) : "Open-Source Scientific Stack"}</div>`;
 
@@ -3042,10 +3073,10 @@ function openTaskModal(slug) {
   document.getElementById("md-problem-body").innerHTML = `
     <h2>Task Summary</h2>
     <p>${esc(t.description)}</p>
-    <h2>Taxonomy Assignment</h2>
+    <h2>Taxonomy Labels</h2>
     <ul>
-      <li><strong>Primary Material System:</strong> <code>${esc(t.primary_material)}</code> — ${esc(t.material_label)} (All applicable: <code>${esc((t.material_tags || []).join(" | "))}</code>)</li>
-      <li><strong>Primary Research Activity:</strong> <code>${esc(t.primary_activity)}</code> — ${esc(t.rnd_label)} (All applicable: <code>${esc((t.rnd_tags || []).join(" | "))}</code>)</li>
+      <li><strong>Material Systems:</strong> ${mTags.map(c => `<code>${esc(c)}</code> ${esc(matNameByCode[c] || t.material_label)}`).join(" · ")}</li>
+      <li><strong>Research Activities:</strong> ${aTags.map(c => `<code>${esc(c)}</code> ${esc(actNameByCode[c] || t.rnd_label)}`).join(" · ")}</li>
     </ul>
     <div style="margin-top:16px;padding:12px 14px;border-radius:10px;border:1px solid rgba(224,174,52,0.35);background:rgba(224,174,52,0.08);font-size:12.5px;line-height:1.6;color:var(--ink-secondary);">
       <strong style="color:#F2C96B;">Anti-Contamination Policy:</strong>
