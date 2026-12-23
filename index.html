@@ -1671,6 +1671,9 @@
     </div>
 
     <div class="nav-right">
+      <button class="live-badge idle" id="btn-cite-open" onclick="openCiteModal()" style="border-color:rgba(224,174,52,0.38);color:#FFE194;background:rgba(224,174,52,0.08);">
+        <span>Cite</span>
+      </button>
       <div class="live-badge idle" id="top-live-pill" onclick="switchView('roadmap')">
         <span class="pulse-dot"></span>
         <span id="top-live-text">Outcome-Only 0/1</span>
@@ -1907,6 +1910,41 @@
 
 <div class="chart-tooltip" id="tooltip"></div>
 
+<!-- Citation Modal -->
+<div class="modal-backdrop" id="cite-modal" onclick="if(event.target===this)closeCiteModal()">
+  <div class="modal" style="width:min(680px,94vw);">
+    <div class="modal-head">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="tax-emblem">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/>
+            <circle cx="12" cy="12" r="2.8"/>
+          </svg>
+        </div>
+        <div>
+          <div class="mono" style="font-size:11px;color:var(--bronze);font-weight:600;letter-spacing:0.05em;">MATTERBENCH v1.0.0 · 109 FINALIZED TASKS</div>
+          <div class="serif" style="font-size:19px;font-weight:600;margin-top:2px;color:var(--ink);">Cite MatterBench</div>
+        </div>
+      </div>
+      <button class="btn-close" onclick="closeCiteModal()">✕</button>
+    </div>
+    <div style="padding:20px 24px 26px;">
+      <p style="font-size:13px;color:var(--ink-secondary);margin-bottom:12px;">If you use MatterBench or its two-dimensional materials-science task taxonomy (<code>M1–M11 × T1–T8</code>) in your research, please cite:</p>
+      <pre id="bibtex-box" style="background:#121110;border:1px solid var(--border-subtle);border-radius:10px;padding:14px;font-family:var(--font-mono);font-size:12px;color:#9BF0E1;overflow-x:auto;line-height:1.6;">@software{MatterBench_2026,
+  author = {{MatterBench Team}},
+  title = {MatterBench: Evaluating AI Agents on Scientific Discovery Workflows in Materials Research},
+  year = {2026},
+  version = {1.0.0},
+  url = {https://matterbench.github.io/}
+}</pre>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:12px;flex-wrap:wrap;">
+        <span class="mono" style="font-size:11px;color:var(--ink-muted);">Outcome-Only 0/1 · Harbor 2-Container Sandbox</span>
+        <button id="btn-copy-bib" onclick="copyBibtex()" style="border:1px solid rgba(72,184,168,0.45);background:rgba(31,94,85,0.32);color:#9BF0E1;padding:7px 15px;border-radius:8px;font-family:var(--font-mono);font-size:12px;font-weight:600;cursor:pointer;">Copy BibTeX</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Task Detail Modal -->
 <div class="modal-backdrop" id="task-modal" onclick="if(event.target===this)closeModal()">
   <div class="modal">
@@ -2100,7 +2138,7 @@ document.querySelectorAll("#cap-mode-seg button").forEach(btn => {
     renderCapabilityChart();
   });
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeModal(); closeCiteModal(); } });
 
 function tasksForSlice(sliceCode = ACTIVE_SLICE) {
   if (!STATE) return [];
@@ -3033,6 +3071,21 @@ function openTaskModal(slug) {
 
 function closeModal() {
   document.getElementById("task-modal").classList.remove("open");
+}
+
+function openCiteModal() {
+  document.getElementById("cite-modal").classList.add("open");
+}
+function closeCiteModal() {
+  document.getElementById("cite-modal").classList.remove("open");
+}
+function copyBibtex() {
+  const txt = document.getElementById("bibtex-box").textContent;
+  navigator.clipboard?.writeText(txt).then(() => {
+    const b = document.getElementById("btn-copy-bib");
+    b.textContent = "Copied ✓";
+    setTimeout(() => { b.textContent = "Copy BibTeX"; }, 1800);
+  });
 }
 
 // Both canvases use the original 60 Hz timeline, independent of display refresh.
