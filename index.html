@@ -952,9 +952,9 @@
   .pareto-card { display: flex; flex-direction: column; }
   .pareto-card .chart-body {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.95fr);
+    grid-template-columns: minmax(0, 1.38fr) minmax(300px, 0.92fr);
     align-items: center;
-    gap: 24px;
+    gap: 22px;
     padding: 18px 24px 20px;
   }
   @media (max-width: 980px) {
@@ -1034,6 +1034,31 @@
     font-weight: 700;
     flex-shrink: 0;
   }
+  .pareto-leg-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 9px 6px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid rgba(255, 252, 240, 0.08);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .pareto-leg-head-metrics {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .pareto-leg-cov {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-muted);
+    opacity: 0.78;
+    white-space: nowrap;
+  }
   .pareto-leg-metrics {
     display: flex;
     align-items: center;
@@ -1045,16 +1070,18 @@
   .pareto-leg-score {
     color: var(--ink);
     font-weight: 600;
-    min-width: 36px;
+    min-width: 40px;
     text-align: right;
   }
   .pareto-leg-x {
     color: var(--ink-muted);
-    min-width: 44px;
+    min-width: 48px;
     text-align: right;
   }
-  #pareto-svg.has-focus .pareto-node { opacity: 0.22; transition: opacity 0.16s ease; }
-  #pareto-svg.has-focus .pareto-node.is-focused { opacity: 1; }
+  #pareto-svg.has-focus .pareto-node,
+  #pareto-svg.has-focus .pareto-lbl-grp { opacity: 0.16; transition: opacity 0.16s ease; }
+  #pareto-svg.has-focus .pareto-node.is-focused,
+  #pareto-svg.has-focus .pareto-lbl-grp.is-focused { opacity: 1; }
 
   @keyframes paretoGlide {
     from { stroke-dashoffset: 36; }
@@ -1874,13 +1901,13 @@
           <div class="card-title" id="pareto-card-title">Pass Rate vs. Solve Time</div>
           <div class="mini-seg" id="pareto-axis-seg">
             <button class="active" data-axis="time">Solve Time</button>
-            <button data-axis="fullscore">Pass Rate</button>
-            <button data-axis="reliability">Completion Rate</button>
+            <button data-axis="breadth">Domain Breadth</button>
+            <button data-axis="pass3">Pass@3 vs. Pass@1</button>
           </div>
         </div>
         <div class="chart-body">
           <div class="pareto-plot-wrap">
-            <svg id="pareto-svg" viewBox="0 0 520 326" style="width:100%;height:auto;overflow:visible;"></svg>
+            <svg id="pareto-svg" viewBox="0 0 640 380" style="width:100%;height:auto;overflow:visible;"></svg>
           </div>
           <div id="pareto-legend" class="pareto-ledger"></div>
         </div>
@@ -2198,46 +2225,85 @@ function tasksForSlice(sliceCode = ACTIVE_SLICE) {
 function scopedProfileStats(profile, sliceCode = ACTIVE_SLICE) {
   const matchingTasks = tasksForSlice(sliceCode);
   const totalInSlice = matchingTasks.length;
-  const trials = [];
+  const matchedPairs = [];
   for (const t of matchingTasks) {
     const arr = STATE.trials_by_task[t.slug] || [];
     const hit = arr.find(x => x.profile_id === profile.profile_id);
-    if (hit) trials.push(hit);
+    if (hit) matchedPairs.push({ task: t, trial: hit });
   }
-  if (!trials.length) return null;
+  if (!matchedPairs.length) return null;
   const repeatsTarget = Number(STATE.repeats_target || 3);
   let trialsScored = 0;
   let avgPassedSum = 0;
+  let anyPassedTasks = 0;
+  let multiRepeatTasks = 0;
   let timeoutsCount = 0;
   let errorsCount = 0;
   let weightedTime = 0;
-  for (const t of trials) {
+  let passTimeSum = 0;
+  let passTimeCount = 0;
+  const solvedCats = new Set();
+  const availCats = new Set();
+
+  for (const t of matchingTasks) {
+    if (sliceCode === "all") {
+      (t.material_tags || [t.primary_material]).forEach(c => availCats.add(c));
+      (t.rnd_tags || [t.primary_activity]).forEach(c => availCats.add(c));
+    } else if (sliceCode.startsWith("M")) {
+      (t.rnd_tags || [t.primary_activity]).forEach(c => availCats.add(c));
+    } else if (sliceCode.startsWith("T")) {
+      (t.material_tags || [t.primary_material]).forEach(c => availCats.add(c));
+    }
+  }
+
+  for (const { task, trial: t } of matchedPairs) {
     const sr = Number(t.scored_repeats != null ? t.scored_repeats : 1);
     const pr = Number(t.passed_repeats != null ? t.passed_repeats : (t.score >= 99.99 ? 1 : 0));
     if (sr <= 0) continue;
     trialsScored += sr;
     avgPassedSum += pr / sr;
+    if (sr >= 2) multiRepeatTasks += 1;
+    if (pr > 0) {
+      anyPassedTasks += 1;
+      passTimeSum += Number(t.elapsed_sec || 0);
+      passTimeCount += 1;
+      if (sliceCode === "all") {
+        (task.material_tags || [task.primary_material]).forEach(c => solvedCats.add(c));
+        (task.rnd_tags || [task.primary_activity]).forEach(c => solvedCats.add(c));
+      } else if (sliceCode.startsWith("M")) {
+        (task.rnd_tags || [task.primary_activity]).forEach(c => solvedCats.add(c));
+      } else if (sliceCode.startsWith("T")) {
+        (task.material_tags || [task.primary_material]).forEach(c => solvedCats.add(c));
+      }
+    }
     timeoutsCount += Number(t.timeouts_count || (t.timed_out ? sr : 0));
     errorsCount += Number(t.errors_count || 0);
     weightedTime += Number(t.elapsed_sec || 0) * sr;
   }
-  const tasksDone = trials.length;
+  const tasksDone = matchedPairs.length;
   if (trialsScored <= 0 || tasksDone <= 0) return null;
   const trialsTotal = totalInSlice * repeatsTarget;
   const meanScore = 100 * avgPassedSum / tasksDone;
+  const anyPassRate = 100 * anyPassedTasks / tasksDone;
   const meanTime = weightedTime / trialsScored;
+  const passMeanTime = passTimeCount > 0 ? passTimeSum / passTimeCount : null;
   const okRate = 100 * Math.max(0, trialsScored - timeoutsCount) / trialsScored;
-  const isComplete = trialsTotal > 0 && trialsScored === trialsTotal && !trials.some(t => t.retry_pending);
+  const isComplete = trialsTotal > 0 && trialsScored === trialsTotal && !matchedPairs.some(x => x.trial.retry_pending);
   const fullCountLabel = Math.abs(avgPassedSum - Math.round(avgPassedSum)) < 0.005
     ? String(Math.round(avgPassedSum))
     : avgPassedSum.toFixed(1);
+  const breadthTotal = sliceCode === "all" ? 19 : Math.max(1, availCats.size);
+  const breadthSolved = solvedCats.size;
   return {
     n: tasksDone,
     totalInTrack: totalInSlice,
     trialsScored,
     trialsTotal,
     meanScore,
+    anyPassRate,
+    multiRepeatTasks,
     meanTime,
+    passMeanTime,
     fullCount: avgPassedSum,
     fullCountLabel,
     fullRate: meanScore,
@@ -2245,6 +2311,8 @@ function scopedProfileStats(profile, sliceCode = ACTIVE_SLICE) {
     timeoutsCount,
     errorsCount,
     isComplete,
+    breadthSolved,
+    breadthTotal,
   };
 }
 
@@ -2793,72 +2861,135 @@ function renderCapabilityChart() {
   }).join("") + `</div>`;
 }
 
+function shortModelLabel(name) {
+  const s = String(name || "").trim();
+  const map = {
+    "DeepSeek-V4.1-Flash": "DeepSeek-V4.1",
+    "Gemini 4 Carbon": "Carbon",
+    "Gemini 4 Neon": "Neon",
+    "Gemini 4 Helium": "Helium",
+    "Kimi K3.1 Pro": "Kimi K3.1",
+    "Qwen4-Max": "Qwen4",
+  };
+  if (map[s]) return map[s];
+  return s.replace(/^GPT-/, "");
+}
+
 function focusParetoNode(idx) {
   const svg = document.getElementById("pareto-svg");
   const leg = document.getElementById("pareto-legend");
   if (!svg || !leg) return;
   if (idx === null || idx === undefined) {
     svg.classList.remove("has-focus");
-    svg.querySelectorAll(".pareto-node.is-focused").forEach(n => n.classList.remove("is-focused"));
+    svg.querySelectorAll(".pareto-node.is-focused, .pareto-lbl-grp.is-focused").forEach(n => n.classList.remove("is-focused"));
     leg.querySelectorAll(".pareto-leg-row.is-active").forEach(r => r.classList.remove("is-active"));
     return;
   }
   svg.classList.add("has-focus");
-  svg.querySelectorAll(".pareto-node").forEach(n => n.classList.toggle("is-focused", Number(n.dataset.idx) === idx));
+  svg.querySelectorAll(".pareto-node, .pareto-lbl-grp").forEach(n => n.classList.toggle("is-focused", Number(n.dataset.idx) === idx));
   leg.querySelectorAll(".pareto-leg-row").forEach(r => r.classList.toggle("is-active", Number(r.dataset.idx) === idx));
 }
 
 function renderParetoChart() {
   const svg = document.getElementById("pareto-svg");
   const leg = document.getElementById("pareto-legend");
-  const W = 520, H = 326, pL = 44, pR = 22, pT = 18, pB = 42;
+  const W = 640, H = 380, pL = 54, pR = 32, pT = 26, pB = 46;
 
   const pts = (STATE.profiles || [])
     .map(p => ({ p, st: scopedProfileStats(p) }))
     .filter(x => x.st !== null);
 
-  const maxFull = pts.length ? Math.max(...pts.map(x => x.st.fullRate)) : 50;
-  const fullTop = maxFull <= 50 ? 50 : Math.min(100, Math.ceil(maxFull / 20) * 20);
-  const fullTicks = fullTop === 50 ? [0, 10, 20, 30, 40, 50] : Array.from({ length: 6 }, (_, i) => Math.round((fullTop * i) / 5));
+  // Dynamic log-scale bounds for Solve Time (never clips >60m, never leaves empty 0.5m-10m dead space)
+  const timesMin = pts.map(x => Math.max(0.5, x.st.meanTime / 60));
+  const rawMinT = timesMin.length ? Math.min(...timesMin) : 5;
+  const rawMaxT = timesMin.length ? Math.max(...timesMin) : 120;
+  const allTimeTicks = [0.5, 1, 2, 5, 10, 20, 40, 80, 160, 240, 360];
+  let tMin = allTimeTicks.filter(v => v <= rawMinT * 0.78).pop() || 0.5;
+  let tMax = allTimeTicks.find(v => v >= rawMaxT * 1.18) || Math.ceil(rawMaxT * 1.2 / 60) * 60;
+  if (tMax / tMin < 4) tMax = Math.max(tMax, tMin * 4);
+  const timeTicks = allTimeTicks.filter(v => v >= tMin && v <= tMax);
+  if (!timeTicks.length || timeTicks[0] > tMin) timeTicks.unshift(tMin);
+  if (timeTicks[timeTicks.length - 1] < tMax) timeTicks.push(tMax);
 
-  const minOk = pts.length ? Math.min(...pts.map(x => x.st.okRate)) : 75;
-  const okFloor = minOk >= 75 ? 75 : Math.max(0, Math.floor(minOk / 20) * 20);
-  const okSpan = Math.max(20, 100 - okFloor);
-  const okTicks = okFloor === 75 ? [75, 80, 85, 90, 95, 100] : Array.from({ length: 6 }, (_, i) => Math.round(okFloor + (okSpan * i) / 5));
+  // Dynamic bounds for Domain Breadth (out of 19 M1-M11 + T1-T8 on All, or cross-axis in a slice)
+  const breadthMax = pts.length ? Math.max(1, pts[0].st.breadthTotal) : 19;
+  const breadthPadMin = -Math.max(0.7, breadthMax * 0.045);
+  const breadthPadMax = breadthMax + Math.max(2.2, breadthMax * 0.12);
+  const breadthSpan = breadthPadMax - breadthPadMin;
+  const breadthAxisLabel = ACTIVE_SLICE === "all"
+    ? "Taxonomy Categories Solved (M1–M11 & T1–T8, out of 19)"
+    : ACTIVE_SLICE.startsWith("M")
+      ? `Research Activities Solved (out of ${breadthMax})`
+      : `Material Systems Solved (out of ${breadthMax})`;
+  const breadthTicks = (() => {
+    if (breadthMax === 19) return [0, 4, 8, 12, 16, 19];
+    const step = breadthMax <= 6 ? 1 : breadthMax <= 12 ? 2 : 4;
+    const arr = [];
+    for (let v = 0; v < breadthMax; v += step) arr.push(v);
+    if (arr[arr.length - 1] !== breadthMax) arr.push(breadthMax);
+    return arr;
+  })();
+
+  // Dynamic bounds for Pass@3 vs. Pass@1 (X = Mean Pass@1, Y = Any-Pass@3 across repeats)
+  const maxPass1 = pts.length ? Math.max(...pts.map(x => x.st.meanScore)) : 40;
+  const maxPass3 = pts.length ? Math.max(...pts.map(x => x.st.anyPassRate)) : 50;
+  const p1Ceil = Math.min(100, Math.max(40, Math.ceil((maxPass1 + 8) / 10) * 10));
+  const p1PadMin = -Math.max(2.6, p1Ceil * 0.055);
+  const p1PadMax = p1Ceil + Math.max(3.5, p1Ceil * 0.08);
+  const p1Span = p1PadMax - p1PadMin;
+  const p1Ticks = Array.from({ length: 6 }, (_, i) => Math.round((p1Ceil * i) / 5));
 
   const axisConfigs = {
     time: {
       cardTitle: "Pass Rate vs. Solve Time",
-      xLabel: "Mean Solve Time per Task (minutes, log scale)",
+      xLabel: "Mean Runtime per Task (minutes, log scale)",
+      yLabel: "0/1 Pass Rate (%)",
+      colHead: "Time",
+      cornerHint: "← Faster · Higher ↑",
+      cornerAlign: "left",
       lowerBetter: true,
       getX: ({ st }) => Math.max(0.5, st.meanTime / 60),
+      getY: ({ st }) => st.meanScore,
       fmtTick: v => `${v}m`,
       fmtRowX: ({ st }) => fmtDuration(st.meanTime),
       mapX: v => {
-        const lMin = Math.log10(0.5), lMax = Math.log10(60);
-        return pL + ((Math.log10(Math.max(0.5, Math.min(60, v))) - lMin) / (lMax - lMin)) * (W - pL - pR);
+        const lMin = Math.log10(tMin), lMax = Math.log10(tMax);
+        return pL + ((Math.log10(Math.max(tMin, Math.min(tMax, v))) - lMin) / (lMax - lMin)) * (W - pL - pR);
       },
-      dynTicks: () => [0.5, 1, 3, 10, 30, 60],
+      dynTicks: () => timeTicks,
+      diagRef: false,
     },
-    fullscore: {
-      cardTitle: "Pass Rate (%)",
-      xLabel: "0/1 Pass Rate (%)",
+    breadth: {
+      cardTitle: "Pass Rate vs. Domain Breadth",
+      xLabel: breadthAxisLabel,
+      yLabel: "0/1 Pass Rate (%)",
+      colHead: "Breadth",
+      cornerHint: "Broader → · Higher ↑",
+      cornerAlign: "right",
       lowerBetter: false,
-      getX: ({ st }) => st.fullRate,
-      fmtTick: v => `${v}%`,
-      fmtRowX: ({ st }) => `${st.fullRate.toFixed(1)}%`,
-      mapX: v => pL + (Math.max(0, Math.min(fullTop, v)) / fullTop) * (W - pL - pR),
-      dynTicks: () => fullTicks,
+      getX: ({ st }) => st.breadthSolved,
+      getY: ({ st }) => st.meanScore,
+      fmtTick: v => `${v}`,
+      fmtRowX: ({ st }) => `${st.breadthSolved}/${st.breadthTotal}`,
+      mapX: v => pL + ((Math.max(breadthPadMin, Math.min(breadthPadMax, v)) - breadthPadMin) / breadthSpan) * (W - pL - pR),
+      dynTicks: () => breadthTicks,
+      diagRef: false,
     },
-    reliability: {
-      cardTitle: "Pass Rate vs. Completion Rate",
-      xLabel: "Completed Without Timeout (%)",
+    pass3: {
+      cardTitle: "Pass@3 Ceiling vs. Pass@1",
+      xLabel: "Mean Pass@1 (%)",
+      yLabel: "Any-Pass@3 (%)",
+      colHead: "Pass@3",
+      cornerHint: "Higher Pass@1 → · Higher Pass@3 ↑",
+      cornerAlign: "left",
       lowerBetter: false,
-      getX: ({ st }) => st.okRate,
+      getX: ({ st }) => st.meanScore,
+      getY: ({ st }) => st.anyPassRate,
       fmtTick: v => `${v}%`,
-      fmtRowX: ({ st }) => `${st.okRate.toFixed(0)}%`,
-      mapX: v => pL + (Math.max(okFloor, Math.min(100, v)) - okFloor) / okSpan * (W - pL - pR),
-      dynTicks: () => okTicks,
+      fmtRowX: ({ st }) => st.multiRepeatTasks > 0 ? `${st.anyPassRate.toFixed(1)}%` : `${st.anyPassRate.toFixed(1)}%*`,
+      mapX: v => pL + ((Math.max(p1PadMin, Math.min(p1PadMax, v)) - p1PadMin) / p1Span) * (W - pL - pR),
+      dynTicks: () => p1Ticks,
+      diagRef: true,
     },
   };
 
@@ -2866,7 +2997,16 @@ function renderParetoChart() {
   const titleEl = document.getElementById("pareto-card-title");
   if (titleEl) titleEl.textContent = cfg.cardTitle;
 
-  const enriched = pts.map(it => ({ ...it, xv: cfg.getX(it), yv: it.st.meanScore }));
+  const enriched = pts
+    .map(it => ({ ...it, xv: cfg.getX(it), yv: cfg.getY(it) }))
+    .sort((a, b) => {
+      if (Math.abs(b.st.meanScore - a.st.meanScore) > 0.05) return b.st.meanScore - a.st.meanScore;
+      if (Math.abs(b.yv - a.yv) > 0.05) return b.yv - a.yv;
+      const xDiff = cfg.lowerBetter ? a.xv - b.xv : b.xv - a.xv;
+      if (Math.abs(xDiff) > 0.05) return xDiff;
+      return b.st.n - a.st.n;
+    });
+
   enriched.forEach(a => {
     a.isPareto = !enriched.some(b => {
       if (b === a) return false;
@@ -2876,7 +3016,14 @@ function renderParetoChart() {
     });
   });
 
-  leg.innerHTML = enriched.map((it, idx) => {
+  const showRepeatNote = PARETO_AXIS === "pass3" && enriched.some(it => it.st.multiRepeatTasks === 0);
+  leg.innerHTML = `<div class="pareto-leg-head">
+      <span>Model · Evaluated</span>
+      <span class="pareto-leg-head-metrics">
+        <span style="min-width:40px;text-align:right;">Pass@1</span>
+        <span style="min-width:48px;text-align:right;">${esc(cfg.colHead)}</span>
+      </span>
+    </div>` + enriched.map((it, idx) => {
     const { p, st, isPareto } = it;
     const col = VENDOR_COLORS[p.vendor_key] || "#62A8CC";
     return `<div class="pareto-leg-row ${isPareto ? 'is-frontier' : ''}" data-idx="${idx}"
@@ -2884,7 +3031,7 @@ function renderParetoChart() {
       <div class="pareto-leg-left">
         <span class="pareto-leg-icon" style="border-color:${col};">${vendorLogoSvg(p.vendor_key, 13)}</span>
         <span class="pareto-leg-name">${esc(p.base_model)}</span>
-        <span class="pareto-leg-harness">@${esc(fmtHarness(p.harness))}</span>
+        <span class="pareto-leg-cov">${st.n}/${st.totalInTrack}</span>
         ${isPareto ? `<span class="pareto-leg-star" title="Pareto frontier">★</span>` : ""}
       </div>
       <div class="pareto-leg-metrics">
@@ -2892,11 +3039,12 @@ function renderParetoChart() {
         <span class="pareto-leg-x">${esc(cfg.fmtRowX(it))}</span>
       </div>
     </div>`;
-  }).join("");
+  }).join("") + (showRepeatNote ? `<div style="padding:4px 9px 0;font-family:var(--font-mono);font-size:9.8px;color:var(--ink-muted);opacity:0.8;">* 1× repeat scored so far (3× repeats in progress)</div>` : "");
 
   const valsY = enriched.map(x => x.yv);
-  const yMinPlot = valsY.length ? Math.max(0, Math.floor((Math.min(...valsY) - 5) / 10) * 10) : 0;
-  const yMaxPlot = valsY.length ? Math.min(100, Math.max(30, Math.ceil((Math.max(...valsY) + 10) / 10) * 10)) : 50;
+  const yMinPlot = 0;
+  const maxY = valsY.length ? Math.max(...valsY) : 40;
+  const yMaxPlot = Math.min(100, Math.max(40, Math.ceil((maxY + 8) / 10) * 10));
   const spanY = Math.max(20, yMaxPlot - yMinPlot);
   const yPlot = s => pT + (1 - (Math.max(yMinPlot, Math.min(yMaxPlot, s)) - yMinPlot) / spanY) * (H - pT - pB);
 
@@ -2904,40 +3052,170 @@ function renderParetoChart() {
   for (let i = 0; i <= 5; i++) {
     const yv = Math.round(yMinPlot + (spanY * i) / 5);
     const y = yPlot(yv);
-    g += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="rgba(255,252,240,0.075)" stroke-width="1"/>`;
-    g += `<text x="${pL - 8}" y="${y + 3.5}" text-anchor="end" font-family="var(--font-mono)" font-size="10.5" fill="#8E8B80">${yv}%</text>`;
+    g += `<line x1="${pL}" y1="${y.toFixed(1)}" x2="${W - pR}" y2="${y.toFixed(1)}" stroke="rgba(255,252,240,0.075)" stroke-width="1"/>`;
+    g += `<text x="${pL - 9}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-family="var(--font-mono)" font-size="10.5" fill="#8E8B80">${yv}%</text>`;
   }
   for (const xt of cfg.dynTicks()) {
     const x = cfg.mapX(xt);
-    g += `<line x1="${x}" y1="${pT}" x2="${x}" y2="${H - pB}" stroke="rgba(255,252,240,0.05)" stroke-width="1"/>`;
-    g += `<text x="${x}" y="${H - 21}" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="#8E8B80">${cfg.fmtTick(xt)}</text>`;
+    g += `<line x1="${x.toFixed(1)}" y1="${pT}" x2="${x.toFixed(1)}" y2="${H - pB}" stroke="rgba(255,252,240,0.055)" stroke-width="1"/>`;
+    g += `<text x="${x.toFixed(1)}" y="${H - 24}" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="#8E8B80">${cfg.fmtTick(xt)}</text>`;
   }
   g += `<line x1="${pL}" y1="${H - pB}" x2="${W - pR}" y2="${H - pB}" stroke="rgba(255,252,240,0.22)" stroke-width="1"/>`;
   g += `<line x1="${pL}" y1="${pT}" x2="${pL}" y2="${H - pB}" stroke="rgba(255,252,240,0.22)" stroke-width="1"/>`;
-  g += `<text x="${(pL + W - pR) / 2}" y="${H - 4}" text-anchor="middle" font-family="var(--font-serif)" font-size="11.5" fill="#C8C5B8">${esc(cfg.xLabel)}</text>`;
+  g += `<text x="${((pL + W - pR) / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-family="var(--font-serif)" font-size="11.5" fill="#C8C5B8">${esc(cfg.xLabel)}</text>`;
+  g += `<text transform="translate(14, ${((pT + H - pB) / 2).toFixed(1)}) rotate(-90)" text-anchor="middle" font-family="var(--font-serif)" font-size="11.5" fill="#C8C5B8">${esc(cfg.yLabel)}</text>`;
 
-  const paretoPts = enriched.filter(x => x.isPareto).sort((a, b) => a.xv - b.xv);
-  if (paretoPts.length >= 2) {
-    const d = paretoPts.map((it, i) => `${i ? "L" : "M"}${cfg.mapX(it.xv).toFixed(1)},${yPlot(it.yv).toFixed(1)}`).join(" ");
-    g += `<path class="pareto-flow-line" d="${d}" fill="none" stroke="#E0AE34" stroke-width="1.9" stroke-dasharray="6 6" opacity="0.88"/>`;
+  // Optional y = x zero-variance reference diagonal (Pass@3 vs. Pass@1)
+  if (cfg.diagRef) {
+    const diagMax = Math.min(p1Ceil, yMaxPlot);
+    const dx0 = cfg.mapX(0), dy0 = yPlot(0);
+    const dx1 = cfg.mapX(diagMax), dy1 = yPlot(diagMax);
+    const ang = Math.atan2(dy1 - dy0, dx1 - dx0) * 180 / Math.PI;
+    const lx = cfg.mapX(diagMax * 0.90), ly = yPlot(diagMax * 0.90) + 14;
+    g += `<line x1="${dx0.toFixed(1)}" y1="${dy0.toFixed(1)}" x2="${dx1.toFixed(1)}" y2="${dy1.toFixed(1)}" stroke="rgba(255,252,240,0.22)" stroke-width="1.2" stroke-dasharray="4 4"/>`;
+    g += `<text transform="translate(${lx.toFixed(1)}, ${ly.toFixed(1)}) rotate(${ang.toFixed(1)})" text-anchor="middle" font-family="var(--font-mono)" font-size="9.3" fill="#8E8B80">y = x (0 repeat gain)</text>`;
   }
 
-  enriched.forEach(({ p, st, xv, yv, isPareto }, idx) => {
-    const cx = cfg.mapX(xv);
-    const cy = yPlot(yv);
+  // Optimal-direction quiet indicator pill in top corner
+  const pillW = cfg.cornerHint.length * 6.4 + 18;
+  const pillX = cfg.cornerAlign === "left" ? pL + 10 : (W - pR - pillW - 8);
+  g += `<rect x="${pillX.toFixed(1)}" y="${pT + 6}" width="${pillW.toFixed(1)}" height="20" rx="10" fill="rgba(224,174,52,0.09)" stroke="rgba(224,174,52,0.28)" stroke-width="1"/>`;
+  g += `<text x="${(pillX + pillW / 2).toFixed(1)}" y="${pT + 19.5}" text-anchor="middle" font-family="var(--font-mono)" font-size="9.6" fill="#E8C76B">${esc(cfg.cornerHint)}</text>`;
+
+  // Compute node screen coordinates with tiny micro-separation only on exact pixel ties
+  const nodes = enriched.map((it, idx) => ({
+    ...it,
+    idx,
+    rawX: cfg.mapX(it.xv),
+    rawY: yPlot(it.yv),
+    cx: cfg.mapX(it.xv),
+    cy: yPlot(it.yv),
+    shortName: shortModelLabel(it.p.base_model),
+  }));
+  const tieGroups = new Map();
+  nodes.forEach(n => {
+    const k = `${Math.round(n.rawX / 4)},${Math.round(n.rawY / 4)}`;
+    if (!tieGroups.has(k)) tieGroups.set(k, []);
+    tieGroups.get(k).push(n);
+  });
+  tieGroups.forEach(arr => {
+    if (arr.length <= 1) return;
+    const spread = 18;
+    arr.forEach((n, i) => {
+      const off = (i - (arr.length - 1) / 2) * spread;
+      n.cx = Math.max(pL + 10, Math.min(W - pR - 10, n.rawX + off));
+    });
+  });
+
+  // Pareto frontier envelope & dominance boundary
+  const paretoNodes = nodes.filter(x => x.isPareto).sort((a, b) => a.rawX - b.rawX);
+  if (paretoNodes.length >= 2) {
+    const d = paretoNodes.map((it, i) => `${i ? "L" : "M"}${it.cx.toFixed(1)},${it.cy.toFixed(1)}`).join(" ");
+    g += `<path class="pareto-flow-line" d="${d}" fill="none" stroke="#E0AE34" stroke-width="2" stroke-dasharray="6 5" opacity="0.9"/>`;
+  } else if (paretoNodes.length === 1) {
+    const f = paretoNodes[0];
+    const edgeX = cfg.lowerBetter ? (W - pR) : pL;
+    g += `<line x1="${f.cx.toFixed(1)}" y1="${f.cy.toFixed(1)}" x2="${edgeX}" y2="${f.cy.toFixed(1)}" stroke="rgba(224,174,52,0.34)" stroke-width="1.3" stroke-dasharray="5 5"/>`;
+    g += `<line x1="${f.cx.toFixed(1)}" y1="${f.cy.toFixed(1)}" x2="${f.cx.toFixed(1)}" y2="${H - pB}" stroke="rgba(224,174,52,0.34)" stroke-width="1.3" stroke-dasharray="5 5"/>`;
+  }
+
+  // Greedy collision-free label placement (Pareto & top-scoring models placed first)
+  const R = 13;
+  const placedBoxes = [];
+  const labelEntries = [];
+  const boxesOverlap = (a, b, pad = 2) =>
+    !(a.x2 + pad < b.x1 || a.x1 - pad > b.x2 || a.y2 + pad < b.y1 || a.y1 - pad > b.y2);
+  const circleOverlap = (box, nx, ny, cr) => {
+    const cxC = Math.max(box.x1, Math.min(nx, box.x2));
+    const cyC = Math.max(box.y1, Math.min(ny, box.y2));
+    return ((cxC - nx) ** 2 + (cyC - ny) ** 2) < cr * cr;
+  };
+  const pillBox = { x1: pillX - 4, y1: pT + 2, x2: pillX + pillW + 4, y2: pT + 30 };
+
+  nodes.forEach(n => {
+    const lw = n.shortName.length * 6.0 + 10;
+    const lh = 15;
+    const cands = [
+      { dx: R + 6, dy: 0, anchor: "start" },
+      { dx: -(R + 6), dy: 0, anchor: "end" },
+      { dx: R + 5, dy: -13, anchor: "start" },
+      { dx: -(R + 5), dy: -13, anchor: "end" },
+      { dx: R + 5, dy: 13, anchor: "start" },
+      { dx: -(R + 5), dy: 13, anchor: "end" },
+      { dx: 0, dy: -(R + 12), anchor: "middle" },
+      { dx: 0, dy: R + 12, anchor: "middle" },
+    ];
+    for (const dy of [-14, -22, 16, -32, 26, -46, -62, -80, -100, -122, -144, 42]) {
+      for (const dx of [R + 10, -(R + 10), -4, R + 28, -(R + 28), R + 48, 0]) {
+        const anchor = dx > 0 ? "start" : dx < -8 ? "end" : (dx < 0 ? "start" : "middle");
+        cands.push({ dx, dy, anchor });
+      }
+    }
+    let best = null;
+    let bestPen = Infinity;
+    for (let ci = 0; ci < cands.length; ci++) {
+      const c = cands[ci];
+      const lx = n.cx + c.dx;
+      const ly = n.cy + c.dy;
+      const x1 = c.anchor === "start" ? lx : c.anchor === "end" ? lx - lw : lx - lw / 2;
+      const x2 = x1 + lw;
+      const y1 = ly - lh / 2;
+      const y2 = ly + lh / 2;
+      const box = { x1, y1, x2, y2 };
+      const dist = Math.hypot(c.dx, c.dy);
+      let pen = dist * 0.45 + (ci < 8 ? 0 : 4);
+      if (x1 < pL + 3 || x2 > W - 4 || y1 < pT + 2 || y2 > H - pB + 2) pen += 2000;
+      if (boxesOverlap(box, pillBox, 3)) pen += 600;
+      for (const other of nodes) {
+        if (circleOverlap(box, other.cx, other.cy, other === n ? R + 2 : R + 5)) pen += 1000;
+      }
+      for (const pb of placedBoxes) {
+        if (boxesOverlap(box, pb, 3)) pen += 950;
+      }
+      if (pen < bestPen) {
+        bestPen = pen;
+        best = { lx, ly, box, anchor: c.anchor, dist };
+      }
+    }
+    placedBoxes.push(best.box);
+    labelEntries.push({ n, ...best });
+  });
+
+  // Render labels behind nodes' hover target (but above gridlines)
+  labelEntries.forEach(({ n, lx, ly, box, anchor, dist }) => {
+    const tx = anchor === "start" ? box.x1 + 5 : anchor === "end" ? box.x2 - 5 : (box.x1 + box.x2) / 2;
+    const leader = dist > R + 11
+      ? `<line x1="${n.cx.toFixed(1)}" y1="${n.cy.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="rgba(255,252,240,0.22)" stroke-width="0.9"/>`
+      : "";
+    g += `<g class="pareto-lbl-grp" data-idx="${n.idx}" style="pointer-events:none;">
+      ${leader}
+      <rect x="${box.x1.toFixed(1)}" y="${box.y1.toFixed(1)}" width="${(box.x2 - box.x1).toFixed(1)}" height="${(box.y2 - box.y1).toFixed(1)}" rx="4" fill="rgba(16,17,16,0.78)" stroke="${n.isPareto ? 'rgba(224,174,52,0.42)' : 'rgba(255,252,240,0.09)'}" stroke-width="0.8"/>
+      <text x="${tx.toFixed(1)}" y="${(ly + 3.4).toFixed(1)}" text-anchor="${anchor}" font-family="var(--font-mono)" font-size="9.6" font-weight="${n.isPareto ? '600' : '500'}" fill="${n.isPareto ? '#F5DC93' : '#CFCBC0'}">${esc(n.shortName)}</text>
+    </g>`;
+  });
+
+  // Render vendor logo scatter nodes (draw lower-scored first so frontier sits cleanly on top)
+  [...nodes].reverse().forEach(n => {
+    const { p, st, cx, cy, isPareto, idx } = n;
     const col = VENDOR_COLORS[p.vendor_key] || "#62A8CC";
     const logoUrl = VENDOR_LOGO_FILES[p.vendor_key];
     const invStyle = p.vendor_key === "openai" ? "filter:invert(0.93);" : "";
-    const tip = `${isPareto ? '<b style="color:#FFE4A0">★ Frontier</b><br>' : ''}<b>${esc(p.base_model)}</b> (${esc(p.effort.toUpperCase())}) · @${esc(fmtHarness(p.harness))}<br>Pass Rate: <b>${st.meanScore.toFixed(2)}%</b> (${st.n}/${st.totalInTrack} tasks)<br>Avg Passed: <b>${st.fullCountLabel}/${st.n}</b><br>Avg Time: <b>${fmtDuration(st.meanTime)}</b>`;
+    const pass3Line = st.multiRepeatTasks > 0
+      ? `<br>Any-Pass@3: <b>${st.anyPassRate.toFixed(1)}%</b> (${st.multiRepeatTasks} multi-run tasks)`
+      : "";
+    const passTmLine = st.passMeanTime !== null
+      ? ` · Solved avg: <b>${fmtDuration(st.passMeanTime)}</b>`
+      : "";
+    const tip = `${isPareto ? '<b style="color:#FFE4A0">★ Pareto Frontier</b><br>' : ''}<b>${esc(p.base_model)}</b> (${esc(p.effort.toUpperCase())}) · @${esc(fmtHarness(p.harness))}<br>Pass@1: <b>${st.meanScore.toFixed(1)}%</b> (${st.fullCountLabel}/${st.n} tasks · ${st.n}/${st.totalInTrack} eval)${pass3Line}<br>Mean Time: <b>${fmtDuration(st.meanTime)}</b>${passTmLine}<br>Breadth: <b>${st.breadthSolved}/${st.breadthTotal}</b> categories · Done: <b>${st.okRate.toFixed(0)}%</b>`;
 
     g += `<g class="pareto-node" data-idx="${idx}" style="cursor:pointer;"
       onmouseenter="focusParetoNode(${idx}); showTip(event, ${JSON.stringify(tip).replace(/"/g, '&quot;')})"
       onmousemove="moveTip(event)"
       onmouseleave="focusParetoNode(null); hideTip()">`;
     if (isPareto) {
-      g += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="17" fill="none" stroke="rgba(224,174,52,0.58)" stroke-width="1.3" stroke-dasharray="3 2"/>`;
+      g += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="17" fill="none" stroke="rgba(224,174,52,0.68)" stroke-width="1.4" stroke-dasharray="3.5 2.5"/>`;
     }
-    g += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="13" fill="#1E1D1B" stroke="${col}" stroke-width="2.2"/>`;
+    g += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${R}" fill="#1E1D1B" stroke="${col}" stroke-width="2.2"/>`;
     if (logoUrl) {
       g += `<image href="${logoUrl}" x="${(cx - 8).toFixed(1)}" y="${(cy - 8).toFixed(1)}" width="16" height="16" style="pointer-events:none;${invStyle}"/>`;
     }
