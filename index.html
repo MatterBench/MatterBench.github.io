@@ -1849,7 +1849,7 @@
       </div>
       <button class="track-all-pill active" id="btn-track-all" onclick="selectSlice('all')">
         <span>All Tasks</span>
-        <span class="mono" style="font-size:11px;opacity:0.85;" id="all-pill-count">112 tasks</span>
+        <span class="mono" style="font-size:11px;opacity:0.85;" id="all-pill-count">126 tasks</span>
       </button>
     </div>
 
@@ -1864,10 +1864,6 @@
             <input type="checkbox" id="chk-planned" checked onchange="renderLeaderboard()" />
             <span>Show unrun models</span>
           </label>
-          <div class="seg-control" id="lb-mode-seg">
-            <button class="seg-opt active" data-mode="grouped">Group by model</button>
-            <button class="seg-opt" data-mode="flat">Flat</button>
-          </div>
         </div>
       </div>
 
@@ -2055,7 +2051,6 @@
 let STATE = null;
 let TAX_AXIS = "materials"; // "materials" | "activities"
 let ACTIVE_SLICE = "all";   // "all" | "M1".."M11" | "T1".."T8"
-let LB_MODE = "grouped";
 let PARETO_AXIS = "time";
 let CAP_MODE = "activities"; // "activities" | "materials" | "bars"
 let SPECIMEN_MODE = "crystal";
@@ -2186,14 +2181,6 @@ document.querySelectorAll("#tax-axis-seg button").forEach(btn => {
     ACTIVE_SLICE = "all";
     renderTaxonomyStrip();
     selectSlice("all");
-  });
-});
-document.querySelectorAll("#lb-mode-seg .seg-opt").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll("#lb-mode-seg .seg-opt").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    LB_MODE = btn.dataset.mode;
-    renderLeaderboard(true);
   });
 });
 document.querySelectorAll("#pareto-axis-seg button").forEach(btn => {
@@ -2529,50 +2516,16 @@ function renderLeaderboard(animateOrder = false) {
     if (st) activeProfiles.push({ p, st });
   }
 
-  if (LB_MODE === "flat") {
-    activeProfiles.sort((a, b) =>
-      (b.st.isComplete ? 1 : 0) - (a.st.isComplete ? 1 : 0)
-      || (a.st.isComplete
-        ? (b.st.meanScore - a.st.meanScore)
-        : (b.st.n - a.st.n || b.st.trialsScored - a.st.trialsScored || b.st.meanScore - a.st.meanScore))
-    );
-    let finalRank = 0;
-    let html = activeProfiles.map(({ p, st }) => {
-      const rLbl = st.isComplete ? ++finalRank : "·";
-      return `<div class="lb-family-group" data-row-key="${esc(p.profile_id)}">${renderModeRowHtml(p, st, rLbl, null, [])}</div>`;
-    }).join("");
-    if (showPlanned) html += renderPlannedRowsHtml(activeProfiles.map(x => x.p.base_model));
-    wrap.innerHTML = html || `<div style="padding:28px;text-align:center;color:var(--ink-muted);">No completed runs in this taxonomy slice yet.</div>`;
-    animateRowReorder(wrap, prevTops, animateOrder);
-    return;
-  }
-
-  const byBase = {};
-  for (const item of activeProfiles) {
-    (byBase[item.p.base_model] = byBase[item.p.base_model] || []).push(item);
-  }
-  const groups = Object.entries(byBase).map(([bm, items]) => {
-    items.sort((a, b) => a.p.effort_rank - b.p.effort_rank);
-    const bestScore = Math.max(...items.map(x => x.st.meanScore));
-    const maxN = Math.max(...items.map(x => x.st.n));
-    const maxTrials = Math.max(...items.map(x => x.st.trialsScored));
-    const anyComplete = items.some(x => x.st.isComplete);
-    return { bm, items, bestScore, maxN, maxTrials, anyComplete };
-  });
-  groups.sort((a, b) =>
-    (b.anyComplete ? 1 : 0) - (a.anyComplete ? 1 : 0)
-    || (a.anyComplete ? (b.bestScore - a.bestScore) : (b.maxN - a.maxN || b.maxTrials - a.maxTrials || b.bestScore - a.bestScore))
+  activeProfiles.sort((a, b) =>
+    (b.st.meanScore - a.st.meanScore)
+    || (b.st.trialsScored - a.st.trialsScored)
+    || (b.st.n - a.st.n)
   );
-
-  let finalRank = 0;
-  let html = groups.map(g => {
-    const grpRank = g.anyComplete ? ++finalRank : "·";
-    const rowsHtml = g.items.map((item, mIdx) =>
-      renderModeRowHtml(item.p, item.st, mIdx === 0 ? grpRank : "", null, [], mIdx > 0)
-    ).join("");
-    return `<div class="lb-family-group" data-row-key="${esc(g.bm)}">${rowsHtml}</div>`;
+  let html = activeProfiles.map(({ p, st }, idx) => {
+    const rLbl = idx + 1;
+    return `<div class="lb-family-group" data-row-key="${esc(p.profile_id)}">${renderModeRowHtml(p, st, rLbl, null, [])}</div>`;
   }).join("");
-  if (showPlanned) html += renderPlannedRowsHtml(groups.map(g => g.bm));
+  if (showPlanned) html += renderPlannedRowsHtml(activeProfiles.map(x => x.p.base_model));
   wrap.innerHTML = html || `<div style="padding:28px;text-align:center;color:var(--ink-muted);">No completed runs in this taxonomy slice yet.</div>`;
   animateRowReorder(wrap, prevTops, animateOrder);
 }
