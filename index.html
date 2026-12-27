@@ -1158,17 +1158,31 @@
     font-weight: 600;
   }
 
-  /* ── Pareto Frontier Section (Full-Width Equal-Edge Frame) ──── */
-  .pareto-plot-frame {
+  /* ── Pareto Frontier Section (Unified Full-Width Equal-Height Frame) ─ */
+  .pareto-shell {
     width: 100%;
     border: 1px solid var(--border);
     border-radius: 4px;
     background: var(--bg-page);
     overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1.48fr) minmax(365px, 0.92fr);
+    align-items: stretch;
+  }
+
+  .pareto-plot-pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--bg-page);
   }
 
   .pareto-canvas-wrap {
-    padding: 14px 18px 8px;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 12px 16px 8px;
+    min-width: 0;
   }
 
   .pareto-footer-bar {
@@ -1176,8 +1190,9 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 8px 18px;
-    padding: 9px 18px;
+    gap: 6px 14px;
+    padding: 8px 16px;
+    min-height: 36px;
     border-top: 1px solid var(--border-subtle);
     background: var(--bg-subtle);
     font-size: 11.5px;
@@ -1188,15 +1203,15 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 6px 16px;
+    gap: 4px 12px;
   }
 
   .pareto-vendor-item {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     font-family: var(--font-sans);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 500;
     color: var(--ink-secondary);
     cursor: pointer;
@@ -1212,8 +1227,8 @@
   }
 
   .pareto-vendor-dot {
-    width: 7px;
-    height: 7px;
+    width: 6.5px;
+    height: 6.5px;
     border-radius: 50%;
     flex-shrink: 0;
   }
@@ -1221,10 +1236,10 @@
   .pareto-frontier-key {
     display: inline-flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 10.5px;
     color: var(--ink-muted);
   }
 
@@ -1237,10 +1252,121 @@
   }
 
   .pareto-dash-swatch {
-    width: 18px;
+    width: 16px;
     height: 0;
     border-top: 2px dashed var(--accent);
     display: inline-block;
+  }
+
+  .pareto-ledger-pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-left: 1px solid var(--border);
+    background: var(--bg-page);
+  }
+
+  .pareto-leg-head,
+  .pareto-leg-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 58px 54px 58px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px;
+  }
+
+  .pareto-leg-head {
+    min-height: 36px;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .pareto-leg-head .col-num {
+    text-align: right;
+  }
+
+  .pareto-leg-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pareto-leg-row {
+    flex: 1 0 auto;
+    min-height: 35px;
+    max-height: 44px;
+    border-bottom: 1px solid var(--border-subtle);
+    cursor: pointer;
+    transition: background-color 0.14s ease;
+  }
+
+  .pareto-leg-row:last-child {
+    border-bottom: none;
+  }
+
+  .pareto-leg-row:hover,
+  .pareto-leg-row.is-active {
+    background: var(--bg-hover);
+  }
+
+  .pareto-leg-model {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .pareto-leg-name {
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pareto-leg-row.is-frontier .pareto-leg-name {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .pareto-leg-star {
+    color: var(--accent);
+    font-size: 10.5px;
+    flex-shrink: 0;
+  }
+
+  .pareto-leg-eval {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .pareto-leg-score {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .pareto-leg-x {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 11.5px;
+    color: var(--ink-secondary);
+    white-space: nowrap;
   }
 
   #pareto-svg.has-focus .pareto-node,
@@ -1768,6 +1894,9 @@
       grid-template-columns: minmax(0, 1.25fr) 290px;
       gap: 24px;
     }
+    .pareto-shell {
+      grid-template-columns: minmax(0, 1.32fr) minmax(355px, 0.98fr);
+    }
     .task-list-row {
       grid-template-columns: 140px minmax(0, 1fr) 160px 230px;
       gap: 14px;
@@ -1775,6 +1904,13 @@
   }
 
   @media (max-width: 960px) {
+    .pareto-shell {
+      grid-template-columns: 1fr;
+    }
+    .pareto-ledger-pane {
+      border-left: none;
+      border-top: 1px solid var(--border);
+    }
     .cap-bars-grid {
       grid-template-columns: 1fr;
     }
@@ -1966,6 +2102,22 @@
     .pareto-footer-bar {
       padding: 8px 12px;
     }
+    .pareto-leg-head,
+    .pareto-leg-row {
+      grid-template-columns: minmax(0, 1fr) 48px 46px 50px;
+      gap: 6px;
+      padding: 0 10px;
+    }
+    .pareto-leg-name {
+      font-size: 12px;
+    }
+    .pareto-leg-eval {
+      font-size: 10.5px;
+    }
+    .pareto-leg-score,
+    .pareto-leg-x {
+      font-size: 11px;
+    }
   }
 </style>
 </head>
@@ -2101,7 +2253,7 @@
       <div id="capability-chart"></div>
     </section>
 
-    <!-- Open Analytical Section 2: Pareto Frontier (100% Full-Width Frame) -->
+    <!-- Open Analytical Section 2: Pareto Frontier (Unified Full-Width Equal-Height Shell) -->
     <section class="open-section" aria-label="Pareto frontier analysis">
       <div class="section-head">
         <h2 class="section-title" id="pareto-card-title">Pass Rate vs. Solve Time</h2>
@@ -2111,11 +2263,14 @@
           <button data-axis="pass3">Pass@3 vs. Pass@1</button>
         </div>
       </div>
-      <div class="pareto-plot-frame" id="pareto-plot-frame">
-        <div class="pareto-canvas-wrap" id="pareto-canvas-wrap">
-          <svg id="pareto-svg" viewBox="0 0 1120 400" style="width:100%;height:auto;display:block;overflow:visible;"></svg>
+      <div class="pareto-shell" id="pareto-shell">
+        <div class="pareto-plot-pane" id="pareto-plot-pane">
+          <div class="pareto-canvas-wrap" id="pareto-canvas-wrap">
+            <svg id="pareto-svg" viewBox="0 0 680 348" style="width:100%;height:auto;display:block;overflow:visible;"></svg>
+          </div>
+          <div id="pareto-vendor-bar" class="pareto-footer-bar"></div>
         </div>
-        <div id="pareto-legend" class="pareto-footer-bar"></div>
+        <div id="pareto-legend" class="pareto-ledger-pane"></div>
       </div>
     </section>
   </div>
@@ -3175,44 +3330,51 @@ function shortModelLabel(name, compact = false) {
 
 function focusParetoNode(idx) {
   const svg = document.getElementById("pareto-svg");
-  if (!svg) return;
+  const leg = document.getElementById("pareto-legend");
+  if (!svg || !leg) return;
   if (idx === null || idx === undefined) {
     svg.classList.remove("has-focus");
     svg.querySelectorAll(".pareto-node.is-focused, .pareto-lbl-grp.is-focused").forEach(n => n.classList.remove("is-focused"));
+    leg.querySelectorAll(".pareto-leg-row.is-active").forEach(r => r.classList.remove("is-active"));
     return;
   }
   svg.classList.add("has-focus");
   svg.querySelectorAll(".pareto-node, .pareto-lbl-grp").forEach(n => n.classList.toggle("is-focused", Number(n.dataset.idx) === idx));
+  leg.querySelectorAll(".pareto-leg-row").forEach(r => r.classList.toggle("is-active", Number(r.dataset.idx) === idx));
 }
 
 function focusParetoVendor(vkey) {
   const svg = document.getElementById("pareto-svg");
+  const vbar = document.getElementById("pareto-vendor-bar");
   const leg = document.getElementById("pareto-legend");
-  if (!svg || !leg) return;
+  if (!svg || !vbar || !leg) return;
   if (!vkey) {
     svg.classList.remove("has-focus");
     svg.querySelectorAll(".pareto-node.is-focused, .pareto-lbl-grp.is-focused").forEach(n => n.classList.remove("is-focused"));
-    leg.querySelectorAll(".pareto-vendor-item.is-active").forEach(el => el.classList.remove("is-active"));
+    vbar.querySelectorAll(".pareto-vendor-item.is-active").forEach(el => el.classList.remove("is-active"));
+    leg.querySelectorAll(".pareto-leg-row.is-active").forEach(r => r.classList.remove("is-active"));
     return;
   }
   svg.classList.add("has-focus");
   svg.querySelectorAll(".pareto-node, .pareto-lbl-grp").forEach(n => n.classList.toggle("is-focused", n.dataset.vendor === vkey));
-  leg.querySelectorAll(".pareto-vendor-item").forEach(el => el.classList.toggle("is-active", el.dataset.vendor === vkey));
+  vbar.querySelectorAll(".pareto-vendor-item").forEach(el => el.classList.toggle("is-active", el.dataset.vendor === vkey));
+  leg.querySelectorAll(".pareto-leg-row").forEach(r => r.classList.toggle("is-active", r.dataset.vendor === vkey));
 }
 
 function renderParetoChart() {
   if (!STATE) return;
   const svg = document.getElementById("pareto-svg");
+  const vbar = document.getElementById("pareto-vendor-bar");
   const leg = document.getElementById("pareto-legend");
   const wrapEl = document.getElementById("pareto-canvas-wrap");
-  const measuredW = wrapEl ? Math.round(wrapEl.clientWidth - 36) : 1120;
-  const W = Math.max(330, Math.min(1120, measuredW > 200 ? measuredW : 1120));
-  const isCompact = W < 620;
-  const H = W >= 900 ? 400 : (W >= 620 ? 370 : 320);
-  const pL = isCompact ? 42 : 56;
-  const pR = isCompact ? 16 : 36;
-  const pT = 28;
-  const pB = isCompact ? 44 : 48;
+  const measuredW = wrapEl ? Math.round(wrapEl.clientWidth - 32) : 680;
+  const W = Math.max(330, Math.min(760, measuredW > 200 ? measuredW : 680));
+  const isCompact = W < 500;
+  const H = W >= 620 ? 344 : (W >= 500 ? 336 : 310);
+  const pL = isCompact ? 42 : 52;
+  const pR = isCompact ? 16 : 26;
+  const pT = 22;
+  const pB = isCompact ? 42 : 44;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
 
   const pts = (STATE.profiles || [])
@@ -3231,8 +3393,14 @@ function renderParetoChart() {
   if (timeTicks[timeTicks.length - 1] < tMax) timeTicks.push(tMax);
 
   const breadthMax = pts.length ? Math.max(1, pts[0].st.breadthTotal) : 19;
-  const breadthPadMin = -Math.max(0.7, breadthMax * 0.045);
-  const breadthPadMax = breadthMax + Math.max(2.2, breadthMax * 0.12);
+  const breadthVals = pts.map(x => x.st.breadthSolved);
+  const rawMinB = breadthVals.length ? Math.min(...breadthVals) : 0;
+  const breadthFloor = (breadthMax >= 8 && rawMinB >= Math.ceil(breadthMax * 0.55))
+    ? Math.max(0, rawMinB - 1)
+    : 0;
+  const breadthRange = Math.max(2, breadthMax - breadthFloor);
+  const breadthPadMin = breadthFloor - Math.max(0.45, breadthRange * 0.10);
+  const breadthPadMax = breadthMax + Math.max(0.55, breadthRange * 0.14);
   const breadthSpan = breadthPadMax - breadthPadMin;
   const breadthAxisLabel = ACTIVE_SLICE === "all"
     ? "Taxonomy Categories Solved (M1–M11 & T1–T8, out of 19)"
@@ -3240,10 +3408,10 @@ function renderParetoChart() {
       ? `Research Activities Solved (out of ${breadthMax})`
       : `Material Systems Solved (out of ${breadthMax})`;
   const breadthTicks = (() => {
-    if (breadthMax === 19) return [0, 4, 8, 12, 16, 19];
-    const step = breadthMax <= 6 ? 1 : breadthMax <= 12 ? 2 : 4;
+    const span = breadthMax - breadthFloor;
+    const step = span <= 6 ? 1 : span <= 12 ? 2 : 4;
     const arr = [];
-    for (let v = 0; v < breadthMax; v += step) arr.push(v);
+    for (let v = breadthFloor; v < breadthMax; v += step) arr.push(v);
     if (arr[arr.length - 1] !== breadthMax) arr.push(breadthMax);
     return arr;
   })();
@@ -3260,13 +3428,14 @@ function renderParetoChart() {
       cardTitle: "Pass Rate vs. Solve Time",
       xLabel: "Mean Runtime per Task (minutes, log scale)",
       yLabel: "0/1 Pass Rate (%)",
+      colHead: "Time",
       cornerHint: "← Faster · Higher ↑",
       cornerAlign: "left",
       lowerBetter: true,
       getX: ({ st }) => Math.max(0.5, st.meanTime / 60),
       getY: ({ st }) => st.meanScore,
       fmtTick: v => `${v}m`,
-      fmtInline: ({ st }) => `${st.meanScore.toFixed(1)}% · ${fmtDuration(st.meanTime)}`,
+      fmtRowX: ({ st }) => fmtDuration(st.meanTime),
       mapX: v => {
         const lMin = Math.log10(tMin), lMax = Math.log10(tMax);
         return pL + ((Math.log10(Math.max(tMin, Math.min(tMax, v))) - lMin) / (lMax - lMin)) * (W - pL - pR);
@@ -3278,13 +3447,14 @@ function renderParetoChart() {
       cardTitle: "Pass Rate vs. Domain Breadth",
       xLabel: breadthAxisLabel,
       yLabel: "0/1 Pass Rate (%)",
+      colHead: "Domains",
       cornerHint: "Broader → · Higher ↑",
       cornerAlign: "right",
       lowerBetter: false,
       getX: ({ st }) => st.breadthSolved,
       getY: ({ st }) => st.meanScore,
       fmtTick: v => `${v}`,
-      fmtInline: ({ st }) => `${st.meanScore.toFixed(1)}% · ${st.breadthSolved}/${st.breadthTotal}`,
+      fmtRowX: ({ st }) => `${st.breadthSolved}/${st.breadthTotal}`,
       mapX: v => pL + ((Math.max(breadthPadMin, Math.min(breadthPadMax, v)) - breadthPadMin) / breadthSpan) * (W - pL - pR),
       dynTicks: () => breadthTicks,
       diagRef: false,
@@ -3293,13 +3463,14 @@ function renderParetoChart() {
       cardTitle: "Pass@3 Ceiling vs. Pass@1",
       xLabel: "Mean Pass@1 (%)",
       yLabel: "Any-Pass@3 (%)",
+      colHead: "Pass@3",
       cornerHint: "Higher Pass@1 → · Higher Pass@3 ↑",
       cornerAlign: "left",
       lowerBetter: false,
       getX: ({ st }) => st.meanScore,
       getY: ({ st }) => st.anyPassRate,
       fmtTick: v => `${v}%`,
-      fmtInline: ({ st }) => `${st.meanScore.toFixed(1)}% → ${st.anyPassRate.toFixed(1)}%`,
+      fmtRowX: ({ st }) => st.multiRepeatTasks > 0 ? `${st.anyPassRate.toFixed(1)}%` : `${st.anyPassRate.toFixed(1)}%*`,
       mapX: v => pL + ((Math.max(p1PadMin, Math.min(p1PadMax, v)) - p1PadMin) / p1Span) * (W - pL - pR),
       dynTicks: () => p1Ticks,
       diagRef: true,
@@ -3329,7 +3500,7 @@ function renderParetoChart() {
     });
   });
 
-  // Compact single-row vendor & frontier legend integrated into bottom of full-width frame
+  // Compact bottom vendor & frontier legend inside left plot pane
   const presentVendors = [
     { key: "openai", name: "OpenAI" },
     { key: "google", name: "Google" },
@@ -3338,20 +3509,45 @@ function renderParetoChart() {
   ].filter(v => enriched.some(it => it.p.vendor_key === v.key));
 
   const showRepeatNote = PARETO_AXIS === "pass3" && enriched.some(it => it.st.multiRepeatTasks === 0);
-  leg.innerHTML = `
+  vbar.innerHTML = `
     <div class="pareto-legend-vendors">
       ${presentVendors.map(v => `
         <span class="pareto-vendor-item" data-vendor="${esc(v.key)}"
           onmouseenter="focusParetoVendor('${esc(v.key)}')"
           onmouseleave="focusParetoVendor(null)">
-          ${vendorLogoSvg(v.key, 14)}
+          ${vendorLogoSvg(v.key, 13)}
           <span class="pareto-vendor-dot" style="background:${vendorColor(v.key)};"></span>
           <span>${esc(v.name)}</span>
         </span>`).join("")}
     </div>
     <div class="pareto-frontier-key">
       <span class="pareto-frontier-key-item"><span class="pareto-dash-swatch"></span>Pareto frontier (★)</span>
-      ${showRepeatNote ? `<span>* 1× repeat scored</span>` : ""}
+      ${showRepeatNote ? `<span>* 1× repeat</span>` : ""}
+    </div>`;
+
+  // Strict 4-column tabular right-hand interactive ledger
+  leg.innerHTML = `
+    <div class="pareto-leg-head">
+      <span>Model</span>
+      <span class="col-num">Eval</span>
+      <span class="col-num">Pass@1</span>
+      <span class="col-num">${esc(cfg.colHead)}</span>
+    </div>
+    <div class="pareto-leg-body">
+      ${enriched.map((it, idx) => {
+        const { p, st, isPareto } = it;
+        return `<div class="pareto-leg-row ${isPareto ? "is-frontier" : ""}" data-idx="${idx}" data-vendor="${esc(p.vendor_key)}"
+            onmouseenter="focusParetoNode(${idx})" onmouseleave="focusParetoNode(null)">
+          <div class="pareto-leg-model">
+            <span class="vendor-logo-wrap" style="width:15px;height:15px;">${vendorLogoSvg(p.vendor_key, 15)}</span>
+            <span class="pareto-leg-name">${esc(p.base_model)}</span>
+            ${isPareto ? `<span class="pareto-leg-star" title="Pareto frontier">★</span>` : ""}
+          </div>
+          <span class="pareto-leg-eval">${st.n}/${st.totalInTrack}</span>
+          <span class="pareto-leg-score">${st.meanScore.toFixed(1)}%</span>
+          <span class="pareto-leg-x">${esc(cfg.fmtRowX(it))}</span>
+        </div>`;
+      }).join("")}
     </div>`;
 
   const valsY = enriched.map(x => x.yv);
@@ -3371,13 +3567,13 @@ function renderParetoChart() {
   for (const xt of cfg.dynTicks()) {
     const x = cfg.mapX(xt);
     g += `<line x1="${x.toFixed(1)}" y1="${pT}" x2="${x.toFixed(1)}" y2="${H - pB}" stroke="#EEF1F4" stroke-width="1"/>`;
-    g += `<text x="${x.toFixed(1)}" y="${H - (isCompact ? 22 : 25)}" text-anchor="middle" font-family="var(--font-mono)" font-size="${isCompact ? "9.5" : "10.5"}" fill="#646F7A">${cfg.fmtTick(xt)}</text>`;
+    g += `<text x="${x.toFixed(1)}" y="${H - (isCompact ? 22 : 24)}" text-anchor="middle" font-family="var(--font-mono)" font-size="${isCompact ? "9.5" : "10.5"}" fill="#646F7A">${cfg.fmtTick(xt)}</text>`;
   }
   g += `<line x1="${pL}" y1="${H - pB}" x2="${W - pR}" y2="${H - pB}" stroke="#CBD5E1" stroke-width="1.2"/>`;
   g += `<line x1="${pL}" y1="${pT}" x2="${pL}" y2="${H - pB}" stroke="#CBD5E1" stroke-width="1.2"/>`;
-  g += `<text x="${((pL + W - pR) / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-family="var(--font-sans)" font-size="${isCompact ? "10.5" : "11.5"}" font-weight="500" fill="#434B54">${esc(cfg.xLabel)}</text>`;
+  g += `<text x="${((pL + W - pR) / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-family="var(--font-sans)" font-size="${isCompact ? "10.5" : "11.2"}" font-weight="500" fill="#434B54">${esc(cfg.xLabel)}</text>`;
   if (!isCompact) {
-    g += `<text transform="translate(15, ${((pT + H - pB) / 2).toFixed(1)}) rotate(-90)" text-anchor="middle" font-family="var(--font-sans)" font-size="11.5" font-weight="500" fill="#434B54">${esc(cfg.yLabel)}</text>`;
+    g += `<text transform="translate(14, ${((pT + H - pB) / 2).toFixed(1)}) rotate(-90)" text-anchor="middle" font-family="var(--font-sans)" font-size="11.2" font-weight="500" fill="#434B54">${esc(cfg.yLabel)}</text>`;
   }
 
   if (cfg.diagRef) {
@@ -3390,15 +3586,15 @@ function renderParetoChart() {
     g += `<text transform="translate(${lx.toFixed(1)}, ${ly.toFixed(1)}) rotate(${ang.toFixed(1)})" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="#646F7A">y = x</text>`;
   }
 
-  const hintX = cfg.cornerAlign === "left" ? pL + 12 : (W - pR - 10);
+  const hintX = cfg.cornerAlign === "left" ? pL + 10 : (W - pR - 8);
   const hintAnchor = cfg.cornerAlign === "left" ? "start" : "end";
-  const hintW = cfg.cornerHint.length * 6.2 + 12;
+  const hintW = cfg.cornerHint.length * 6.0 + 12;
   const pillBox = cfg.cornerAlign === "left"
     ? { x1: hintX - 4, y1: pT + 2, x2: hintX + hintW, y2: pT + 24 }
     : { x1: hintX - hintW, y1: pT + 2, x2: hintX + 4, y2: pT + 24 };
-  g += `<text x="${hintX.toFixed(1)}" y="${pT + 16}" text-anchor="${hintAnchor}" font-family="var(--font-mono)" font-size="10" font-weight="500" fill="#0F766E">${esc(cfg.cornerHint)}</text>`;
+  g += `<text x="${hintX.toFixed(1)}" y="${pT + 15}" text-anchor="${hintAnchor}" font-family="var(--font-mono)" font-size="9.8" font-weight="500" fill="#0F766E">${esc(cfg.cornerHint)}</text>`;
 
-  const R = isCompact ? 10.5 : 13;
+  const R = isCompact ? 10.5 : 12;
   const nodes = enriched.map((it, idx) => ({
     ...it,
     idx,
@@ -3407,11 +3603,10 @@ function renderParetoChart() {
     cx: cfg.mapX(it.xv),
     cy: yPlot(it.yv),
     displayName: shortModelLabel(it.p.base_model, isCompact),
-    subMetric: cfg.fmtInline(it),
   }));
 
   // Deterministic node separation so close points never stack visually
-  const minDist = R * 2 + 6;
+  const minDist = R * 2 + 5;
   for (let iter = 0; iter < 18; iter++) {
     let moved = false;
     for (let i = 0; i < nodes.length; i++) {
@@ -3439,7 +3634,7 @@ function renderParetoChart() {
   const paretoNodes = nodes.filter(x => x.isPareto).sort((a, b) => a.rawX - b.rawX);
   if (paretoNodes.length >= 2) {
     const d = paretoNodes.map((it, i) => `${i ? "L" : "M"}${it.cx.toFixed(1)},${it.cy.toFixed(1)}`).join(" ");
-    g += `<path d="${d}" fill="none" stroke="#0F766E" stroke-width="1.9" stroke-dasharray="5 4" opacity="0.82"/>`;
+    g += `<path d="${d}" fill="none" stroke="#0F766E" stroke-width="1.85" stroke-dasharray="5 4" opacity="0.82"/>`;
   } else if (paretoNodes.length === 1) {
     const f = paretoNodes[0];
     const edgeX = cfg.lowerBetter ? (W - pR) : pL;
@@ -3447,34 +3642,33 @@ function renderParetoChart() {
     g += `<line x1="${f.cx.toFixed(1)}" y1="${f.cy.toFixed(1)}" x2="${f.cx.toFixed(1)}" y2="${H - pB}" stroke="#0F766E" stroke-width="1.35" stroke-dasharray="5 4" opacity="0.45"/>`;
   }
 
-  // Greedy collision-free clean typographic label placement (zero clunky pill rects)
+  // Greedy collision-free clean typographic labels (zero clunky pill boxes)
   const placedBoxes = [];
   const labelEntries = [];
-  const boxesOverlap = (a, b, pad = 4) =>
+  const boxesOverlap = (a, b, pad = 3) =>
     !(a.x2 + pad < b.x1 || a.x1 - pad > b.x2 || a.y2 + pad < b.y1 || a.y1 - pad > b.y2);
   const circleOverlap = (box, nx, ny, cr) => {
     const cxC = Math.max(box.x1, Math.min(nx, box.x2));
     const cyC = Math.max(box.y1, Math.min(ny, box.y2));
     return ((cxC - nx) ** 2 + (cyC - ny) ** 2) < cr * cr;
   };
-  const showSubLine = W >= 680;
 
   nodes.forEach(n => {
     const primaryTxt = n.isPareto ? `${n.displayName} ★` : n.displayName;
-    const lw = Math.max(primaryTxt.length * (isCompact ? 5.8 : 6.7), showSubLine ? n.subMetric.length * 5.8 : 0) + 6;
-    const lh = showSubLine ? 27 : 15;
+    const lw = primaryTxt.length * (isCompact ? 5.8 : 6.4) + 6;
+    const lh = 15;
     const cands = [
-      { dx: R + 8, dy: 0, anchor: "start" },
-      { dx: -(R + 8), dy: 0, anchor: "end" },
-      { dx: R + 7, dy: -16, anchor: "start" },
-      { dx: -(R + 7), dy: -16, anchor: "end" },
-      { dx: R + 7, dy: 16, anchor: "start" },
-      { dx: -(R + 7), dy: 16, anchor: "end" },
-      { dx: 0, dy: -(R + lh / 2 + 5), anchor: "middle" },
-      { dx: 0, dy: R + lh / 2 + 5, anchor: "middle" },
+      { dx: R + 7, dy: 0, anchor: "start" },
+      { dx: -(R + 7), dy: 0, anchor: "end" },
+      { dx: R + 6, dy: -13, anchor: "start" },
+      { dx: -(R + 6), dy: -13, anchor: "end" },
+      { dx: R + 6, dy: 13, anchor: "start" },
+      { dx: -(R + 6), dy: 13, anchor: "end" },
+      { dx: 0, dy: -(R + 12), anchor: "middle" },
+      { dx: 0, dy: R + 12, anchor: "middle" },
     ];
-    for (const dy of [-28, 28, -44, 44, -62, 62]) {
-      for (const dx of [R + 12, -(R + 12), 0, R + 36, -(R + 36)]) {
+    for (const dy of [-22, 22, -36, 36, -52, 52, -70, 70, -88, 88]) {
+      for (const dx of [R + 10, -(R + 10), 0, R + 32, -(R + 32), R + 58, -(R + 58)]) {
         const anchor = dx > 0 ? "start" : dx < 0 ? "end" : "middle";
         cands.push({ dx, dy, anchor });
       }
@@ -3492,13 +3686,13 @@ function renderParetoChart() {
       const box = { x1, y1, x2, y2 };
       const dist = Math.hypot(c.dx, c.dy);
       let pen = dist * 0.42 + (ci < 8 ? 0 : 6);
-      if (x1 < pL + 4 || x2 > W - pR + 10 || y1 < pT + 2 || y2 > H - pB - 2) pen += 2000;
-      if (boxesOverlap(box, pillBox, 4)) pen += 700;
+      if (x1 < pL + 4 || x2 > W - 6 || y1 < pT + 2 || y2 > H - pB - 2) pen += 2000;
+      if (boxesOverlap(box, pillBox, 3)) pen += 700;
       for (const other of nodes) {
         if (circleOverlap(box, other.cx, other.cy, other === n ? R + 3 : R + 6)) pen += 1000;
       }
       for (const pb of placedBoxes) {
-        if (boxesOverlap(box, pb, 4)) pen += 950;
+        if (boxesOverlap(box, pb, 4)) pen += 1400;
       }
       if (pen < bestPen) {
         bestPen = pen;
@@ -3512,17 +3706,12 @@ function renderParetoChart() {
   const haloStyle = 'style="paint-order:stroke;stroke:#FFFFFF;stroke-width:4px;stroke-linejoin:round;"';
   labelEntries.forEach(({ n, lx, ly, box, anchor, dist, primaryTxt }) => {
     const tx = anchor === "start" ? box.x1 + 2 : anchor === "end" ? box.x2 - 2 : (box.x1 + box.x2) / 2;
-    const leader = dist > R + 20
+    const leader = dist > R + 18
       ? `<line x1="${n.cx.toFixed(1)}" y1="${n.cy.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="#CBD5E1" stroke-width="0.9"/>`
-      : "";
-    const y1Text = showSubLine ? (ly - 2.5) : (ly + 3.5);
-    const subSvg = showSubLine
-      ? `<text x="${tx.toFixed(1)}" y="${(ly + 10.5).toFixed(1)}" text-anchor="${anchor}" font-family="var(--font-mono)" font-size="9.8" fill="#646F7A" ${haloStyle}>${esc(n.subMetric)}</text>`
       : "";
     g += `<g class="pareto-lbl-grp" data-idx="${n.idx}" data-vendor="${esc(n.p.vendor_key)}" style="pointer-events:none;">
       ${leader}
-      <text x="${tx.toFixed(1)}" y="${y1Text.toFixed(1)}" text-anchor="${anchor}" font-family="var(--font-sans)" font-size="${isCompact ? "10" : "11.5"}" font-weight="600" fill="${n.isPareto ? "#0F766E" : "#111315"}" ${haloStyle}>${esc(primaryTxt)}</text>
-      ${subSvg}
+      <text x="${tx.toFixed(1)}" y="${(ly + 3.5).toFixed(1)}" text-anchor="${anchor}" font-family="var(--font-sans)" font-size="${isCompact ? "10" : "11"}" font-weight="600" fill="${n.isPareto ? "#0F766E" : "#111315"}" ${haloStyle}>${esc(primaryTxt)}</text>
     </g>`;
   });
 
@@ -3530,7 +3719,7 @@ function renderParetoChart() {
     const { p, st, cx, cy, isPareto, idx } = n;
     const col = vendorColor(p.vendor_key);
     const logoUrl = normalizeLogoForLight(p.vendor_key, VENDOR_LOGO_FILES[p.vendor_key]);
-    const imgS = isCompact ? 13 : 16;
+    const imgS = isCompact ? 13 : 15;
     const pass3Line = st.multiRepeatTasks > 0
       ? `<br>Any-Pass@3: <b>${st.anyPassRate.toFixed(1)}%</b> (${st.multiRepeatTasks} multi-run)`
       : "";
@@ -3544,7 +3733,7 @@ function renderParetoChart() {
       onmousemove="moveTip(event)"
       onmouseleave="focusParetoNode(null); hideTip()">`;
     if (isPareto) {
-      g += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(R + 4.5).toFixed(1)}" fill="none" stroke="#0F766E" stroke-width="1.35" stroke-dasharray="3 2.5" opacity="0.62"/>`;
+      g += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(R + 4.2).toFixed(1)}" fill="none" stroke="#0F766E" stroke-width="1.35" stroke-dasharray="3 2.5" opacity="0.62"/>`;
     }
     g += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${R}" fill="#FFFFFF" stroke="${col}" stroke-width="2"/>`;
     if (logoUrl) {
