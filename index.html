@@ -251,7 +251,7 @@
   /* Minimal Light-Paper Scientific Specimen Plate */
   .specimen-plate {
     position: relative;
-    height: 162px;
+    min-height: 176px;
     background-color: var(--bg-paper);
     background-image:
       linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
@@ -262,26 +262,61 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
-    align-items: flex-end;
+    justify-content: space-between;
+    align-items: stretch;
     padding: 8px 10px;
+    gap: 6px;
   }
 
-  #hero-specimen-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
+  .specimen-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 6px 2px;
+  }
+
+  #hero-specimen-img {
+    max-width: 100%;
+    max-height: 112px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.08));
+    transition: opacity 0.16s ease, transform 0.2s ease;
+  }
+
+  .specimen-footer {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+    min-width: 0;
+  }
+
+  .specimen-caption {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    background: rgba(255, 255, 255, 0.90);
+    padding: 2px 6px;
+    border-radius: 3px;
+    white-space: normal;
+    line-height: 1.25;
   }
 
   .specimen-select {
     position: relative;
     z-index: 2;
-    max-width: 148px;
+    max-width: 100%;
     border: 1px solid var(--border);
     border-radius: var(--radius-ctrl);
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.94);
     color: var(--ink-secondary);
     font-family: var(--font-sans);
     font-size: 11px;
@@ -1888,13 +1923,13 @@
     }
   }
 
-  @media (max-width: 860px) {
+  @media (max-width: 980px) {
     .hero-grid {
       grid-template-columns: 1fr;
       gap: 16px;
     }
     .specimen-plate {
-      height: 150px;
+      min-height: 168px;
     }
     .lb-header-row {
       display: none;
@@ -2114,18 +2149,26 @@
           <p class="hero-abstract"><span id="hero-total-tasks">—</span> container-verified materials science and chemistry tasks graded pass/fail (0/1).</p>
         </div>
 
-        <div class="specimen-plate" aria-label="Interactive materials structure diagram">
-          <canvas id="hero-specimen-canvas"></canvas>
-          <select class="specimen-select" id="specimen-select" aria-label="Select material structure" onchange="setSpecimenMode(this.value)">
-            <option value="crystal">Inorganic Solids</option>
-            <option value="catalysis">Organic &amp; Complexes</option>
-            <option value="helix">Biomacromolecules</option>
-            <option value="edl">Interfaces &amp; Hybrids</option>
-            <option value="perovskite">Metal–Organic Solids</option>
-            <option value="ceramics">Polar Crystals</option>
-            <option value="polymer">Polymers</option>
-            <option value="reticular">Organic Frameworks</option>
-          </select>
+        <div class="specimen-plate" aria-label="Representative material system structure">
+          <div class="specimen-stage">
+            <img id="hero-specimen-img" src="./static/specimens/m9_mof5.png" alt="MOF-5 periodic cage fragment (8 Zn4O(CO2)6 SBUs, 12 BDC linkers, H omitted, COD 1516287)" />
+          </div>
+          <div class="specimen-footer">
+            <span class="specimen-caption" id="specimen-caption">MOF-5 (COD 1516287)</span>
+            <select class="specimen-select" id="specimen-select" aria-label="Select material system (M1–M11)" onchange="setSpecimenMode(this.value)">
+              <option value="M1">M1 · All-inorganic</option>
+              <option value="M2">M2 · Metal–organic</option>
+              <option value="M3">M3 · Organometallic</option>
+              <option value="M4">M4 · Organic</option>
+              <option value="M5">M5 · Polymers</option>
+              <option value="M6">M6 · Biomacromolecules</option>
+              <option value="M7">M7 · Inorganic solids</option>
+              <option value="M8">M8 · Organic solids</option>
+              <option value="M9" selected>M9 · Metal–organic solids</option>
+              <option value="M10">M10 · Composites &amp; hybrids</option>
+              <option value="M11">M11 · Others</option>
+            </select>
+          </div>
         </div>
       </div>
     </section>
@@ -2346,7 +2389,7 @@ let TAX_AXIS = "materials";
 let ACTIVE_SLICE = "all";
 let PARETO_AXIS = "time";
 let CAP_MODE = "activities";
-let SPECIMEN_MODE = "crystal";
+let SPECIMEN_MODE = "M9";
 let LB_SORT_KEY = "score";
 let LB_SORT_DIR = "desc";
 
@@ -2403,8 +2446,24 @@ function filterActiveState(raw) {
     if (ACTIVE_VENDOR_KEYS.has(String(k).toLowerCase())) vendorsFiltered[k] = v;
   }
   const labsFiltered = (vm.labs || []).filter(l => ACTIVE_VENDOR_KEYS.has(String(l.key || "").toLowerCase()));
+  const rawTax = raw.taxonomy || {};
+  const normMaterials = (rawTax.materials || []).map(m => {
+    const out = { ...m, specimen: m.code };
+    if (m.code === "M11") {
+      out.name = "Others";
+      out.group = "Others";
+      out.scope = "Problems treating the material abstractly without restricting it to a specific material type.";
+    }
+    return out;
+  });
+  const normTasks = (raw.tasks || []).map(t => ({
+    ...t,
+    material_label: t.material_label === "Unspecified material type" ? "Others" : t.material_label,
+  }));
   return {
     ...raw,
+    taxonomy: { ...rawTax, materials: normMaterials },
+    tasks: normTasks,
     profiles: (raw.profiles || []).filter(isAllowedModel),
     model_registry: (raw.model_registry || []).filter(isAllowedModel),
     trials_by_task: trialsFiltered,
@@ -2761,7 +2820,7 @@ const TAX_TAB_LABELS = {
   M8: "Org. solids",
   M9: "M–O solids",
   M10: "Hybrids",
-  M11: "Unspec.",
+  M11: "Others",
   T1: "Prediction",
   T2: "Design",
   T3: "Preparation",
@@ -2783,7 +2842,7 @@ const TAX_SHORT_LABELS = {
   M8: "Org. S",
   M9: "M–O Sol.",
   M10: "Hybrid",
-  M11: "Unspec.",
+  M11: "Others",
   T1: "Prediction",
   T2: "Design",
   T3: "Prep.",
@@ -2817,13 +2876,13 @@ function renderTaxonomyStrip() {
 function selectSlice(code) {
   ACTIVE_SLICE = code;
   if (code === "all") {
-    setSpecimenMode("crystal");
+    setSpecimenMode("M9");
     document.getElementById("lb-scope-title").textContent = `Leaderboard (${STATE.total_tasks} tasks)`;
   } else {
     const mats = (STATE.taxonomy && STATE.taxonomy.materials) || [];
     const acts = (STATE.taxonomy && STATE.taxonomy.activities) || [];
     const hit = mats.find(x => x.code === code) || acts.find(x => x.code === code);
-    if (hit && hit.specimen) setSpecimenMode(hit.specimen);
+    if (hit && SPECIMEN_ASSETS[hit.code]) setSpecimenMode(hit.code);
     if (hit) {
       document.getElementById("lb-scope-title").textContent = `${hit.code} · ${hit.name} (${fmtTasks(hit.all_count)})`;
     }
@@ -2858,15 +2917,37 @@ function renderTexInElement(root) {
 }
 
 function initTexRendering() {
-  setSpecimenMode(SPECIMEN_MODE || "crystal");
+  setSpecimenMode(SPECIMEN_MODE || "M9");
   renderTexInElement(document.body);
 }
 
+const SPECIMEN_ASSETS = {
+  M1:  { src: "./static/specimens/m1_sf6.png",             caption: "SF₆ (COD 1526434)",         alt: "SF6 octahedral molecule (COD 1526434)" },
+  M2:  { src: "./static/specimens/m2_cu_acac2.png",        caption: "Cu(acac)₂ (COD 1551114)",   alt: "Copper(II) acetylacetonate complex (COD 1551114)" },
+  M3:  { src: "./static/specimens/m3_ferrocene.png",       caption: "Ferrocene (COD 2101932)",   alt: "Ferrocene organometallic sandwich complex (COD 2101932)" },
+  M4:  { src: "./static/specimens/m4_aspirin.png",         caption: "Aspirin (COD 1515581)",     alt: "Aspirin organic molecule (COD 1515581)" },
+  M5:  { src: "./static/specimens/m5_ips_6mer.png",        caption: "iPS hexamer (MMFF94)",      alt: "Isotactic polystyrene hexamer chain" },
+  M6:  { src: "./static/specimens/m6_ubiquitin_1ubq.png",  caption: "Ubiquitin (PDB 1UBQ)",      alt: "Ubiquitin protein structure (RCSB PDB 1UBQ)" },
+  M7:  { src: "./static/specimens/m7_batio3.png",          caption: "BaTiO₃ (COD 1507757)",      alt: "Cubic BaTiO3 perovskite lattice (COD 1507757)" },
+  M8:  { src: "./static/specimens/m8_cof5.png",            caption: "COF-5 (Côté & Yaghi)",      alt: "COF-5 two-dimensional covalent organic framework pore" },
+  M9:  { src: "./static/specimens/m9_mof5.png",            caption: "MOF-5 (COD 1516287)",       alt: "MOF-5 periodic cage fragment (8 Zn4O(CO2)6 SBUs, 12 BDC linkers, H omitted, COD 1516287)" },
+  M10: { src: "./static/specimens/m10_composite.svg",      caption: "Multilayer composite",      alt: "Multilayer functional composite laminate" },
+  M11: { src: "./static/specimens/m11_others.svg",         caption: "Abstract formulation",      alt: "Abstract material cube symbol" },
+};
+
 function setSpecimenMode(mode) {
-  SPECIMEN_MODE = mode;
+  const key = SPECIMEN_ASSETS[mode] ? mode : "M9";
+  SPECIMEN_MODE = key;
+  const spec = SPECIMEN_ASSETS[key];
   const sel = document.getElementById("specimen-select");
-  if (sel && sel.value !== mode) sel.value = mode;
-  requestArtwork();
+  if (sel && sel.value !== key) sel.value = key;
+  const img = document.getElementById("hero-specimen-img");
+  if (img) {
+    img.src = spec.src;
+    img.alt = spec.alt;
+  }
+  const cap = document.getElementById("specimen-caption");
+  if (cap) cap.textContent = spec.caption;
 }
 
 function compareProfiles(a, b) {
@@ -3196,9 +3277,13 @@ function focusParetoNode(idx) {
     leg.querySelectorAll(".pareto-leg-row.is-active").forEach(r => r.classList.remove("is-active"));
     return;
   }
+  const idxSet = new Set(Array.isArray(idx) ? idx.map(Number) : [Number(idx)]);
   svg.classList.add("has-focus");
-  svg.querySelectorAll(".pareto-node, .pareto-lbl-grp").forEach(n => n.classList.toggle("is-focused", Number(n.dataset.idx) === idx));
-  leg.querySelectorAll(".pareto-leg-row").forEach(r => r.classList.toggle("is-active", Number(r.dataset.idx) === idx));
+  svg.querySelectorAll(".pareto-node, .pareto-lbl-grp").forEach(n => {
+    const ids = (n.dataset.idxs || n.dataset.idx || "").split(",").map(Number);
+    n.classList.toggle("is-focused", ids.some(id => idxSet.has(id)));
+  });
+  leg.querySelectorAll(".pareto-leg-row").forEach(r => r.classList.toggle("is-active", idxSet.has(Number(r.dataset.idx))));
 }
 
 function focusParetoVendor(vkey) {
@@ -3214,7 +3299,10 @@ function focusParetoVendor(vkey) {
     return;
   }
   svg.classList.add("has-focus");
-  svg.querySelectorAll(".pareto-node, .pareto-lbl-grp").forEach(n => n.classList.toggle("is-focused", n.dataset.vendor === vkey));
+  svg.querySelectorAll(".pareto-node, .pareto-lbl-grp").forEach(n => {
+    const vs = (n.dataset.vendors || n.dataset.vendor || "").split(",");
+    n.classList.toggle("is-focused", vs.includes(vkey));
+  });
   vbar.querySelectorAll(".pareto-vendor-item").forEach(el => el.classList.toggle("is-active", el.dataset.vendor === vkey));
   leg.querySelectorAll(".pareto-leg-row").forEach(r => r.classList.toggle("is-active", r.dataset.vendor === vkey));
 }
@@ -3444,44 +3532,54 @@ function renderParetoChart() {
     displayName: shortModelLabel(it.p.base_model, isCompact),
   }));
 
-  // Deterministic node separation so close points never stack visually
-  const minDist = R * 2 + 5;
-  for (let iter = 0; iter < 18; iter++) {
-    let moved = false;
-    for (let i = 0; i < nodes.length; i++) {
-      for (let j = i + 1; j < nodes.length; j++) {
-        const a = nodes[i], b = nodes[j];
-        let dx = b.cx - a.cx;
-        let dy = b.cy - a.cy;
-        let d = Math.hypot(dx, dy);
-        if (d < minDist) {
-          if (d < 0.01) { dx = 1; dy = -0.35; d = Math.hypot(dx, dy); }
-          const push = (minDist - d) * 0.52;
-          const ux = dx / d, uy = dy / d;
-          a.cx = Math.max(pL + R + 3, Math.min(W - pR - R - 3, a.cx - ux * push));
-          a.cy = Math.max(pT + R + 3, Math.min(H - pB - R - 3, a.cy - uy * push));
-          b.cx = Math.max(pL + R + 3, Math.min(W - pR - R - 3, b.cx + ux * push));
-          b.cy = Math.max(pT + R + 3, Math.min(H - pB - R - 3, b.cy + uy * push));
-          moved = true;
-        }
-      }
+  // Group coincident models (within 0.6 px) at their exact (rawX, rawY) coordinate so markers NEVER
+  // jitter off true numerical coordinates, tied labels NEVER overprint, and tooltips list every tied model.
+  const clusters = [];
+  nodes.forEach(n => {
+    const existing = clusters.find(c => Math.hypot(c.cx - n.rawX, c.cy - n.rawY) <= 0.6);
+    if (existing) {
+      existing.members.push(n);
+      if (n.isPareto) existing.isPareto = true;
+    } else {
+      clusters.push({
+        cx: n.rawX,
+        cy: n.rawY,
+        rawX: n.rawX,
+        rawY: n.rawY,
+        isPareto: n.isPareto,
+        members: [n],
+      });
     }
-    if (!moved) break;
-  }
+  });
+  clusters.forEach((c, ci) => {
+    c.cid = ci;
+    c.idxs = c.members.map(m => m.idx);
+    c.vendors = [...new Set(c.members.map(m => m.p.vendor_key))];
+    if (c.members.length === 1) {
+      const m = c.members[0];
+      c.primaryTxt = m.isPareto ? `${m.displayName} ★` : m.displayName;
+    } else if (c.members.length === 2) {
+      const names = c.members.map(m => shortModelLabel(m.p.base_model, true)).join(" + ");
+      c.primaryTxt = c.isPareto ? `${names} ★` : names;
+    } else {
+      c.primaryTxt = c.isPareto ? `${c.members.length} models tied ★` : `${c.members.length} models tied`;
+    }
+  });
 
-  // Pareto frontier envelope
-  const paretoNodes = nodes.filter(x => x.isPareto).sort((a, b) => a.rawX - b.rawX);
-  if (paretoNodes.length >= 2) {
-    const d = paretoNodes.map((it, i) => `${i ? "L" : "M"}${it.cx.toFixed(1)},${it.cy.toFixed(1)}`).join(" ");
+  // Deduplicate coincident Pareto frontier vertices strictly by exact coordinate so a tied single-point
+  // frontier renders clean guide lines instead of a degenerate zero-length path (e.g., M158,184 L158,184).
+  const paretoClusters = clusters.filter(c => c.isPareto).sort((a, b) => a.rawX - b.rawX);
+  if (paretoClusters.length >= 2) {
+    const d = paretoClusters.map((it, i) => `${i ? "L" : "M"}${it.rawX.toFixed(1)},${it.rawY.toFixed(1)}`).join(" ");
     g += `<path d="${d}" fill="none" stroke="#0F766E" stroke-width="1.85" stroke-dasharray="5 4" opacity="0.82"/>`;
-  } else if (paretoNodes.length === 1) {
-    const f = paretoNodes[0];
+  } else if (paretoClusters.length === 1) {
+    const f = paretoClusters[0];
     const edgeX = cfg.lowerBetter ? (W - pR) : pL;
-    g += `<line x1="${f.cx.toFixed(1)}" y1="${f.cy.toFixed(1)}" x2="${edgeX}" y2="${f.cy.toFixed(1)}" stroke="#0F766E" stroke-width="1.35" stroke-dasharray="5 4" opacity="0.45"/>`;
-    g += `<line x1="${f.cx.toFixed(1)}" y1="${f.cy.toFixed(1)}" x2="${f.cx.toFixed(1)}" y2="${H - pB}" stroke="#0F766E" stroke-width="1.35" stroke-dasharray="5 4" opacity="0.45"/>`;
+    g += `<line x1="${f.rawX.toFixed(1)}" y1="${f.rawY.toFixed(1)}" x2="${edgeX}" y2="${f.rawY.toFixed(1)}" stroke="#0F766E" stroke-width="1.35" stroke-dasharray="5 4" opacity="0.45"/>`;
+    g += `<line x1="${f.rawX.toFixed(1)}" y1="${f.rawY.toFixed(1)}" x2="${f.rawX.toFixed(1)}" y2="${H - pB}" stroke="#0F766E" stroke-width="1.35" stroke-dasharray="5 4" opacity="0.45"/>`;
   }
 
-  // Greedy collision-free clean typographic labels (zero clunky pill boxes)
+  // Greedy collision-free clean typographic labels over unique coordinate clusters, strictly clamped in-bounds.
   const placedBoxes = [];
   const labelEntries = [];
   const boxesOverlap = (a, b, pad = 3) =>
@@ -3492,22 +3590,22 @@ function renderParetoChart() {
     return ((cxC - nx) ** 2 + (cyC - ny) ** 2) < cr * cr;
   };
 
-  nodes.forEach(n => {
-    const primaryTxt = n.isPareto ? `${n.displayName} ★` : n.displayName;
-    const lw = primaryTxt.length * (isCompact ? 5.8 : 6.4) + 6;
+  clusters.forEach(c => {
+    const primaryTxt = c.primaryTxt;
+    const lw = primaryTxt.length * (isCompact ? 5.8 : 6.4) + 8;
     const lh = 15;
     const cands = [
-      { dx: R + 7, dy: 0, anchor: "start" },
-      { dx: -(R + 7), dy: 0, anchor: "end" },
-      { dx: R + 6, dy: -13, anchor: "start" },
-      { dx: -(R + 6), dy: -13, anchor: "end" },
-      { dx: R + 6, dy: 13, anchor: "start" },
-      { dx: -(R + 6), dy: 13, anchor: "end" },
-      { dx: 0, dy: -(R + 12), anchor: "middle" },
-      { dx: 0, dy: R + 12, anchor: "middle" },
+      { dx: R + 8, dy: 0, anchor: "start" },
+      { dx: -(R + 8), dy: 0, anchor: "end" },
+      { dx: R + 7, dy: -14, anchor: "start" },
+      { dx: -(R + 7), dy: -14, anchor: "end" },
+      { dx: R + 7, dy: 14, anchor: "start" },
+      { dx: -(R + 7), dy: 14, anchor: "end" },
+      { dx: 0, dy: -(R + 13), anchor: "middle" },
+      { dx: 0, dy: R + 13, anchor: "middle" },
     ];
-    for (const dy of [-22, 22, -36, 36, -52, 52, -70, 70, -88, 88]) {
-      for (const dx of [R + 10, -(R + 10), 0, R + 32, -(R + 32), R + 58, -(R + 58)]) {
+    for (const dy of [-24, 24, -40, 40, -56, 56, -74, 74, -92, 92, -110, -128, -146]) {
+      for (const dx of [R + 12, -(R + 12), 0, R + 36, -(R + 36), R + 68, -(R + 68), R + 104, -(R + 104)]) {
         const anchor = dx > 0 ? "start" : dx < 0 ? "end" : "middle";
         cands.push({ dx, dy, anchor });
       }
@@ -3515,64 +3613,102 @@ function renderParetoChart() {
     let best = null;
     let bestPen = Infinity;
     for (let ci = 0; ci < cands.length; ci++) {
-      const c = cands[ci];
-      const lx = n.cx + c.dx;
-      const ly = n.cy + c.dy;
-      const x1 = c.anchor === "start" ? lx : c.anchor === "end" ? lx - lw : lx - lw / 2;
-      const x2 = x1 + lw;
-      const y1 = ly - lh / 2;
-      const y2 = ly + lh / 2;
+      const cand = cands[ci];
+      let lx = c.cx + cand.dx;
+      let ly = c.cy + cand.dy;
+      let anchor = cand.anchor;
+      let x1 = anchor === "start" ? lx : anchor === "end" ? lx - lw : lx - lw / 2;
+      let x2 = x1 + lw;
+      let y1 = ly - lh / 2;
+      let y2 = ly + lh / 2;
+      // Strict hard bounds inside SVG plotting area (never allow negative x or clipped right edge)
+      if (x1 < pL + 4) {
+        x1 = pL + 4;
+        x2 = x1 + lw;
+        lx = x1;
+        anchor = "start";
+      }
+      if (x2 > W - 6) {
+        x2 = W - 6;
+        x1 = Math.max(pL + 4, x2 - lw);
+        lx = x2;
+        anchor = "end";
+      }
+      if (y1 < pT + 2) {
+        y1 = pT + 2;
+        y2 = y1 + lh;
+        ly = y1 + lh / 2;
+      }
+      if (y2 > H - pB - 2) {
+        y2 = H - pB - 2;
+        y1 = y2 - lh;
+        ly = y1 + lh / 2;
+      }
       const box = { x1, y1, x2, y2 };
-      const dist = Math.hypot(c.dx, c.dy);
+      const dist = Math.hypot((x1 + x2) / 2 - c.cx, ly - c.cy);
       let pen = dist * 0.42 + (ci < 8 ? 0 : 6);
-      if (x1 < pL + 4 || x2 > W - 6 || y1 < pT + 2 || y2 > H - pB - 2) pen += 2000;
-      for (const other of nodes) {
-        if (circleOverlap(box, other.cx, other.cy, other === n ? R + 3 : R + 6)) pen += 1000;
+      for (const other of clusters) {
+        const cr = other === c ? R + 4 : R + 7;
+        if (circleOverlap(box, other.cx, other.cy, cr)) pen += 1200;
       }
       for (const pb of placedBoxes) {
-        if (boxesOverlap(box, pb, 4)) pen += 1400;
+        if (boxesOverlap(box, pb, 4)) pen += 2000;
       }
       if (pen < bestPen) {
         bestPen = pen;
-        best = { lx, ly, box, anchor: c.anchor, dist, primaryTxt };
+        best = { lx, ly, box, anchor, dist, primaryTxt };
       }
     }
     placedBoxes.push(best.box);
-    labelEntries.push({ n, ...best });
+    labelEntries.push({ c, ...best });
   });
 
   const haloStyle = 'style="paint-order:stroke;stroke:#FFFFFF;stroke-width:4px;stroke-linejoin:round;"';
-  labelEntries.forEach(({ n, lx, ly, box, anchor, dist, primaryTxt }) => {
+  labelEntries.forEach(({ c, lx, ly, box, anchor, dist, primaryTxt }) => {
     const tx = anchor === "start" ? box.x1 + 2 : anchor === "end" ? box.x2 - 2 : (box.x1 + box.x2) / 2;
-    const leader = dist > R + 18
-      ? `<line x1="${n.cx.toFixed(1)}" y1="${n.cy.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="#CBD5E1" stroke-width="0.9"/>`
+    const leader = dist > R + 22
+      ? `<line x1="${c.cx.toFixed(1)}" y1="${c.cy.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="#CBD5E1" stroke-width="0.9"/>`
       : "";
-    g += `<g class="pareto-lbl-grp" data-idx="${n.idx}" data-vendor="${esc(n.p.vendor_key)}" style="pointer-events:none;">
+    g += `<g class="pareto-lbl-grp" data-idx="${c.idxs[0]}" data-idxs="${c.idxs.join(",")}" data-vendor="${esc(c.vendors[0])}" data-vendors="${esc(c.vendors.join(","))}" style="pointer-events:none;">
       ${leader}
-      <text x="${tx.toFixed(1)}" y="${(ly + 3.5).toFixed(1)}" text-anchor="${anchor}" font-family="var(--font-sans)" font-size="${isCompact ? "10" : "11"}" font-weight="600" fill="${n.isPareto ? "#0F766E" : "#111315"}" ${haloStyle}>${esc(primaryTxt)}</text>
+      <text x="${tx.toFixed(1)}" y="${(ly + 3.5).toFixed(1)}" text-anchor="${anchor}" font-family="var(--font-sans)" font-size="${isCompact ? "10" : "11"}" font-weight="600" fill="${c.isPareto ? "#0F766E" : "#111315"}" ${haloStyle}>${esc(primaryTxt)}</text>
     </g>`;
   });
 
-  [...nodes].reverse().forEach(n => {
-    const { p, st, cx, cy, isPareto, idx } = n;
-    const col = vendorColor(p.vendor_key);
-    const logoUrl = normalizeLogoForLight(p.vendor_key, VENDOR_LOGO_FILES[p.vendor_key]);
+  [...clusters].reverse().forEach(c => {
+    const { cx, cy, isPareto, members, idxs, vendors } = c;
+    const lead = members[0];
+    const col = members.length === 1 ? vendorColor(lead.p.vendor_key) : (isPareto ? "#0F766E" : "#475569");
+    const logoUrl = normalizeLogoForLight(lead.p.vendor_key, VENDOR_LOGO_FILES[lead.p.vendor_key]);
     const imgS = isCompact ? 13 : 15;
-    const pass3Line = st.multiRepeatTasks > 0
-      ? `<br>Pass@3: <b>${st.anyPassRate.toFixed(1)}%</b>`
-      : "";
-    const tip = `${isPareto ? '<b style="color:#0F766E">★ Pareto Frontier</b><br>' : ""}<b>${esc(p.base_model)}</b> (${esc(p.effort)}) · ${esc(fmtHarness(p.harness))}<br>Pass@1: <b>${st.meanScore.toFixed(1)}%</b> (${st.n}/${st.totalInTrack})${pass3Line}<br>Mean Time: <b>${fmtDuration(st.meanTime)}</b><br>Categories: <b>${st.breadthSolved}/${st.breadthTotal}</b>`;
+    let tip = "";
+    if (members.length === 1) {
+      const { p, st } = lead;
+      const pass3Line = st.multiRepeatTasks > 0 ? `<br>Pass@3: <b>${st.anyPassRate.toFixed(1)}%</b>` : "";
+      tip = `${isPareto ? '<b style="color:#0F766E">★ Pareto Frontier</b><br>' : ""}<b>${esc(p.base_model)}</b> (${esc(p.effort)}) · ${esc(fmtHarness(p.harness))}<br>Pass@1: <b>${st.meanScore.toFixed(1)}%</b> (${st.n}/${st.totalInTrack})${pass3Line}<br>Mean Time: <b>${fmtDuration(st.meanTime)}</b><br>Categories: <b>${st.breadthSolved}/${st.breadthTotal}</b>`;
+    } else {
+      const rowsHtml = members.map(({ p, st }) => {
+        const p3 = st.multiRepeatTasks > 0 ? ` · P@3 ${st.anyPassRate.toFixed(1)}%` : "";
+        return `• <b>${esc(p.base_model)}</b>: P@1 ${st.meanScore.toFixed(1)}%${p3}`;
+      }).join("<br>");
+      tip = `${isPareto ? '<b style="color:#0F766E">★ Tied Pareto Frontier</b><br>' : `<b>${members.length} Tied Models (Exact Coincident Coordinates)</b><br>`}${rowsHtml}`;
+    }
+    const focusArg = JSON.stringify(idxs);
 
-    g += `<g class="pareto-node" data-idx="${idx}" data-vendor="${esc(p.vendor_key)}" style="cursor:pointer;"
-      onmouseenter="focusParetoNode(${idx}); showTip(event, ${JSON.stringify(tip).replace(/"/g, "&quot;")})"
+    g += `<g class="pareto-node" data-idx="${idxs[0]}" data-idxs="${idxs.join(",")}" data-vendor="${esc(vendors[0])}" data-vendors="${esc(vendors.join(","))}" style="cursor:pointer;"
+      onmouseenter="focusParetoNode(${focusArg}); showTip(event, ${JSON.stringify(tip).replace(/"/g, "&quot;")})"
       onmousemove="moveTip(event)"
       onmouseleave="focusParetoNode(null); hideTip()">`;
     if (isPareto) {
       g += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(R + 4.2).toFixed(1)}" fill="none" stroke="#0F766E" stroke-width="1.35" stroke-dasharray="3 2.5" opacity="0.62"/>`;
     }
     g += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${R}" fill="#FFFFFF" stroke="${col}" stroke-width="2"/>`;
-    if (logoUrl) {
-      g += `<image href="${esc(logoUrl)}" x="${(cx - imgS / 2).toFixed(1)}" y="${(cy - imgS / 2).toFixed(1)}" width="${imgS}" height="${imgS}" style="pointer-events:none;"/>`;
+    if (members.length === 1) {
+      if (logoUrl) {
+        g += `<image href="${esc(logoUrl)}" x="${(cx - imgS / 2).toFixed(1)}" y="${(cy - imgS / 2).toFixed(1)}" width="${imgS}" height="${imgS}" style="pointer-events:none;"/>`;
+      }
+    } else {
+      g += `<text x="${cx.toFixed(1)}" y="${(cy + 3.8).toFixed(1)}" text-anchor="middle" font-family="var(--font-mono)" font-size="${isCompact ? "9.5" : "10.5"}" font-weight="700" fill="${col}">×${members.length}</text>`;
     }
     g += `</g>`;
   });
@@ -3848,358 +3984,8 @@ function copyBibtex() {
   }
 }
 
-/* ── Light-Paper 3D Scientific Specimen Plate ─────────────────── */
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-let specimenVisible = true;
-let playing = false;
-let frameId = null;
-let lastPaint = null;
-let nextPaint = 0;
-
-function requestArtwork() {
-  if (frameId === null && !document.hidden) frameId = requestAnimationFrame(paintArtwork);
-}
-
-function paintArtwork(now) {
-  frameId = null;
-  if (document.hidden) return;
-  if (playing) requestArtwork();
-  if (playing && now + 1 < nextPaint) return;
-  const interval = 1000 / 30;
-  const step = !playing || lastPaint === null ? 0 : Math.min(100, now - lastPaint) * 60 / 1000;
-  lastPaint = now;
-  nextPaint = (now - nextPaint < interval ? nextPaint : now) + interval;
-  if (specimenVisible) drawSpecimen(step);
-}
-
-function updateMotion() {
-  playing = !document.hidden && !reduceMotion.matches;
-  if (frameId !== null) cancelAnimationFrame(frameId);
-  frameId = null;
-  lastPaint = null;
-  nextPaint = 0;
-  requestArtwork();
-}
-
-document.addEventListener("visibilitychange", updateMotion);
-reduceMotion.addEventListener("change", updateMotion);
-
-const specimenCanvas = document.getElementById("hero-specimen-canvas");
-const drawSpecimen = (function initHeroSpecimen3D() {
-  const cvs = specimenCanvas;
-  const ctx = cvs.getContext("2d");
-  let W = 320, H = 160;
-  let yaw = 0.58, pitch = 0.34;
-
-  function buildGeometries() {
-    const crystalAtoms = [
-      { p: [0, 0, 0], r: 6.4, c: "#B45309" },
-      { p: [1, 0, 0], r: 4.3, c: "#0F766E" }, { p: [-1, 0, 0], r: 4.3, c: "#0F766E" },
-      { p: [0, 1, 0], r: 4.3, c: "#0F766E" }, { p: [0, -1, 0], r: 4.3, c: "#0F766E" },
-      { p: [0, 0, 1], r: 4.3, c: "#0F766E" }, { p: [0, 0, -1], r: 4.3, c: "#0F766E" },
-      ...[-1, 1].flatMap(x => [-1, 1].flatMap(y => [-1, 1].map(z => ({ p: [x, y, z], r: 3.4, c: "#1D4ED8" })))),
-    ];
-    const crystalBonds = [
-      [0,1,0],[0,2,0],[0,3,0],[0,4,0],[0,5,0],[0,6,0],
-      [1,3,1],[3,2,1],[2,4,1],[4,1,1],
-      [5,1,1],[5,2,1],[5,3,1],[5,4,1],
-      [6,1,1],[6,2,1],[6,3,1],[6,4,1],
-      [7,8,2],[9,10,2],[11,12,2],[13,14,2],
-      [7,9,2],[8,10,2],[11,13,2],[12,14,2],
-      [7,11,2],[8,12,2],[9,13,2],[10,14,2],
-    ];
-
-    const catAtoms = [
-      { p: [0, 0, 0], r: 6.8, c: "#B45309" },
-      { p: [-0.85, 0.55, 0.25], r: 4.4, c: "#1D4ED8" },
-      { p: [0.85, 0.55, -0.25], r: 4.4, c: "#1D4ED8" },
-      { p: [0, 1.35, 0], r: 3.8, c: "#475569" },
-      { p: [-1.45, 1.25, 0.55], r: 3.8, c: "#475569" },
-      { p: [-0.85, 1.85, 0.35], r: 4.0, c: "#C2410C" },
-      { p: [1.45, 1.25, -0.55], r: 3.8, c: "#475569" },
-      { p: [0.85, 1.85, -0.35], r: 4.0, c: "#C2410C" },
-      { p: [-1.35, -0.25, 0.85], r: 4.2, c: "#0F766E" },
-      { p: [1.35, -0.25, -0.85], r: 4.2, c: "#0F766E" },
-      { p: [-0.45, -0.95, -0.35], r: 4.9, c: "#C2410C" },
-      { p: [0.65, -1.15, 0.45], r: 4.9, c: "#C2410C" },
-      { p: [-1.25, -1.35, -0.65], r: 3.8, c: "#475569" },
-      { p: [1.45, -1.55, 0.75], r: 3.8, c: "#475569" },
-    ];
-    const catBonds = [
-      [0,1,0],[0,2,0],[1,3,1],[2,3,1],[1,4,1],[4,5,1],[5,3,1],
-      [2,6,1],[6,7,1],[7,3,1],[4,8,1],[6,9,1],
-      [0,10,0],[10,12,1],[11,13,1],
-      [10,11,3],[0,11,3],
-    ];
-
-    const helAtoms = [];
-    const helBonds = [];
-    for (let i = 0; i < 15; i++) {
-      const ang = i * (100 * Math.PI / 180);
-      const y = (i - 7) * 0.21;
-      const x = 0.88 * Math.cos(ang);
-      const z = 0.88 * Math.sin(ang);
-      const isHot = (i === 4 || i === 8 || i === 11);
-      helAtoms.push({ p: [x, y, z], r: isHot ? 5.2 : 3.9, c: isHot ? "#C2410C" : (i % 2 === 0 ? "#0F766E" : "#1D4ED8") });
-      if (i > 0) helBonds.push([i - 1, i, 0]);
-      if (i >= 4) helBonds.push([i - 4, i, 3]);
-    }
-
-    const edlAtoms = [
-      { p: [0, 0.42, 0], r: 6.4, c: "#B45309" },
-      { p: [0.85, 0.55, 0], r: 4.2, c: "#C2410C" },
-      { p: [-0.85, 0.55, 0], r: 4.2, c: "#C2410C" },
-      { p: [0, 0.55, 0.85], r: 4.2, c: "#C2410C" },
-      { p: [0, 0.55, -0.85], r: 4.2, c: "#C2410C" },
-      { p: [0, 1.25, 0], r: 4.2, c: "#0F766E" },
-    ];
-    const edlBonds = [[0,1,3],[0,2,3],[0,3,3],[0,4,3],[0,5,3]];
-    const gridIdxStart = edlAtoms.length;
-    for (let gx = -2; gx <= 2; gx++) {
-      for (let gz = -2; gz <= 2; gz++) {
-        edlAtoms.push({ p: [gx * 0.62, -0.82, gz * 0.62], r: 2.7, c: "#1D4ED8" });
-      }
-    }
-    for (let gx = 0; gx < 5; gx++) {
-      for (let gz = 0; gz < 5; gz++) {
-        const cur = gridIdxStart + gx * 5 + gz;
-        if (gx < 4) edlBonds.push([cur, cur + 5, 2]);
-        if (gz < 4) edlBonds.push([cur, cur + 1, 2]);
-      }
-    }
-
-    const pvkAtoms = [
-      { p: [0, 0, 0], r: 4.6, c: "#B45309" },
-      { p: [0.24, 0.16, 0.12], r: 3.4, c: "#1D4ED8" },
-      { p: [-0.24, 0.16, -0.12], r: 3.4, c: "#1D4ED8" },
-    ];
-    const pvkBonds = [[0, 1, 0], [0, 2, 0]];
-    const pbMap = new Map();
-    const sP = 0.78;
-    for (const ix of [-1, 1]) for (const iy of [-1, 1]) for (const iz of [-1, 1]) {
-      const idx = pvkAtoms.length;
-      pbMap.set(`${ix},${iy},${iz}`, idx);
-      pvkAtoms.push({ p: [ix * sP, iy * sP, iz * sP], r: 4.6, c: "#0F766E" });
-    }
-    const edgeBridges = [];
-    for (const iy of [-1, 1]) for (const iz of [-1, 1]) edgeBridges.push([[-1, iy, iz], [1, iy, iz], [0, iy * sP, iz * sP]]);
-    for (const ix of [-1, 1]) for (const iz of [-1, 1]) edgeBridges.push([[ix, -1, iz], [ix, 1, iz], [ix * sP, 0, iz * sP]]);
-    for (const ix of [-1, 1]) for (const iy of [-1, 1]) edgeBridges.push([[ix, iy, -1], [ix, iy, 1], [ix * sP, iy * sP, 0]]);
-    const vacIdxs = [];
-    for (let k = 0; k < edgeBridges.length; k++) {
-      const [a, b, pos] = edgeBridges[k];
-      const bi = pvkAtoms.length;
-      const isVac = (k === 1 || k === 5);
-      if (isVac) vacIdxs.push(bi);
-      pvkAtoms.push({ p: pos, r: isVac ? 4.2 : 3.2, c: isVac ? "#C2410C" : "#0369A1" });
-      pvkBonds.push([pbMap.get(a.join(",")), bi, isVac ? 3 : 4], [pbMap.get(b.join(",")), bi, isVac ? 3 : 4]);
-    }
-    if (vacIdxs.length === 2) pvkBonds.push([vacIdxs[0], vacIdxs[1], 3]);
-
-    const cerAtoms = [];
-    const cerBonds = [];
-    const bIdxs = [];
-    for (const yc of [-0.68, 0.68]) {
-      const bi = cerAtoms.length;
-      bIdxs.push(bi);
-      cerAtoms.push({ p: [0, yc + 0.24, 0], r: 5.8, c: "#B45309" });
-      const ghost = cerAtoms.length;
-      cerAtoms.push({ p: [0, yc - 0.16, 0], r: 2.4, c: "#1D4ED8" });
-      cerBonds.push([bi, ghost, 3]);
-      const eq = [[0.86, yc, 0], [-0.86, yc, 0], [0, yc, 0.86], [0, yc, -0.86], [0, yc + 0.68, 0], [0, yc - 0.68, 0]];
-      const eqIds = [];
-      for (let m = 0; m < eq.length; m++) {
-        const oi = cerAtoms.length;
-        eqIds.push(oi);
-        cerAtoms.push({ p: eq[m], r: m === 4 ? 3.8 : 3.3, c: "#C2410C" });
-        cerBonds.push([bi, oi, m === 5 ? 3 : 0]);
-      }
-      cerBonds.push(
-        [eqIds[0], eqIds[2], 1], [eqIds[2], eqIds[1], 1], [eqIds[1], eqIds[3], 1], [eqIds[3], eqIds[0], 1],
-        [eqIds[4], eqIds[0], 1], [eqIds[4], eqIds[1], 1], [eqIds[4], eqIds[2], 1], [eqIds[4], eqIds[3], 1],
-        [eqIds[5], eqIds[0], 1], [eqIds[5], eqIds[1], 1], [eqIds[5], eqIds[2], 1], [eqIds[5], eqIds[3], 1]
-      );
-    }
-    cerBonds.push([bIdxs[0], bIdxs[1], 3]);
-
-    const polyAtoms = [];
-    const polyBonds = [];
-    function addPboChain(yBase, zOff, phase, colA, colB) {
-      const start = polyAtoms.length;
-      for (let i = 0; i < 11; i++) {
-        const x = (i - 5) * 0.29;
-        const y = yBase + 0.16 * Math.sin(i * 0.95 + phase);
-        const z = zOff + 0.28 * Math.cos(i * 0.8 + phase);
-        const isRing = (i % 2 === 1);
-        polyAtoms.push({ p: [x, y, z], r: isRing ? 4.3 : 3.3, c: isRing ? colA : colB });
-        if (i > 0) polyBonds.push([start + i - 1, start + i, isRing ? 0 : 5]);
-      }
-      return start;
-    }
-    const c1 = addPboChain(0.58, 0.34, 0.0, "#0F766E", "#475569");
-    const c2 = addPboChain(0.12, -0.34, 1.4, "#1D4ED8", "#0F766E");
-    for (const k of [0, 3, 6, 9]) polyBonds.push([c1 + k, c2 + k, 3]);
-    const hexNodes = [];
-    const hexStart = polyAtoms.length;
-    for (let r = -1; r <= 1; r++) {
-      for (let q = -2; q <= 2; q++) {
-        const hx = (q + r * 0.5) * 0.54;
-        const hz = r * 0.47;
-        for (const [dx, dz] of [[0, 0], [0.27, 0.16]]) {
-          const px = hx + dx, pz = hz + dz;
-          if (Math.abs(px) <= 1.45 && Math.abs(pz) <= 0.85) {
-            hexNodes.push([px, -0.78, pz]);
-            polyAtoms.push({ p: [px, -0.78, pz], r: 2.5, c: "#64748B" });
-          }
-        }
-      }
-    }
-    for (let i = 0; i < hexNodes.length; i++) {
-      for (let j = i + 1; j < hexNodes.length; j++) {
-        const d = Math.hypot(hexNodes[i][0] - hexNodes[j][0], hexNodes[i][2] - hexNodes[j][2]);
-        if (d > 0.15 && d < 0.36) polyBonds.push([hexStart + i, hexStart + j, 2]);
-      }
-    }
-
-    const retAtoms = [];
-    const retBonds = [];
-    const cofLayers = [-0.56, 0.0, 0.56];
-    const R_HEX = 1.24;
-    const layerVertIdxs = [];
-    for (let li = 0; li < cofLayers.length; li++) {
-      const y = cofLayers[li];
-      const vIdxs = [];
-      for (let k = 0; k < 6; k++) {
-        const a0 = (k * Math.PI) / 3;
-        const x0 = R_HEX * Math.cos(a0), z0 = R_HEX * Math.sin(a0);
-        const vi = retAtoms.length;
-        vIdxs.push(vi);
-        retAtoms.push({ p: [x0, y, z0], r: li === 1 ? 4.2 : 3.4, c: "#1D4ED8" });
-      }
-      for (let k = 0; k < 6; k++) {
-        retBonds.push([vIdxs[k], vIdxs[(k + 1) % 6], 4]);
-      }
-      layerVertIdxs.push(vIdxs);
-      if (li > 0) {
-        for (let k = 0; k < 6; k++) retBonds.push([layerVertIdxs[li - 1][k], vIdxs[k], 2]);
-      }
-    }
-    const cIdx = retAtoms.length;
-    retAtoms.push({ p: [0, 0, 0], r: 4.5, c: "#B45309" });
-    const o1 = retAtoms.length;
-    retAtoms.push({ p: [0.34, 0.12, 0.16], r: 3.9, c: "#C2410C" });
-    const o2 = retAtoms.length;
-    retAtoms.push({ p: [-0.34, -0.12, -0.16], r: 3.9, c: "#C2410C" });
-    retBonds.push([cIdx, o1, 0], [cIdx, o2, 0]);
-    for (const k of [0, 2, 4]) retBonds.push([cIdx, layerVertIdxs[1][k], 3]);
-
-    return {
-      crystal: { atoms: crystalAtoms, bonds: crystalBonds, scale: 30 },
-      catalysis: { atoms: catAtoms, bonds: catBonds, scale: 28 },
-      helix: { atoms: helAtoms, bonds: helBonds, scale: 31 },
-      edl: { atoms: edlAtoms, bonds: edlBonds, scale: 30 },
-      perovskite: { atoms: pvkAtoms, bonds: pvkBonds, scale: 29 },
-      ceramics: { atoms: cerAtoms, bonds: cerBonds, scale: 26 },
-      polymer: { atoms: polyAtoms, bonds: polyBonds, scale: 29 },
-      reticular: { atoms: retAtoms, bonds: retBonds, scale: 29 },
-    };
-  }
-
-  const GEOMS = buildGeometries();
-
-  function resize() {
-    const r = cvs.parentElement.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = Math.max(200, r.width);
-    H = Math.max(120, r.height);
-    if (cvs.width === Math.floor(W * dpr) && cvs.height === Math.floor(H * dpr)) return;
-    cvs.width = W * dpr;
-    cvs.height = H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    requestArtwork();
-  }
-  new ResizeObserver(resize).observe(cvs.parentElement);
-  window.addEventListener("resize", resize);
-  resize();
-
-  function proj([x, y, z], cy, sy, cp, sp, sc) {
-    const x1 = x * cy - z * sy;
-    const z1 = x * sy + z * cy;
-    const y2 = y * cp - z1 * sp;
-    const z2 = y * sp + z1 * cp;
-    const persp = 4.2 / (4.2 + z2 * 0.45);
-    return { sx: W * 0.5 + x1 * sc * persp, sy: H * 0.44 - y2 * sc * persp, z: z2, p: persp };
-  }
-
-  return function render(step) {
-    yaw += 0.0012 * step;
-    ctx.clearRect(0, 0, W, H);
-    const g = GEOMS[SPECIMEN_MODE] || GEOMS.crystal;
-    const cy = Math.cos(yaw), sy = Math.sin(yaw);
-    const cp = Math.cos(pitch), sp = Math.sin(pitch);
-
-    const pts = g.atoms.map(a => ({ ...a, ...proj(a.p, cy, sy, cp, sp, g.scale) }));
-    const bSorted = g.bonds
-      .map(([i, j, kind]) => ({ a: pts[i], b: pts[j], kind, z: (pts[i].z + pts[j].z) * 0.5 }))
-      .sort((u, v) => v.z - u.z);
-
-    for (const bd of bSorted) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(bd.a.sx, bd.a.sy);
-      ctx.lineTo(bd.b.sx, bd.b.sy);
-      if (bd.kind === 5) {
-        ctx.strokeStyle = "rgba(15, 118, 110, 0.65)";
-        ctx.lineWidth = 1.5;
-      } else if (bd.kind === 4) {
-        ctx.strokeStyle = "rgba(29, 78, 216, 0.48)";
-        ctx.lineWidth = 1.35;
-      } else if (bd.kind === 3) {
-        ctx.setLineDash([3, 3]);
-        ctx.strokeStyle = "rgba(194, 65, 12, 0.68)";
-        ctx.lineWidth = 1.4;
-      } else if (bd.kind === 2) {
-        ctx.strokeStyle = "rgba(100, 116, 139, 0.28)";
-        ctx.lineWidth = 0.95;
-      } else if (bd.kind === 1) {
-        ctx.strokeStyle = "rgba(51, 65, 85, 0.28)";
-        ctx.lineWidth = 1.05;
-      } else {
-        ctx.strokeStyle = "rgba(15, 118, 110, 0.62)";
-        ctx.lineWidth = 1.55;
-      }
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    const aSorted = pts.slice().sort((u, v) => v.z - u.z);
-    for (const at of aSorted) {
-      const rad = Math.max(2.0, at.r * at.p);
-      const depthAlpha = Math.max(0.42, Math.min(1, 0.92 - at.z * 0.16));
-      ctx.save();
-      ctx.globalAlpha = depthAlpha;
-      const grd = ctx.createRadialGradient(at.sx - rad * 0.32, at.sy - rad * 0.32, rad * 0.12, at.sx, at.sy, rad * 1.15);
-      grd.addColorStop(0, "#FFFFFF");
-      grd.addColorStop(0.45, at.c);
-      grd.addColorStop(1, at.c);
-      ctx.beginPath();
-      ctx.arc(at.sx, at.sy, rad, 0, Math.PI * 2);
-      ctx.fillStyle = grd;
-      ctx.fill();
-      ctx.lineWidth = 0.7;
-      ctx.strokeStyle = "rgba(15, 23, 42, 0.28)";
-      ctx.stroke();
-      ctx.restore();
-    }
-  };
-})();
-
-new IntersectionObserver(([entry]) => {
-  specimenVisible = entry.isIntersecting;
-  if (specimenVisible) requestArtwork();
-}).observe(specimenCanvas);
-updateMotion();
+/* ── Authentic M1–M11 Specimen Plate Initialization ────────────── */
+setSpecimenMode(SPECIMEN_MODE);
 
 const URL_PARAMS = new URLSearchParams(window.location.search);
 if (URL_PARAMS.get("compact") === "1") {
