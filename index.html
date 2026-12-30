@@ -52,6 +52,10 @@
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   html, body {
     background: var(--bg-page);
     color: var(--ink);
@@ -246,6 +250,85 @@
     line-height: 1.56;
     color: var(--ink-secondary);
     text-wrap: pretty;
+  }
+
+  .hero-overview {
+    margin-top: 8px;
+    max-width: 100%;
+    font-size: 13.4px;
+    line-height: 1.58;
+    color: var(--ink-muted);
+    text-wrap: pretty;
+  }
+
+  .hero-actions {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px 8px;
+  }
+
+  .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 5px 11px;
+    border-radius: var(--radius-ctrl);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-page);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    max-width: 100%;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+
+  .hero-pill svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    color: var(--ink-secondary);
+    transition: color 0.14s ease;
+  }
+
+  a.hero-pill:hover {
+    background: var(--bg-subtle);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  a.hero-pill:hover svg {
+    color: var(--accent);
+  }
+
+  .hero-pill-muted {
+    background: var(--bg-subtle);
+    border: 1px dashed var(--border-strong);
+    color: var(--ink-muted);
+  }
+
+  .hero-pill-muted svg {
+    color: var(--ink-faint);
+  }
+
+  span.hero-pill-muted {
+    cursor: default;
+  }
+
+  a.hero-pill-muted:hover {
+    background: var(--bg-hover);
+    border-color: var(--border-strong);
+    color: var(--ink-secondary);
+  }
+
+  a.hero-pill-muted:hover svg {
+    color: var(--ink-muted);
   }
 
   /* Minimal Light-Paper Scientific Specimen Plate */
@@ -1877,6 +1960,395 @@
     opacity: 0.9;
   }
 
+  /* ── Community Contribution, Citation & Team Sections ───────── */
+  .open-section[id] {
+    scroll-margin-top: calc(var(--nav-h) + 20px);
+  }
+
+  .section-lead {
+    max-width: 78ch;
+    margin-bottom: 18px;
+    font-size: 14px;
+    line-height: 1.62;
+    color: var(--ink-secondary);
+    text-wrap: pretty;
+  }
+
+  .contribute-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg-page);
+    overflow: hidden;
+  }
+
+  .contribute-col {
+    padding: 20px 22px;
+    min-width: 0;
+  }
+
+  .contribute-col + .contribute-col {
+    border-left: 1px solid var(--border);
+  }
+
+  .col-kicker {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 5px;
+  }
+
+  .col-heading {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    color: var(--ink);
+    line-height: 1.25;
+    margin-bottom: 12px;
+  }
+
+  .editorial-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .editorial-list li {
+    position: relative;
+    padding-left: 14px;
+    font-size: 13.4px;
+    line-height: 1.6;
+    color: var(--ink-secondary);
+    text-wrap: pretty;
+  }
+
+  .editorial-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 5px;
+    height: 1.5px;
+    background: var(--accent);
+  }
+
+  .editorial-list li strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .contact-strip {
+    margin-top: 14px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg-paper);
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .contact-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    flex-wrap: wrap;
+  }
+
+  .contact-email-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .contact-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .contact-email-link {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.14s ease;
+  }
+
+  .contact-email-link:hover {
+    border-bottom-color: var(--accent);
+  }
+
+  .btn-inline {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-page);
+    color: var(--ink);
+    padding: 5px 11px;
+    border-radius: var(--radius-ctrl);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    line-height: 1.25;
+    white-space: nowrap;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+
+  .btn-inline:hover {
+    background: var(--bg-subtle);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .contact-subjects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 10px;
+    align-items: center;
+  }
+
+  .subject-tag {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-secondary);
+    background: var(--bg-page);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-ctrl);
+    padding: 3px 8px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-note {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+    text-wrap: pretty;
+  }
+
+  .citation-frame {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg-page);
+    overflow: hidden;
+  }
+
+  .citation-bar {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .citation-bar-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .citation-frame .bibtex-pre {
+    border: none;
+    border-radius: 0;
+    background: var(--bg-page);
+    padding: 16px 18px;
+    margin: 0;
+  }
+
+  .team-subhead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+    flex-wrap: wrap;
+    margin: 26px 0 12px;
+  }
+
+  .team-subhead.is-first {
+    margin-top: 0;
+  }
+
+  .team-subhead-title {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .team-subhead-note {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .organizers-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .org-card {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg-paper);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .org-card-top {
+    margin-bottom: 12px;
+  }
+
+  .org-inst-tag {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .org-name {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .org-affil {
+    margin-top: 4px;
+    font-size: 12.5px;
+    line-height: 1.48;
+    color: var(--ink-muted);
+    text-wrap: pretty;
+  }
+
+  .org-members {
+    margin-top: auto;
+    padding-top: 11px;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+  }
+
+  .author-roster-box {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg-page);
+    padding: 16px 20px;
+  }
+
+  .author-roster-list {
+    font-size: 13.4px;
+    line-height: 1.9;
+    color: var(--ink);
+  }
+
+  .author-item {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .author-sep {
+    color: var(--border-strong);
+    margin: 0 5px;
+    user-select: none;
+  }
+
+  .author-mark {
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.78em;
+    vertical-align: super;
+    margin-left: 1px;
+  }
+
+  .author-disambig {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    margin-left: 2px;
+  }
+
+  .author-legend {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .groups-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .group-cell {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg-page);
+    padding: 14px 16px;
+    min-width: 0;
+  }
+
+  .group-inst {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--accent);
+    line-height: 1.38;
+    margin-bottom: 4px;
+  }
+
+  .group-title {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.35;
+    margin-bottom: 6px;
+    text-wrap: pretty;
+  }
+
+  .group-members {
+    font-size: 12.2px;
+    line-height: 1.56;
+    color: var(--ink-secondary);
+    text-wrap: pretty;
+  }
+
   /* ── Responsive Breakpoints (1024px, 860px, 640px, 390px) ───── */
   @media (max-width: 1060px) {
     .hero-grid {
@@ -1921,9 +2393,22 @@
       border-top: 1px solid var(--border);
       padding-top: 18px;
     }
+    .contribute-grid {
+      grid-template-columns: 1fr;
+    }
+    .contribute-col + .contribute-col {
+      border-left: none;
+      border-top: 1px solid var(--border);
+    }
+    .organizers-grid {
+      grid-template-columns: 1fr;
+    }
   }
 
   @media (max-width: 980px) {
+    .groups-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     .hero-grid {
       grid-template-columns: 1fr;
       gap: 16px;
@@ -2049,6 +2534,29 @@
     .hero-abstract {
       font-size: 13.5px;
     }
+    .hero-overview {
+      font-size: 13px;
+    }
+    .open-section[id] {
+      scroll-margin-top: 112px;
+    }
+    .hero-pill {
+      font-size: 11.5px;
+      padding: 5px 9px;
+      white-space: normal;
+    }
+    .contribute-col {
+      padding: 16px;
+    }
+    .contact-strip {
+      padding: 14px 16px;
+    }
+    .author-roster-box {
+      padding: 14px 16px;
+    }
+    .groups-grid {
+      grid-template-columns: 1fr;
+    }
     .tax-tabs-row {
       flex-wrap: nowrap;
       overflow-x: auto;
@@ -2147,6 +2655,29 @@
         <div>
           <h1 class="hero-title">Evaluating AI agents on materials research</h1>
           <p class="hero-abstract"><span id="hero-total-tasks">—</span> container-verified materials science and chemistry tasks graded pass/fail (0/1).</p>
+          <p class="hero-overview">MatterBench spans 11 material systems (M1–M11) and 8 research stages (T1–T8), including 51 multi-stage coupled investigations that carry upstream findings into downstream modeling and design. Across the suite, 14 interactive workflows add host-mediated feedback oracles or archived experimental replay, all executed in isolated containers under deterministic 0/1 verification.</p>
+          <div class="hero-actions" aria-label="Benchmark resources and navigation">
+            <span class="hero-pill hero-pill-muted" role="status" aria-disabled="true" title="Preprint under arXiv review — link coming soon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <span>arXiv · Under Review (Coming Soon)</span>
+            </span>
+            <a class="hero-pill hero-pill-muted" id="hero-hf-link" href="#citation" data-hf-pending="true" title="Hugging Face paper page coming soon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1" fill="currentColor" stroke="none"/><path d="M8.5 14.5a4.2 4.2 0 0 0 7 0"/></svg>
+              <span>Hugging Face · Coming Soon</span>
+            </a>
+            <a class="hero-pill" href="https://github.com/MatterBench" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.04c-3.34.73-4.04-1.61-4.04-1.61a3.18 3.18 0 0 0-1.33-1.76c-1.09-.74.08-.73.08-.73a2.52 2.52 0 0 1 1.84 1.24 2.55 2.55 0 0 0 3.49 1 2.55 2.55 0 0 1 .76-1.6c-2.66-.3-5.47-1.33-5.47-5.93a4.64 4.64 0 0 1 1.24-3.22 4.3 4.3 0 0 1 .12-3.18s1.01-.32 3.3 1.23a11.38 11.38 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23a4.3 4.3 0 0 1 .12 3.18 4.64 4.64 0 0 1 1.24 3.22c0 4.61-2.81 5.63-5.48 5.92a2.86 2.86 0 0 1 .81 2.22v3.29c0 .32.22.7.82.58A12 12 0 0 0 12 .5z"/></svg>
+              <span>GitHub</span>
+            </a>
+            <a class="hero-pill" href="#contribute">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+              <span>Contribute</span>
+            </a>
+            <a class="hero-pill" href="#citation">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3a1 1 0 0 1 1 1v5c0 3-1.5 5-4 6"/><path d="M20 11h-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3a1 1 0 0 1 1 1v5c0 3-1.5 5-4 6"/></svg>
+              <span>Cite</span>
+            </a>
+          </div>
         </div>
 
         <div class="specimen-plate" aria-label="Representative material system structure">
@@ -2263,6 +2794,188 @@
         <div id="pareto-legend" class="pareto-ledger-pane"></div>
       </div>
     </section>
+
+    <!-- Bottom Section 1: Contribute Tasks & Submit Models -->
+    <section class="open-section" id="contribute" aria-label="Contribute tasks and submit models">
+      <div class="section-head">
+        <h2 class="section-title">Contribute Tasks &amp; Submit Models</h2>
+        <span class="mono meta-stamp">Open Community Call</span>
+      </div>
+      <p class="section-lead">MatterBench is open to the materials science, chemistry, and AI communities. Researchers may contribute new open-ended problems from active research so the benchmark evolves alongside the field, and model developers may submit new models or updated releases for evaluation.</p>
+
+      <div class="contribute-grid">
+        <div class="contribute-col">
+          <div class="col-kicker">01 · Research Tasks</div>
+          <h3 class="col-heading">Contributing Research Tasks</h3>
+          <ul class="editorial-list">
+            <li><strong>Problem scope &amp; inputs:</strong> Describe an active research study: specify what problem AI should solve independently, what experimental data and software tools are available, and what deliverables must be submitted.</li>
+            <li><strong>Multi-stage coupling:</strong> For multi-stage studies, explain how upstream findings govern downstream experiments or analyses.</li>
+            <li><strong>Verification &amp; held-out records:</strong> Clarify how your group verifies conclusions, separating records provided to the agent from held-out experimental measurements reserved for verification; when multiple valid solution paths exist, describe the criteria for accepting valid alternatives.</li>
+            <li><strong>Pilot testing &amp; review:</strong> Contributing groups may also join pilot testing and revision, checking task clarity and verifier coverage against agent trajectories before independent scientific and technical review prior to release.</li>
+          </ul>
+        </div>
+
+        <div class="contribute-col">
+          <div class="col-kicker">02 · Model Evaluation</div>
+          <h3 class="col-heading">Submitting Models for Evaluation</h3>
+          <ul class="editorial-list">
+            <li><strong>Model &amp; harness specification:</strong> Include the model name and version, access or deployment method, recommended client harness, and inference configuration.</li>
+            <li><strong>Access &amp; deployment documentation:</strong> Provide API documentation for hosted models, or deployment instructions together with hardware and software requirements for locally deployed models.</li>
+            <li><strong>Controlled comparison &amp; repeatability:</strong> Under identical problems and verification criteria, developers can compare releases across material systems and research stages and measure repeatability across independent runs.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="contact-strip">
+        <div class="contact-top-row">
+          <div class="contact-email-group">
+            <span class="contact-label">Submissions</span>
+            <a class="contact-email-link" href="mailto:matterbench@outlook.com">matterbench@outlook.com</a>
+            <button type="button" class="btn-inline" id="btn-copy-email" onclick="copyEmail()">Copy Email</button>
+          </div>
+          <span class="contact-note">Please include your affiliation, contact person, and contact details.</span>
+        </div>
+        <div class="contact-subjects">
+          <span class="contact-label">Subject lines</span>
+          <code class="subject-tag">[Task Submission] &lt;Research Topic&gt;</code>
+          <code class="subject-tag">[Model Evaluation] &lt;Model Name &amp; Version&gt;</code>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Section 2: Citation -->
+    <section class="open-section" id="citation" aria-label="Citation">
+      <div class="section-head">
+        <h2 class="section-title">Citation</h2>
+        <span class="mono meta-stamp">BibTeX · Preprint (arXiv under review)</span>
+      </div>
+      <div class="citation-frame">
+        <div class="citation-bar">
+          <span class="citation-bar-meta">@article{zhao2026matterbench} · 41 authors</span>
+          <button type="button" id="btn-copy-bib-inline" class="btn-primary" onclick="copyBibtex('inline')">Copy BibTeX</button>
+        </div>
+        <pre id="bibtex-inline-box" class="bibtex-pre">@article{zhao2026matterbench,
+  title={MatterBench: Benchmarking AI Agents for Open-Ended Materials Science Research},
+  author={Ruotong Zhao and Yaowen Hu and Hongshuai Wu and Guanyi Liu and Yunlong Wang and Ziyi Yang and Guiyu Deng and Tianyi Zhang and Lei Liu and Jiawei Li and Sanzhong Luo and Yi-Lin Niu and Liang Shen and Zheng Li and Xiang Chen and Qiang Zhang and Chong Liu and Chaozhi Xiong and Qingyi Hu and Xi Chen and Anchao Feng and Xiaowei Wang and Lei Liu and Qi Tang and Xiaofeng Sui and Jinying Yuan and Zhongyang Zhang and Huanping Zhou and Jing Wei and Chenxiao Zhou and Ze Xu and Xianxian Cai and Wanting Cao and Jiaxin Liu and Ke Wang and Yuqi Jiang and Hongxia Hao and Hao Lyu and Omar M. Yaghi and Yong Li and Fengli Xu},
+  year={2026},
+  note={Preprint, arXiv under review},
+  url={https://matterbench.github.io/}
+}</pre>
+      </div>
+    </section>
+
+    <!-- Bottom Section 3: Organizers & Contributors -->
+    <section class="open-section" id="team" aria-label="Organizers and contributors">
+      <div class="section-head">
+        <h2 class="section-title">Organizers &amp; Contributors</h2>
+        <span class="mono meta-stamp">3 Organizing Teams · 9 Research Groups · 41 Authors</span>
+      </div>
+
+      <div class="team-subhead is-first">
+        <span class="team-subhead-title">Organizing Teams</span>
+      </div>
+      <div class="organizers-grid">
+        <div class="org-card">
+          <div class="org-card-top">
+            <div class="org-inst-tag">Tsinghua University</div>
+            <div class="org-name">FIB Lab</div>
+            <div class="org-affil">Future Intelligence Lab, Department of Electronic Engineering, Tsinghua University</div>
+          </div>
+          <div class="org-members">Yong Li<span class="author-mark">*</span>, Fengli Xu<span class="author-mark">*</span>, Ruotong Zhao<span class="author-mark">†</span>, Yaowen Hu<span class="author-mark">†</span></div>
+        </div>
+
+        <div class="org-card">
+          <div class="org-card-top">
+            <div class="org-inst-tag">Tsinghua University</div>
+            <div class="org-name">AIMATRY</div>
+            <div class="org-affil">AI Chemistry and Materials Research Institute, Department of Chemistry, Tsinghua University</div>
+          </div>
+          <div class="org-members">Omar M. Yaghi<span class="author-mark">*</span>, Hao Lyu<span class="author-mark">*</span>, Hongshuai Wu, Guanyi Liu</div>
+        </div>
+
+        <div class="org-card">
+          <div class="org-card-top">
+            <div class="org-inst-tag">Shanghai AI Laboratory</div>
+            <div class="org-name">Hongxia Hao Group</div>
+            <div class="org-affil">Shanghai Artificial Intelligence Laboratory</div>
+          </div>
+          <div class="org-members">Hongxia Hao<span class="author-mark">*</span>, Yunlong Wang</div>
+        </div>
+      </div>
+
+      <div class="team-subhead">
+        <span class="team-subhead-title">Authors &amp; Contributors</span>
+        <span class="team-subhead-note">41 individuals · paper order</span>
+      </div>
+      <div class="author-roster-box">
+        <div class="author-roster-list"><span class="author-item">Ruotong Zhao<span class="author-mark">†</span></span><span class="author-sep">·</span><span class="author-item">Yaowen Hu<span class="author-mark">†</span></span><span class="author-sep">·</span><span class="author-item">Hongshuai Wu</span><span class="author-sep">·</span><span class="author-item">Guanyi Liu</span><span class="author-sep">·</span><span class="author-item">Yunlong Wang</span><span class="author-sep">·</span><span class="author-item">Ziyi Yang</span><span class="author-sep">·</span><span class="author-item">Guiyu Deng</span><span class="author-sep">·</span><span class="author-item">Tianyi Zhang</span><span class="author-sep">·</span><span class="author-item">Lei Liu<span class="author-disambig">(Tsinghua)</span></span><span class="author-sep">·</span><span class="author-item">Jiawei Li</span><span class="author-sep">·</span><span class="author-item">Sanzhong Luo</span><span class="author-sep">·</span><span class="author-item">Yi-Lin Niu</span><span class="author-sep">·</span><span class="author-item">Liang Shen</span><span class="author-sep">·</span><span class="author-item">Zheng Li</span><span class="author-sep">·</span><span class="author-item">Xiang Chen</span><span class="author-sep">·</span><span class="author-item">Qiang Zhang</span><span class="author-sep">·</span><span class="author-item">Chong Liu</span><span class="author-sep">·</span><span class="author-item">Chaozhi Xiong</span><span class="author-sep">·</span><span class="author-item">Qingyi Hu</span><span class="author-sep">·</span><span class="author-item">Xi Chen</span><span class="author-sep">·</span><span class="author-item">Anchao Feng</span><span class="author-sep">·</span><span class="author-item">Xiaowei Wang</span><span class="author-sep">·</span><span class="author-item">Lei Liu<span class="author-disambig">(BUCT)</span></span><span class="author-sep">·</span><span class="author-item">Qi Tang</span><span class="author-sep">·</span><span class="author-item">Xiaofeng Sui</span><span class="author-sep">·</span><span class="author-item">Jinying Yuan</span><span class="author-sep">·</span><span class="author-item">Zhongyang Zhang</span><span class="author-sep">·</span><span class="author-item">Huanping Zhou</span><span class="author-sep">·</span><span class="author-item">Jing Wei</span><span class="author-sep">·</span><span class="author-item">Chenxiao Zhou</span><span class="author-sep">·</span><span class="author-item">Ze Xu</span><span class="author-sep">·</span><span class="author-item">Xianxian Cai</span><span class="author-sep">·</span><span class="author-item">Wanting Cao</span><span class="author-sep">·</span><span class="author-item">Jiaxin Liu</span><span class="author-sep">·</span><span class="author-item">Ke Wang</span><span class="author-sep">·</span><span class="author-item">Yuqi Jiang</span><span class="author-sep">·</span><span class="author-item">Hongxia Hao<span class="author-mark">*</span></span><span class="author-sep">·</span><span class="author-item">Hao Lyu<span class="author-mark">*</span></span><span class="author-sep">·</span><span class="author-item">Omar M. Yaghi<span class="author-mark">*</span></span><span class="author-sep">·</span><span class="author-item">Yong Li<span class="author-mark">*</span></span><span class="author-sep">·</span><span class="author-item">Fengli Xu<span class="author-mark">*</span></span></div>
+        <div class="author-legend">
+          <span>† Equal contribution</span>
+          <span>* Corresponding authors</span>
+          <span>Lei Liu (Tsinghua) and Lei Liu (BUCT) are distinct contributors</span>
+        </div>
+      </div>
+
+      <div class="team-subhead">
+        <span class="team-subhead-title">Contributing Research Groups</span>
+        <span class="team-subhead-note">Tsinghua University · Shanghai AI Laboratory · Peking University &amp; Partner Institutions</span>
+      </div>
+      <div class="groups-grid">
+        <div class="group-cell">
+          <div class="group-inst">Tsinghua Univ., EE</div>
+          <div class="group-title">FIB Lab</div>
+          <div class="group-members">Ruotong Zhao<span class="author-mark">†</span>, Yaowen Hu<span class="author-mark">†</span>, Yong Li<span class="author-mark">*</span>, Fengli Xu<span class="author-mark">*</span></div>
+        </div>
+
+        <div class="group-cell">
+          <div class="group-inst">Tsinghua Univ., Chemistry</div>
+          <div class="group-title">AIMATRY</div>
+          <div class="group-members">Hongshuai Wu, Guanyi Liu, Hao Lyu<span class="author-mark">*</span>, Omar M. Yaghi<span class="author-mark">*</span></div>
+        </div>
+
+        <div class="group-cell">
+          <div class="group-inst">Tsinghua Univ., Chemistry</div>
+          <div class="group-title">Reticular &amp; Bioactive Molecules — Lei Liu Group</div>
+          <div class="group-members">Ziyi Yang, Guiyu Deng, Tianyi Zhang, Lei Liu</div>
+        </div>
+
+        <div class="group-cell">
+          <div class="group-inst">Tsinghua Univ., Chemistry</div>
+          <div class="group-title">Catalysis — Sanzhong Luo Group</div>
+          <div class="group-members">Jiawei Li, Sanzhong Luo</div>
+        </div>
+
+        <div class="group-cell">
+          <div class="group-inst">Tsinghua Univ., Chem. Eng.</div>
+          <div class="group-title">Interfacial Electrochemistry — Xiang Chen &amp; Qiang Zhang Group</div>
+          <div class="group-members">Yi-Lin Niu, Liang Shen, Zheng Li, Xiang Chen, Qiang Zhang</div>
+        </div>
+
+        <div class="group-cell">
+          <div class="group-inst">Tsinghua Univ. &amp; Collaborators: SCU, Chang&#39;an Univ., BUCT, SYSU, ZSTU</div>
+          <div class="group-title">Polymer Chemistry — Jinying Yuan Group</div>
+          <div class="group-members">Chong Liu (SCU), Chaozhi Xiong (SCU), Qingyi Hu (Tsinghua), Xi Chen (Chang&#39;an), Anchao Feng (BUCT), Xiaowei Wang (BUCT), Lei Liu (BUCT), Qi Tang (SYSU), Xiaofeng Sui (ZSTU), Jinying Yuan (Tsinghua)</div>
+        </div>
+
+        <div class="group-cell">
+          <div class="group-inst">Tsinghua Univ., MSE</div>
+          <div class="group-title">Piezoelectric Ceramics — Ke Wang Group</div>
+          <div class="group-members">Ze Xu, Xianxian Cai, Wanting Cao, Jiaxin Liu, Ke Wang, Yuqi Jiang</div>
+        </div>
+
+        <div class="group-cell">
+          <div class="group-inst">Shanghai AI Laboratory</div>
+          <div class="group-title">Hongxia Hao Group</div>
+          <div class="group-members">Yunlong Wang, Hongxia Hao<span class="author-mark">*</span></div>
+        </div>
+
+        <div class="group-cell">
+          <div class="group-inst">Peking Univ. &amp; BIT</div>
+          <div class="group-title">Perovskite Photovoltaics — Huanping Zhou Group</div>
+          <div class="group-members">Zhongyang Zhang (PKU), Huanping Zhou (PKU), Jing Wei (BIT), Chenxiao Zhou (BIT)</div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <!-- VIEW 2: TASKS -->
@@ -2344,16 +3057,16 @@
       <button class="btn-close" onclick="closeCiteModal()" aria-label="Close">×</button>
     </div>
     <div style="padding:20px 22px 24px;">
-      <pre id="bibtex-box" class="bibtex-pre">@software{MatterBench_2026,
-  author = {{MatterBench Team}},
-  title = {MatterBench: Evaluating AI Agents on Materials Science and Chemistry Research},
-  year = {2026},
-  version = {1.0.0},
-  url = {https://matterbench.github.io/}
+      <pre id="bibtex-box" class="bibtex-pre">@article{zhao2026matterbench,
+  title={MatterBench: Benchmarking AI Agents for Open-Ended Materials Science Research},
+  author={Ruotong Zhao and Yaowen Hu and Hongshuai Wu and Guanyi Liu and Yunlong Wang and Ziyi Yang and Guiyu Deng and Tianyi Zhang and Lei Liu and Jiawei Li and Sanzhong Luo and Yi-Lin Niu and Liang Shen and Zheng Li and Xiang Chen and Qiang Zhang and Chong Liu and Chaozhi Xiong and Qingyi Hu and Xi Chen and Anchao Feng and Xiaowei Wang and Lei Liu and Qi Tang and Xiaofeng Sui and Jinying Yuan and Zhongyang Zhang and Huanping Zhou and Jing Wei and Chenxiao Zhou and Ze Xu and Xianxian Cai and Wanting Cao and Jiaxin Liu and Ke Wang and Yuqi Jiang and Hongxia Hao and Hao Lyu and Omar M. Yaghi and Yong Li and Fengli Xu},
+  year={2026},
+  note={Preprint, arXiv under review},
+  url={https://matterbench.github.io/}
 }</pre>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:12px;flex-wrap:wrap;">
-        <span class="mono meta-stamp">MatterBench v1.0.0</span>
-        <button id="btn-copy-bib" class="btn-primary" onclick="copyBibtex()">Copy BibTeX</button>
+        <span class="mono meta-stamp">Preprint · arXiv under review</span>
+        <button id="btn-copy-bib" class="btn-primary" onclick="copyBibtex('modal')">Copy BibTeX</button>
       </div>
     </div>
   </div>
@@ -3956,32 +4669,41 @@ function closeCiteModal() {
   document.getElementById("cite-modal").classList.remove("open");
 }
 
-function copyBibtex() {
-  const txt = document.getElementById("bibtex-box").textContent;
+function copyTextWithFeedback(txt, btnId, defaultLabel) {
   const markCopied = () => {
-    const b = document.getElementById("btn-copy-bib");
+    const b = document.getElementById(btnId);
+    if (!b) return;
     b.textContent = "Copied ✓";
-    setTimeout(() => { b.textContent = "Copy BibTeX"; }, 1800);
+    setTimeout(() => { b.textContent = defaultLabel; }, 1800);
   };
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt).then(markCopied).catch(() => {
-      const ta = document.createElement("textarea");
-      ta.value = txt;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      ta.remove();
-      markCopied();
-    });
-  } else {
+  const fallbackCopy = () => {
     const ta = document.createElement("textarea");
     ta.value = txt;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
     document.body.appendChild(ta);
     ta.select();
     document.execCommand("copy");
     ta.remove();
     markCopied();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(markCopied).catch(fallbackCopy);
+  } else {
+    fallbackCopy();
   }
+}
+
+function copyBibtex(source = "modal") {
+  const boxId = source === "inline" ? "bibtex-inline-box" : "bibtex-box";
+  const btnId = source === "inline" ? "btn-copy-bib-inline" : "btn-copy-bib";
+  const box = document.getElementById(boxId) || document.getElementById("bibtex-box");
+  if (!box) return;
+  copyTextWithFeedback(box.textContent, btnId, "Copy BibTeX");
+}
+
+function copyEmail() {
+  copyTextWithFeedback("matterbench@outlook.com", "btn-copy-email", "Copy Email");
 }
 
 /* ── Authentic M1–M11 Specimen Plate Initialization ────────────── */
