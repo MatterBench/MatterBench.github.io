@@ -2,6 +2,14 @@
 
 Public read-only static leaderboard for **MatterBench** — evaluating autonomous scientific agents on 120 container-verified materials science and chemistry research workflows spanning 11 material systems (`M1–M11`) and 8 research stages (`T1–T8`), including 51 multi-stage coupled investigations and 14 interactive host-mediated feedback-oracle and archived experimental-replay workflows under strict deterministic **Outcome-Only 0/1** verification.
 
+## Resources
+
+- **Paper PDF (Hugging Face)**: [MatterBench_Paper.pdf](https://huggingface.co/datasets/MatterBench/MatterBench/blob/main/MatterBench_Paper.pdf)
+- **Hugging Face Repository**: [huggingface.co/datasets/MatterBench/MatterBench](https://huggingface.co/datasets/MatterBench/MatterBench)
+- **Live Leaderboard**: [matterbench.github.io](https://matterbench.github.io/)
+- **GitHub Organization**: [github.com/MatterBench](https://github.com/MatterBench)
+- **arXiv**: Under review (coming soon)
+
 ## Features
 
 - **Outcome-Only 0/1 Formal Scoring**: Pass rates, repeat coverage, and solve-time / domain-breadth / Pass@3 Pareto frontiers across evaluated agent systems.
