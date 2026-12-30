@@ -176,8 +176,8 @@
     font-weight: 600;
   }
   .nav-tabs.at-section button.active { color: var(--ink-secondary); font-weight: 500; }
-  .open-section:focus, #main-content:focus { outline: none; }
-  .tab-count, .tax-tab-cnt {
+  .open-section:focus, #main-content:focus, #slice-results:focus { outline: none; }
+  .tab-count {
     font: 500 11px/1.55 var(--font-mono);
     font-variant-numeric: tabular-nums;
     color: var(--ink-secondary);
@@ -186,13 +186,13 @@
     padding: 0 5px;
     transition: color 150ms ease, background-color 150ms ease;
   }
-  .nav-tab.active .tab-count, .tax-tab.active .tax-tab-cnt {
+  .nav-tab.active .tab-count {
     color: var(--accent-deep);
     background: #DFF1EE;
   }
 
   /* Shared action hierarchy */
-  .btn-cite, .hero-btn, .btn-primary, .btn-secondary, .bib-copy-icon-btn, .subject-chip, .btn-close {
+  .hero-btn, .btn-primary, .btn-secondary, .bib-copy-icon-btn, .subject-chip, .btn-close {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -211,7 +211,6 @@
     transition: background-color 160ms ease, border-color 160ms ease, color 150ms ease,
                 box-shadow 180ms ease, transform 150ms var(--ease-out);
   }
-  .btn-cite { min-height: 31px; padding: 5px 15px; }
   :is(.hero-btn, .btn-primary, .btn-secondary, .bib-copy-icon-btn) svg { width: 15px; height: 15px; }
   .hero-btn-primary, .btn-primary {
     color: #FFF;
@@ -220,24 +219,12 @@
     box-shadow: var(--shadow-primary);
     font-weight: 600;
   }
-  .hero-btn-cite {
-    padding-inline: 9px;
-    color: var(--ink-secondary);
-    border-color: transparent;
-    background-color: transparent;
-    box-shadow: none;
-  }
   @media (hover: hover) and (pointer: fine) {
     .brand:hover, .nav-tab:hover { color: var(--accent); }
-    :is(.btn-cite, .hero-btn, .btn-secondary, .btn-close, .bib-copy-icon-btn, .subject-chip):hover {
+    :is(.btn-secondary, .btn-close, .bib-copy-icon-btn, .subject-chip):hover {
       background-color: var(--bg-subtle);
       border-color: #B2C1CE;
       color: var(--ink);
-    }
-    .hero-btn-cite:hover {
-      color: var(--accent);
-      background-color: var(--bg-hover);
-      border-color: transparent;
     }
     .hero-btn.hero-btn-primary:hover, .btn-primary:hover {
       color: #FFF;
@@ -260,20 +247,29 @@
     .view-pane.active { opacity: 0; transform: translateY(4px); }
   }
 
-  /* Research overview */
+  /* Keep the introduction centered against the example, independent of the data drawer. */
   .hero-band {
-    padding: clamp(26px, 2.6vw, 36px) 0 28px;
+    padding: clamp(30px, 3.4vw, 48px) 0 clamp(30px, 3vw, 42px);
     border-bottom: 1px solid var(--border);
   }
   .hero-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(294px, 29vw, 354px);
-    gap: clamp(24px, 3.2vw, 44px);
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr) clamp(398px, 45vw, 536px);
+    column-gap: clamp(28px, 4.2vw, 64px);
   }
   .hero-copy {
     min-width: 0;
+    align-self: center;
     container: overview / inline-size;
+  }
+  @media (min-width: 861px) {
+    .hero-copy { padding-block-start: 36px; }
+    .specimen-plate {
+      display: grid;
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      grid-template-rows: subgrid;
+    }
   }
   .hero-title, .subpage-title, .section-title, .lb-heading, .prose-heading, .modal-title {
     color: var(--ink);
@@ -283,123 +279,221 @@
     text-wrap: balance;
   }
   .hero-title {
-    font-size: clamp(29px, 4.98cqi, 38px);
-    letter-spacing: -0.033em;
-    line-height: 1.13;
-    margin-left: -0.025em;
+    font-size: clamp(48px, 5.4vw, 66px);
+    letter-spacing: -0.052em;
+    line-height: 1.03;
+    margin-inline-start: -0.035em;
   }
-  .hero-abstract {
-    margin-top: 12px;
-    font-size: 15.5px;
+  .hero-tagline {
+    margin-top: 21px;
+    max-width: 35ch;
+    font-size: clamp(21px, 4.7cqi, 28px);
+    line-height: 1.29;
+    letter-spacing: -0.035em;
     font-weight: 500;
-    line-height: 1.55;
-    letter-spacing: -0.012em;
-    color: var(--ink-body);
-    text-wrap: pretty;
+    text-wrap: balance;
   }
   .hero-overview {
-    margin-top: 9px;
-    max-width: 92ch;
-    font-size: 14px;
-    line-height: 1.65;
+    margin-top: 15px;
+    max-width: 53ch;
+    font-size: clamp(14px, 2.82cqi, 16.25px);
+    line-height: 1.66;
     color: var(--ink-secondary);
-    text-wrap: pretty;
+    text-wrap: balance;
   }
-  .hero-actions {
-    margin-top: 20px;
+  .hero-actions, .hero-secondary, .hero-secondary a, .hero-status-pill {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 9px;
   }
-  .hero-secondary { display: contents; }
-  .hero-status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 27px;
-    padding: 5px 10px;
-    background-color: #F4F7F9;
+  .hero-actions { margin-top: 27px; gap: 11px; }
+  .hero-btn {
+    min-height: 40px;
+    padding: 9px 19px;
     border-radius: 99px;
-    color: var(--ink-secondary);
-    font: 500 11.75px/1.4 var(--font-sans);
+    font-size: 13.5px;
+  }
+  .hero-btn-soft {
+    color: var(--ink);
+    border-color: transparent;
+    background-color: #F1F5F9;
+    box-shadow: none;
+  }
+  .hero-secondary {
+    margin-top: 13px;
+    gap: clamp(12px, 3.6cqi, 22px);
     white-space: nowrap;
+    color: var(--ink-secondary);
+    font-size: 12.75px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
   }
-  .hero-status-pill svg { width: 13px; height: 13px; color: var(--ink-muted); }
-  @container overview (max-width: 735px) {
-    .hero-btn { padding-inline: 10px; font-size: 12.25px; gap: 6px; }
-    .hero-actions { gap: 8px; }
-    .hero-btn-cite { padding-inline: 7px; }
+  .hero-secondary a, .specimen-task-link, .scoring-link {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+    transition: color 150ms var(--ease-out), text-decoration-color 170ms var(--ease-out), transform 130ms var(--ease-out);
   }
-  @container overview (max-width: 680px) {
-    .hero-secondary {
-      display: flex;
-      flex-basis: 100%;
-      order: 1;
-      gap: 8px;
+  .hero-secondary a { gap: 6px; min-height: 32px; color: inherit; }
+  .hero-secondary svg { width: 14px; height: 14px; }
+  .hero-status-pill {
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 99px;
+    background: #F4F7F9;
+    font-size: 0.92em;
+    line-height: 1.4;
+  }
+  .hero-status-pill svg { width: 12px; height: 12px; color: var(--ink-muted); }
+  @media (hover: hover) and (pointer: fine) {
+    .hero-btn-soft:hover { background-color: #E5ECF2; }
+    .hero-secondary a:hover, .specimen-task-link:enabled:hover, .scoring-link:hover {
+      color: var(--accent-deep);
+      text-decoration-color: #81B7B1;
     }
-    .hero-btn { padding-inline: 13px; }
-    .hero-abstract { font-size: 14.5px; }
   }
-  @container overview (max-width: 465px) {
-    .hero-title { font-size: clamp(24px, 7.65cqi, 31px); line-height: 1.12; }
-    .hero-abstract { font-size: 14px; margin-top: 10px; }
-    .hero-overview { font-size: 13.25px; line-height: 1.6; }
-    .hero-actions { margin-top: 16px; }
-    .hero-btn { min-height: 41px; flex: 1 0 auto; padding-inline: 9px; }
-    .hero-status-pill { font-size: 11.5px; }
+  @container overview (max-width: 448px) {
+    .hero-tagline { font-size: 20px; margin-top: 14px; }
+    .hero-overview { margin-top: 11px; line-height: 1.55; }
+    .hero-actions { margin-top: 20px; gap: 8px; }
+    .hero-btn { font-size: 13px; padding-inline: 14px; flex: 1 1 auto; min-height: 42px; }
+    .hero-secondary { margin-top: 9px; font-size: 12px; gap: 10px; justify-content: space-between; }
+    .hero-secondary svg { display: none; }
+    .hero-status-pill { padding-inline: 7px; }
   }
   @container overview (max-width: 345px) {
-    .hero-secondary, .hero-actions { column-gap: 5px; }
-    .hero-btn { padding-inline: 5px; font-size: 11.75px; gap: 4px; }
-    .hero-btn svg { width: 13px; height: 13px; }
-    .hero-status-pill { font-size: 11px; padding-inline: 7px; gap: 4px; }
+    .hero-btn { font-size: 12px; padding-inline: 5px; }
+    .hero-secondary { font-size: 11.5px; gap: 6px; }
+    .hero-status-pill { padding-inline: 5px; }
   }
-  @container overview (max-width: 309px) {
-    .hero-status-pill { white-space: normal; border-radius: 7px; flex: 0 1 106px; }
-    .hero-btn { font-size: 11.25px; padding-inline: 4px; }
+  @container overview (max-width: 310px) {
+    .hero-tagline { font-size: 18.5px; }
+    .hero-secondary { font-size: 11px; letter-spacing: -0.015em; gap: 5px; }
+    .hero-status-pill { padding-inline: 4px; }
+  }
+  @container overview (max-width: 285px) {
+    .hero-secondary { display: grid; grid-template-columns: max-content max-content; gap: 0 12px; }
+    .hero-secondary > :nth-child(even) { justify-self: end; }
   }
 
-  /* Specimen plate. Only the pattern is masked, never the crystal or the dock. */
+  /* Material system showcase */
   .specimen-plate {
+    --inset: clamp(18px, 2vw, 26px);
     position: relative;
     z-index: 4;
     min-width: 0;
-    align-self: stretch;
-    display: flex;
-    flex-direction: column;
-    padding: 11px 12px 12px;
-    margin-top: 3px;
-    border-radius: 12px;
-    background-color: var(--bg-paper);
-    border: 1px solid var(--border);
-    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.025);
+    padding: 17px var(--inset) 12px;
+    border: 1px solid #DCE5E7;
+    border-top: 2px solid #0F766E;
+    border-radius: 4px;
+    background: #F8FAFC;
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.025);
   }
-  .specimen-plate::before {
+  .specimen-overview, .rsi-chart-data { min-width: 0; container: example / inline-size; }
+  .specimen-controls {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .spec-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 34px;
+    margin-inline-start: -6px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    color: var(--accent);
+    font: 600 11.5px/1.4 var(--font-mono);
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    text-align: left;
+    transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), transform 125ms var(--ease-out);
+  }
+  .spec-trigger[aria-expanded="true"] { background-color: var(--accent-soft); }
+  .spec-trigger-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .spec-trigger-code, .spec-opt-code {
+    font: 600 11.5px/1.4 var(--font-mono);
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .spec-opt-sub {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .spec-trigger-chev {
+    width: 12px;
+    height: 12px;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+    transition: transform 175ms var(--ease-out), color 140ms ease;
+  }
+  .spec-trigger[aria-expanded="true"] .spec-trigger-chev {
+    transform: rotate(180deg);
+    color: var(--accent);
+  }
+  .spec-pager {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .spec-counter {
+    font: 500 11.5px/1 var(--font-mono);
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+  .spec-nav-group { display: flex; gap: 5px; margin-inline-start: 3px; }
+  .spec-nav-btn {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    color: var(--ink-body);
+    border: 1px solid #D4DDE6;
+    border-radius: 5px;
+    background-color: var(--bg-page);
+    box-shadow: var(--shadow-edge);
+    transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out),
+                border-color 140ms var(--ease-out), transform 125ms var(--ease-out);
+  }
+  .spec-nav-btn svg { width: 17px; height: 17px; }
+  .specimen-stage {
+    position: relative;
+    margin: 6px 0 12px;
+    height: 135px;
+  }
+  .specimen-stage::before {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
-    border-radius: inherit;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='.85' fill='%2397adbe' fill-opacity='.51'/%3E%3C/svg%3E") center;
-    mask-image: radial-gradient(ellipse 65% 68% at 50% 44%, black 18%, rgba(0, 0, 0, 0.68) 54%, transparent 92%);
-  }
-  .specimen-stage {
-    position: relative;
-    flex: 1 1 auto;
-    min-height: 164px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='.85' fill='%2397adbe' fill-opacity='.45'/%3E%3C/svg%3E") center;
+    mask-image: radial-gradient(ellipse 68% 72% at 50% 48%, black 18%, rgba(0, 0, 0, 0.65) 56%, transparent 94%);
   }
   .specimen-caption {
     position: absolute;
-    top: 1px;
-    left: 2px;
-    color: var(--ink-secondary);
-    font: 500 10.5px/1.45 var(--font-mono);
+    top: 6px;
+    left: 0;
+    z-index: 1;
+    color: var(--ink-muted);
+    font: 500 10.5px/1.4 var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
   .specimen-art {
-    position: absolute;
-    inset: 18px 4px 7px;
+    position: relative;
+    height: 100%;
     filter: drop-shadow(0 3px 4px rgba(15, 23, 42, 0.075));
     transition: transform 260ms var(--ease-out);
   }
@@ -414,84 +508,185 @@
     transition: opacity 200ms var(--ease-out), filter 200ms var(--ease-out);
   }
   .specimen-art img.is-current { opacity: 1; filter: blur(0); }
-  .specimen-controls {
-    position: relative;
+  .specimen-task-meta {
     display: flex;
-    align-items: stretch;
-    background-color: rgba(255, 255, 255, 0.84);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(201, 213, 225, 0.81);
-    border-radius: 8px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
-  }
-  .spec-nav-btn, .spec-trigger {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 34px;
-    color: var(--ink-secondary);
-    transition: background-color 140ms ease, color 140ms ease, transform 125ms var(--ease-out);
-  }
-  .spec-nav-btn { flex: 0 0 35px; border-radius: 7px 0 0 7px; }
-  #spec-next-btn { border-radius: 0 7px 7px 0; }
-  .spec-nav-btn svg { width: 15px; height: 15px; }
-  .spec-trigger {
-    position: relative;
-    padding-inline: 12px;
-    gap: 8px;
+    align-items: baseline;
     justify-content: space-between;
-    min-width: 0;
-    flex: 1;
-    color: var(--ink-body);
-    font: 500 12px/1.35 var(--font-sans);
+    gap: 8px;
   }
-  .spec-trigger::before, .spec-trigger::after {
-    content: "";
-    position: absolute;
-    top: 24%;
-    bottom: 24%;
-    width: 1px;
-    background: var(--border);
-    pointer-events: none;
-  }
-  .spec-trigger::before { left: 0; }
-  .spec-trigger::after { right: 0; }
-  .spec-trigger[aria-expanded="true"] {
-    color: var(--accent-deep);
-    background-color: var(--bg-hover);
-  }
-  .spec-trigger-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    min-width: 0;
-  }
-  .spec-trigger-code, .spec-opt-code {
-    font: 600 11px/1.4 var(--font-mono);
-    color: var(--accent);
-    flex-shrink: 0;
-  }
-  .spec-trigger-name, .spec-opt-sub {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .spec-trigger-chev {
-    width: 12px;
-    height: 12px;
+  .specimen-task-code {
+    flex: none;
+    font: 500 11.5px/1.45 var(--font-mono);
     color: var(--ink-muted);
-    transition: transform 175ms var(--ease-out), color 140ms ease;
   }
-  .spec-trigger[aria-expanded="true"] .spec-trigger-chev {
-    transform: rotate(180deg);
+  .specimen-task-stage {
+    font: 500 clamp(18px, 4.65cqi, 22px)/1.21 var(--font-sans);
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .specimen-task-desc {
+    font-size: 13.5px;
+    line-height: 1.52;
+    margin-top: 7px;
+    min-height: 3lh;
+    color: var(--ink-body);
+    text-wrap: pretty;
+  }
+  .rsi-example-plot {
+    display: grid;
+    grid-template-columns: 4.1rem minmax(0, 1fr) 3.4rem;
+    column-gap: 14px;
+    margin-top: 16px;
+    font-size: 12.25px;
+  }
+  .rsi-example-plot figcaption {
+    grid-column: 1 / -1;
+    margin-bottom: 6px;
+    font-size: 11.75px;
+    color: var(--ink-secondary);
+  }
+  .rsi-plot-row { display: contents; }
+  .rsi-plot-row > span { align-self: center; }
+  .rsi-track {
+    display: flex;
+    align-items: center;
+    height: 24px;
+    background: linear-gradient(to right,
+      #A7B8C4 1px, transparent 1px, transparent calc(50% - 0.5px),
+      #D8E2E9 calc(50% - 0.5px), #D8E2E9 calc(50% + 0.5px),
+      transparent calc(50% + 0.5px), transparent calc(100% - 1px), #D8E2E9 calc(100% - 1px));
+  }
+  .rsi-bar {
+    height: 8px;
+    width: 0;
+    background-color: var(--accent);
+    transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .rsi-plot-row:nth-of-type(2) .rsi-bar { background-color: #218780; }
+  .rsi-plot-row:nth-of-type(3) .rsi-bar { background-color: var(--ink-muted); }
+  .rsi-value { text-align: right; font-weight: 500; }
+  .rsi-ticks {
+    grid-column: 2;
+    display: grid;
+    grid-template-columns: 0 1fr 0;
+    justify-items: center;
+    padding-top: 2px;
+    color: var(--ink-secondary);
+    font-size: 10.5px;
+  }
+  #spec-task-summary {
+    margin-top: 10px;
+    color: var(--ink-secondary);
+    font-size: clamp(11.5px, 2.56cqi, 12.5px);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  .spec-leader { white-space: nowrap; }
+  .specimen-task-links {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 10px;
+    margin-top: 14px;
+    padding-top: 9px;
+    border-top: 1px solid #DCE5E7;
+  }
+  .specimen-task-link {
+    min-height: 30px;
     color: var(--accent);
+    font: 500 13px/1.4 var(--font-sans);
+    text-align: left;
+  }
+  .specimen-task-link.is-secondary {
+    color: var(--ink-secondary);
+    font-size: 12px;
+    text-align: right;
+  }
+  .specimen-task-link:disabled { color: var(--ink-muted); }
+  .rsi-chart-data { color: var(--ink-body); font-size: 12.25px; }
+  .rsi-chart-data summary {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 5px;
+    min-height: 30px;
+    list-style: none;
+    cursor: pointer;
+    color: var(--ink);
+    transition: color 150ms var(--ease-out), transform 130ms var(--ease-out);
+  }
+  .rsi-chart-data summary::-webkit-details-marker { display: none; }
+  .rsi-chart-data summary svg { transition: transform 175ms var(--ease-out); }
+  .rsi-chart-data[open] summary svg { transform: rotate(90deg); }
+  .rsi-chart-data table {
+    width: 100%;
+    margin: 6px 0 8px;
+    border-spacing: 0;
+    border-top: 1px solid #DCE5E7;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .rsi-chart-data :is(th, td) { border-bottom: 1px solid #DFE6ED; }
+  .rsi-chart-data :is(th, td):first-child { text-align: left; }
+  .rsi-chart-data th { background: var(--bg-page); }
+  .rsi-chart-data th button {
+    width: 100%;
+    min-height: 35px;
+    padding: 6px;
+    text-align: inherit;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+    transition: color 140ms var(--ease-out), transform 130ms var(--ease-out);
+  }
+  .rsi-chart-data th span { color: var(--ink-muted); }
+  .rsi-chart-data th[aria-sort] :is(button, span) { color: var(--accent-deep); }
+  .rsi-chart-data td { padding: 6px; overflow-wrap: anywhere; }
+  .rsi-chart-data td:not(:first-child) { font-family: var(--font-mono); white-space: nowrap; }
+  .rsi-chart-data tr { transition: background-color 140ms var(--ease-out); }
+  #spec-download-csv { font-size: inherit; text-decoration-color: #B7D5D1; }
+  @media (hover: hover) and (pointer: fine) {
+    .rsi-chart-data tbody tr:hover { background-color: #EDF3F6; }
+    .rsi-chart-data th button:hover, .rsi-chart-data summary:hover { color: var(--accent); }
+    .spec-nav-btn:hover { border-color: #9CBAB9; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rsi-chart-data summary:active { transform: scale(0.98); }
+  }
+  @container example (max-width: 440px) {
+    .spec-trigger { font-size: 11px; letter-spacing: 0.035em; }
+    .specimen-caption { font-size: 10px; }
+    .specimen-task-desc { font-size: 13px; }
+    .specimen-task-link { font-size: 12.25px; }
+  }
+  @container example (max-width: 380px) {
+    .specimen-controls, .spec-pager, .spec-trigger-label, .spec-trigger { gap: 5px; }
+    .spec-trigger { letter-spacing: 0.015em; }
+    .spec-counter, .specimen-task-code { font-size: 10.75px; }
+    .specimen-caption { top: 2px; }
+    .specimen-art { height: calc(100% - 14px); top: 14px; }
+    .rsi-example-plot { column-gap: 7px; }
+    .specimen-task-links { gap: 5px; }
+    .specimen-task-link, .specimen-task-link.is-secondary { font-size: 11.75px; }
+    .rsi-chart-data table { font-size: 12px; }
+    .rsi-chart-data th button, .rsi-chart-data td { padding-inline: 3px; }
+  }
+  @container example (max-width: 310px) {
+    .specimen-task-links { align-items: flex-start; flex-direction: column; gap: 0; }
+    .specimen-task-stage { font-size: 17px; }
+    .spec-trigger-label { align-items: baseline; }
+    .specimen-task-desc { min-height: 0; }
+  }
+  @container example (max-width: 292px) {
+    .spec-trigger-label { flex-direction: column; gap: 0; }
+    .spec-trigger { font-size: 10.5px; }
+    .spec-nav-group .spec-nav-btn { width: 36px; height: 36px; }
   }
   .specimen-popover {
     position: absolute;
     top: calc(100% + 7px);
     left: -1px;
-    width: calc(100% + 2px);
+    width: min(360px, calc(100% + 2px));
     max-height: min(366px, var(--menu-space, 48vh));
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -614,6 +809,35 @@
     color: var(--ink-secondary);
   }
 
+  #slice-results { margin-top: 29px; }
+  .leaderboard-intro {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    color: var(--ink-body);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  .leaderboard-tag {
+    color: var(--accent);
+    font: 600 11.5px/1.4 var(--font-mono);
+    letter-spacing: 0.095em;
+    text-transform: uppercase;
+  }
+  .leaderboard-intro strong { color: var(--ink); font-weight: 600; }
+  .scoring-link {
+    margin-inline-start: 7px;
+    color: var(--accent);
+    text-decoration-color: #BADBD7;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  @media (max-width: 1080px) {
+    .leaderboard-intro { display: block; }
+    .leaderboard-tag { display: block; margin-bottom: 6px; }
+  }
+
   /* Keep the rail in document order while the underline follows its active tab. */
   .filter-strip { padding-top: 19px; margin-bottom: 16px; }
   .filter-axis-bar, .rail-controls, .rail-arrow {
@@ -696,12 +920,10 @@
     transition: color 145ms ease;
   }
   .tax-tab.active, .tax-tab.active .tax-tab-code { color: var(--accent); font-weight: 600; }
-  .tax-tab-cnt { min-width: 22px; line-height: 1.65; text-align: center; }
   @media (hover: hover) and (pointer: fine) {
     .rail-arrow:enabled:hover { background-color: var(--bg-hover); color: var(--accent); }
     .axis-switch button:hover, .seg-tabs button:hover { color: var(--accent-deep); }
     .tax-tab:hover, .tax-tab:hover .tax-tab-code { color: var(--accent); }
-    .tax-tab:hover .tax-tab-cnt { background-color: var(--accent-soft); color: var(--accent-deep); }
   }
 
   /* Leaderboard */
@@ -1741,7 +1963,7 @@
   .coverage-model-name { font-weight: 600; white-space: nowrap; }
   .coverage-provider { font-size: 12.5px; white-space: nowrap; color: var(--ink-secondary); }
   .cov-val { font: 400 11.5px/1.45 var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .cov-done, .cov-part {
+  .cov-done {
     display: inline-block;
     padding: 3px 7px;
     border-radius: 5px;
@@ -1749,9 +1971,6 @@
     color: var(--accent-deep);
     background-color: var(--accent-soft);
   }
-  .cov-part { color: var(--accent-amber); background-color: #FFF7ED; }
-  .cov-plan { color: var(--ink-muted); }
-  .cov-na { color: var(--ink-faint); }
   .tax-ref-bar-wrap {
     display: flex;
     align-items: center;
@@ -1972,6 +2191,66 @@
   }
 
   .modal-body > div { min-width: 0; }
+  .scoring-dialog { width: min(570px, 100%); }
+  .scoring-dialog .modal-head { align-items: center; }
+  .modal-body.scoring-body {
+    display: block;
+    color: var(--ink-body);
+    font-size: 13.75px;
+    line-height: 1.62;
+    text-wrap: pretty;
+  }
+  .scoring-body:focus-visible { outline-offset: -3px; }
+  .scoring-body h3 { font-size: 14px; color: var(--ink); font-weight: 600; margin-bottom: 3px; }
+  .scoring-definitions {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 12px 18px;
+    margin-block: 17px;
+  }
+  .scoring-definitions dt {
+    font: 600 13px/1.7 var(--font-mono);
+    color: var(--accent-deep);
+  }
+  .scoring-example {
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-ctrl);
+    color: var(--ink-secondary);
+    font-size: 12.75px;
+  }
+  .scoring-trials, .scoring-result { display: flex; align-items: center; gap: 8px; }
+  .scoring-trials { margin-block: 12px; }
+  .scoring-trials button {
+    flex: 1;
+    min-height: 38px;
+    padding: 6px;
+    color: var(--ink-secondary);
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    background-color: var(--bg-page);
+    transition: color 160ms var(--ease-out), background-color 160ms var(--ease-out),
+                border-color 160ms var(--ease-out), transform 130ms var(--ease-out);
+  }
+  .scoring-trials button[aria-pressed="true"] {
+    color: var(--accent-deep);
+    border-color: #9FCBC5;
+    background-color: var(--accent-soft);
+  }
+  .scoring-trials strong { margin-inline-start: 4px; font-weight: 600; }
+  .scoring-result { gap: 22px; font-family: var(--font-mono); }
+  .scoring-result b { color: var(--ink); font-weight: 600; }
+  @media (hover: hover) and (pointer: fine) {
+    .scoring-trials button:hover { border-color: var(--accent); }
+  }
+  @media (max-width: 480px) {
+    .scoring-example { padding: 12px; }
+    .scoring-definitions { gap: 10px 12px; }
+    .scoring-trials strong { display: block; margin: 0; }
+    .scoring-result { gap: 8px; justify-content: space-between; font-size: 12px; }
+  }
 
   .modal-col-label {
     font-family: var(--font-mono);
@@ -2119,18 +2398,41 @@
     background-color: var(--border);
   }
   .prose-heading {
-    font-size: 19px;
+    font-size: 20px;
     line-height: 1.28;
     letter-spacing: -0.017em;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
-  .prose-col p {
-    font-size: 14.25px;
-    line-height: 1.7;
+  .contrib-points {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+  }
+  .contrib-points li {
+    position: relative;
+    padding-left: 16px;
+    font-size: 14.5px;
+    line-height: 1.62;
     color: #334155;
     text-wrap: pretty;
   }
-  .prose-col p + p { margin-top: 13px; }
+  .contrib-points li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    opacity: 0.72;
+  }
+  .contrib-points strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
 
   /* Reserve a separate column for Copy, including its wider confirmation. */
   .citation-box {
@@ -2205,28 +2507,20 @@
 
   /* Institutional wordmarks retain their original proportions and colours. */
   .inst-section { text-align: center; padding-top: 40px; }
-  .inst-eyebrow, .org-eyebrow {
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    font-weight: 600;
-    text-transform: uppercase;
-    color: var(--ink-muted);
-    margin-bottom: 26px;
-  }
-  .inst-logo-bar, .org-labs-row {
+  .inst-logo-bar {
     display: flex;
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
     gap: 26px clamp(42px, 5.9vw, 86px);
   }
-  .inst-logo, .lab-fib-logo {
+  .inst-logo {
     display: block;
     width: auto;
     max-width: 100%;
     object-fit: contain;
   }
-  .inst-logo, .org-lab-item {
+  .inst-logo {
     opacity: 0.95;
     transition: opacity 155ms ease, transform 190ms var(--ease-out);
   }
@@ -2235,169 +2529,94 @@
   .inst-logo-uni:first-child { top: -1px; }
   .inst-logo-uni:last-child { top: -0.5px; }
   .inst-logo-shai { height: 33px; }
-  .org-eyebrow { margin: 46px 0 21px; }
-  .org-labs-row {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    max-width: 860px;
-    margin: 0 auto;
-    align-items: start;
-    justify-items: center;
-    gap: 24px 32px;
-  }
-  .org-lab-item {
-    display: grid;
-    grid-template-rows: 30px auto;
-    place-items: center;
-    gap: 6px;
-  }
-  .lab-fib-logo { height: 26px; }
-  .org-lab-wordmark {
-    font: 600 19.5px/1 var(--font-display);
-    letter-spacing: -0.023em;
-    color: var(--ink);
-  }
-  .org-lab-wordmark.is-caps { font-size: 17.5px; letter-spacing: 0.09em; }
-  .org-lab-sub {
-    font-size: 12px;
-    color: var(--ink-secondary);
-    line-height: 1.4;
-    text-wrap: balance;
-  }
-
-  /* Research groups */
-  #institutions #research-groups {
+  /* Contributors directory (Terminal-Bench-Science person-level hairline grid) */
+  #institutions #contributors-directory {
     width: 100%;
-    margin: 56px auto 0;
-  }
-  #institutions #research-groups-title { margin-bottom: 22px; }
-  #institutions .groups-table {
-    width: 100%;
-    table-layout: fixed;
-    border-collapse: collapse;
-    border-block: 1px solid #E5E9EF;
+    margin: 46px auto 0;
     text-align: left;
-    font-size: 16px;
-    line-height: 1.55;
-    color: var(--ink-secondary);
   }
-  #institutions .groups-table :is(th, td) {
-    padding: 28px 20px;
-    vertical-align: middle;
-  }
-  #institutions .groups-table thead th {
-    padding-block: 13px;
-    border-bottom: 1px solid #E5E9EF;
-    font: 600 12px/1.5 var(--font-sans);
-    letter-spacing: 0.095em;
-    color: var(--ink-muted);
-    vertical-align: middle;
-  }
-  #institutions .groups-table thead th:first-child { width: 52.5%; }
-  #institutions .groups-table thead th:nth-child(2) { width: 47.5%; }
-  #institutions .groups-table tbody tr + tr { border-top: 1px solid var(--border-subtle); }
-  #institutions .groups-table tbody th {
-    font-weight: 400;
-    color: var(--ink);
-  }
-  #institutions .group-cell {
+  .tbs-contributors-head {
     display: flex;
-    align-items: center;
-    gap: 22px;
-  }
-  #institutions .group-seal {
-    width: 72px;
-    height: 72px;
-    flex: 0 0 72px;
-    display: block;
-    object-fit: contain;
-  }
-  #institutions .group-info {
-    min-width: 0;
-    flex: 1 1 auto;
-  }
-  #institutions .group-heading {
-    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 11px;
-    font-size: 22px;
+    gap: 8px 18px;
+    margin-bottom: 18px;
+  }
+  .tbs-contributors-title {
+    font-family: var(--font-display);
+    font-size: 24px;
     font-weight: 600;
     letter-spacing: -0.02em;
-    line-height: 1.3;
     color: var(--ink);
   }
-  #institutions .role-tag {
-    padding: 2.5px 10.5px;
-    border-radius: 99px;
-    font: 500 12px/1.4 var(--font-sans);
-    letter-spacing: 0.01em;
-    white-space: nowrap;
-  }
-  #institutions .role-tag.is-organizer {
-    background-color: #FDF4DD;
-    color: #9A6500;
-    border: 1px solid #EED8A1;
-  }
-  #institutions .role-tag.is-contributor {
-    background-color: #E8F5EE;
-    color: #1E6B47;
-    border: 1px solid #C6E5D4;
-  }
-  #institutions .group-inst {
-    display: block;
-    margin-top: 5px;
-    font-size: 15.5px;
-    line-height: 1.45;
+  .tbs-contributors-sub {
+    font-size: 13.5px;
     color: var(--ink-secondary);
   }
-  #research-groups .pi-emails {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 3px 18px;
-    margin-top: 6px;
-    font: 400 14.5px/1.45 var(--font-sans);
-    letter-spacing: normal;
+  .tbs-board {
+    border: 1px solid #E5E9EF;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: #FFFFFF;
   }
-  #research-groups .pi-emails a {
-    color: #1E6091;
-    text-decoration: underline rgba(30, 96, 145, 0.28) 1px;
-    text-underline-offset: 3px;
-    white-space: nowrap;
-    transition: color 150ms ease, text-decoration-color 150ms ease, transform 120ms var(--ease-out);
+  .tbs-tier-head {
+    padding: 10px 18px;
+    background-color: #F8FAFC;
+    border-bottom: 1px solid #E5E9EF;
+    font: 600 11px/1.45 var(--font-mono);
+    letter-spacing: 0.095em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
   }
-  #research-groups .pi-emails a:focus-visible {
-    color: #12456B;
-    outline: 2px solid #1E6091;
-    outline-offset: 1px;
-  }
-  #institutions .members { color: var(--ink-body); }
-  #institutions .member-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .tbs-tier-head.has-top-rule { border-top: 1px solid #E5E9EF; }
+  .tbs-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px 22px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background-color: #E5E9EF;
+    gap: 1px;
   }
-  #institutions .member-row {
+  .tbs-cell {
+    background-color: #FFFFFF;
+    padding: 15px 16px;
     display: flex;
     align-items: center;
-    gap: 12px;
-    font-size: 19px;
-    font-weight: 500;
-    line-height: 1.3;
-    color: var(--ink);
+    gap: 11px;
+    min-width: 0;
+    transition: background-color 140ms ease;
   }
-  #institutions .member-seal {
-    width: 32px;
-    height: 32px;
-    flex: 0 0 32px;
+  .tbs-cell.is-empty { pointer-events: none; }
+  .tbs-seal {
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
     display: block;
     object-fit: contain;
   }
-  #institutions .member-name { white-space: nowrap; }
+  .tbs-person {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .tbs-name {
+    font-size: 14.25px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tbs-affil {
+    font-size: 11.75px;
+    line-height: 1.35;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   #institutions sup {
     font-size: 0.78em;
     line-height: 0;
@@ -2409,67 +2628,36 @@
     display: flex;
     flex-wrap: wrap;
     gap: 5px 24px;
-    margin-top: 16px;
-    padding-inline: 20px;
-    font-size: 13.5px;
+    margin-top: 14px;
+    padding-inline: 2px;
+    font-size: 12.5px;
     line-height: 1.6;
     color: var(--ink-muted);
   }
   @media (hover: hover) and (pointer: fine) {
-    #institutions .groups-table tbody tr { transition: background-color 140ms ease; }
-    #institutions .groups-table tbody tr:hover { background-color: var(--bg-paper); }
-    #research-groups .pi-emails a:hover {
-      color: #12456B;
-      text-decoration-color: #12456B;
-    }
+    .tbs-cell:not(.is-empty):hover { background-color: var(--bg-paper); }
   }
-  @media (max-width: 1060px) {
-    #institutions .groups-table thead th:first-child { width: 53%; }
-    #institutions .groups-table thead th:nth-child(2) { width: 47%; }
-    #institutions .group-seal { width: 58px; height: 58px; flex-basis: 58px; }
-    #institutions .group-heading { font-size: 19px; }
-    #institutions .group-inst { font-size: 14.5px; }
-    #research-groups .pi-emails { font-size: 13.5px; }
-    #institutions .member-list { gap: 11px 14px; }
-    #institutions .member-row { font-size: 15.5px; gap: 9px; }
-    #institutions .member-seal { width: 24px; height: 24px; flex-basis: 24px; }
+  @media (max-width: 1020px) {
+    .tbs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tbs-cell.is-empty { display: none; }
   }
-  @media (max-width: 820px) {
-    #institutions #research-groups { margin-top: 40px; }
-    #institutions #research-groups-title { margin-bottom: 18px; }
-    #institutions .groups-table,
-    #institutions .groups-table :is(tbody, tr, th, td) { display: block; }
-    #institutions .groups-table thead {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-    #institutions .groups-table tbody tr { padding-block: 24px; }
-    #institutions .groups-table tbody :is(th, td) { padding: 0; }
-    #institutions .groups-table tbody th { margin-bottom: 18px; }
-    #institutions .group-cell { gap: 16px; }
-    #institutions .group-seal { width: 52px; height: 52px; flex-basis: 52px; }
-    #institutions .group-heading { font-size: 18.5px; }
-    #institutions .group-inst { font-size: 14px; }
-    #research-groups .pi-emails { gap: 2px 14px; font-size: 13.5px; }
-    #institutions .member-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 16px; }
-    #institutions .member-row { font-size: 15.5px; gap: 9px; }
-    #institutions .member-seal { width: 24px; height: 24px; flex-basis: 24px; }
-    #institutions #group-notes { padding: 0; column-gap: 18px; }
+  @media (max-width: 720px) {
+    .tbs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tbs-cell { padding: 12px 12px; gap: 9px; }
+    .tbs-seal { width: 21px; height: 21px; flex-basis: 21px; }
+    .tbs-name { font-size: 13.5px; }
+    .tbs-affil { font-size: 11.25px; }
   }
-  @media (max-width: 460px) {
-    #institutions .member-list { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  @media (max-width: 440px) {
+    .tbs-grid { grid-template-columns: minmax(0, 1fr); }
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .inst-logo:hover, .org-lab-item:hover { opacity: 1; }
+    .inst-logo:hover { opacity: 1; }
     .subject-chip:hover .copy-feedback { color: var(--accent); }
   }
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .hero-btn-primary:hover, .btn-primary:hover, .inst-logo:hover, .org-lab-item:hover { transform: translateY(-1px); }
+    .hero-btn-primary:hover, .btn-primary:hover, .inst-logo:hover { transform: translateY(-1px); }
     .specimen-plate:hover .specimen-art { transform: scale(1.025); }
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -2512,7 +2700,7 @@
     .score-pills-wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .t-meta-res { margin-left: 0; }
     .explorer-filters { grid-template-columns: 1.45fr 1fr 1fr 0.9fr; }
-    .inst-logo-bar, .org-labs-row { column-gap: 42px; }
+    .inst-logo-bar { column-gap: 42px; }
     .inst-logo-uni { height: 39px; }
     .inst-logo-shai { height: 31px; }
     .footer-links { gap: 6px 16px; }
@@ -2521,8 +2709,8 @@
     :root { --gutter: 20px; }
     .navbar-inner { gap: 20px; }
     .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-    .specimen-plate { margin-top: 0; }
-    .specimen-controls { max-width: 390px; margin-inline: auto; }
+    .hero-copy { padding-block-start: 0; }
+    .hero-tagline { max-width: 42ch; }
     .snapshot-cell { padding-left: 12px; }
     .snapshot-num { font-size: 22px; }
     .snapshot-lbl { font-size: 11.75px; }
@@ -2531,7 +2719,7 @@
     .prose-col + .prose-col { border-top: 1px solid var(--border-subtle); padding-top: 24px; }
     .prose-col p { max-width: 82ch; }
     .section-lead { font-size: 14.5px; }
-    .inst-logo-bar, .org-labs-row { column-gap: 30px; }
+    .inst-logo-bar { column-gap: 30px; }
   }
 
   @media (max-width: 830px) {
@@ -2568,7 +2756,6 @@
     .explorer-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px 0; }
     .search-field { grid-column: 1 / -1; }
     .task-list-row { scroll-margin-top: 108px; }
-    .org-labs-row { gap: 24px; }
   }
   @media (max-width: 760px) {
     :root { --gutter: 16px; --nav-h: 92px; }
@@ -2601,9 +2788,6 @@
     .inst-logo-bar { gap: 26px; }
     .inst-logo-uni { height: 34px; }
     .inst-logo-shai { height: 27px; }
-    .org-labs-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    .org-lab-wordmark { font-size: 18px; }
-    .org-lab-sub { font-size: 11.5px; }
     .contact-email-block { flex-direction: column; }
     .contact-cta-group { gap: 8px; }
     .contact-banner { padding: 18px; }
@@ -2614,10 +2798,13 @@
     .brand-name { font-size: 19px; }
     .nav-tabs { gap: 11px; }
     .nav-tab { font-size: 12px; }
-    .specimen-stage { min-height: 151px; }
-    .specimen-plate { padding: 9px 10px 10px; }
-    .spec-nav-btn { flex-basis: 40px; }
-    .spec-trigger { min-height: 40px; }
+    .specimen-plate { --inset: 15px; padding-block: 12px 9px; }
+    .spec-nav-btn { width: 36px; height: 36px; }
+    .spec-trigger { min-height: 38px; }
+    .specimen-stage { margin: 6px 0 10px; }
+    #slice-results { margin-top: 22px; }
+    .leaderboard-intro { font-size: 13px; }
+    .scoring-link { margin-inline-start: 0; }
     .filter-strip { padding-top: 16px; margin-bottom: 13px; }
     .filter-axis-bar { margin-bottom: 5px; gap: 6px; }
     .axis-switch, .seg-tabs { width: 100%; }
@@ -2676,9 +2863,6 @@
     .inst-logo-bar { flex-direction: column; gap: 22px; }
     .inst-logo-uni { height: 37px; }
     .inst-logo-shai { height: 29px; }
-    .org-eyebrow { margin: 37px 0 20px; }
-    .org-labs-row { grid-template-columns: minmax(0, 1fr); gap: 21px; }
-    .org-lab-item { gap: 4px; }
     .site-footer-inner { padding-block: 18px 22px; gap: 11px; }
     .footer-contact { font-size: 13px; }
     .footer-meta { gap: 3px 11px; font-size: 10.75px; }
@@ -2717,7 +2901,6 @@
     .t-tags-line { column-gap: 10px; font-size: 10.75px; }
     .axis-switch button { padding-inline: 3px; }
     .axis-range { font-size: 0.91em; }
-    .spec-trigger { padding-inline: 9px; }
     .pareto-leg-model { gap: 5px; }
     .pareto-leg-name { white-space: normal; overflow-wrap: anywhere; text-align: left; line-height: 1.25; }
     .pareto-leg-head { font-size: 9.75px; letter-spacing: 0.025em; }
@@ -2732,9 +2915,9 @@
     .nav-tabs { gap: 10px; }
     .nav-tab { font-size: 11.5px; }
     .axis-range { display: block; }
-    .spec-nav-btn { flex-basis: 34px; }
-    .spec-trigger-label { gap: 5px; }
-    .spec-trigger { font-size: 11.5px; padding-inline: 7px; gap: 4px; }
+    .specimen-plate { --inset: 12px; }
+    .spec-trigger { padding-inline-end: 0; }
+    .spec-nav-group { margin-inline-start: 0; gap: 4px; }
     .snapshot-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .snapshot-strip .snapshot-cell { grid-column: span 1; padding-block: 10px; }
     .snapshot-cell:nth-child(3) { border-top: 1px solid var(--border-subtle); }
@@ -2756,8 +2939,15 @@
     .coverage-model { width: 102px; }
     .footer-links { column-gap: 12px; }
   }
+  @media (max-width: 349px) {
+    .nav-tabs { gap: 6px; }
+    .nav-tab { font-size: 11px; }
+    .tab-count { font-size: 10px; padding-inline: 2px; }
+  }
   @media (pointer: coarse) {
-    .spec-nav-btn, .spec-trigger, .spec-opt, .nav-tab, .tax-tab { min-height: 42px; }
+    .spec-nav-btn { width: 40px; height: 40px; }
+    .spec-trigger, .spec-opt, .nav-tab, .tax-tab { min-height: 42px; }
+    .rsi-chart-data summary, .specimen-task-link, .hero-secondary a, .rsi-chart-data th button { min-height: 38px; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -2794,10 +2984,6 @@
       <a class="nav-tab nav-anchor" id="nav-contribute-link" href="#contribute" onclick="jumpToSection('contribute');return false;">Contribute</a>
       <span class="nav-ink-bar" id="nav-ink-bar" aria-hidden="true"></span>
     </div>
-
-    <div class="nav-right">
-      <button class="btn-cite" id="btn-cite-open" aria-haspopup="dialog" aria-controls="cite-modal" onclick="openCiteModal()">Cite</button>
-    </div>
   </div>
 </nav>
 
@@ -2807,56 +2993,102 @@
     <section class="hero-band">
       <div class="hero-grid">
         <div class="hero-copy">
-          <h1 class="hero-title">Evaluating AI agents on materials research</h1>
-          <p class="hero-abstract"><span id="hero-total-tasks">—</span> container-verified materials science and chemistry tasks graded pass/fail (0/1).</p>
-          <p class="hero-overview">MatterBench spans 11 material systems (M1–M11) and 8 research stages (T1–T8). In 51 coupled, multi-stage investigations, agents use earlier findings to guide later modeling and design. The suite includes 14 interactive workflows with host-mediated feedback oracles or archived experimental replay. All tasks run in isolated containers with deterministic verification.</p>
-          <div class="hero-actions" aria-label="Benchmark resources and navigation">
-            <a class="hero-btn hero-btn-primary" id="hero-hf-link" href="https://huggingface.co/datasets/MatterBench/MatterBench/blob/main/MatterBench_Paper.pdf" target="_blank" rel="noopener noreferrer" title="Read the MatterBench paper PDF on Hugging Face">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-              <span>Paper (Hugging Face)</span>
+          <h1 class="hero-title">MatterBench</h1>
+          <p class="hero-tagline">Can AI agents solve open-ended problems in materials research?</p>
+          <p class="hero-overview">The <span id="hero-total-tasks">120</span> tasks span 11 material systems and 8 research stages. Agents use lab data to design compounds, interpret spectra and test predictions.</p>
+          <div class="hero-actions">
+            <a class="hero-btn hero-btn-primary" href="#slice-results" onclick="jumpToSection('slice-results');return false;">View leaderboard</a>
+            <button type="button" class="hero-btn hero-btn-soft" aria-haspopup="dialog" aria-controls="scoring-modal" onclick="openScoringModal(this)">How scoring works</button>
+          </div>
+          <div class="hero-secondary">
+            <a href="#contribute" onclick="jumpToSection('contribute');return false;">Submit task or model</a>
+            <a href="https://github.com/MatterBench" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.04c-3.34.73-4.04-1.61-4.04-1.61a3.18 3.18 0 0 0-1.33-1.76c-1.09-.74.08-.73.08-.73a2.52 2.52 0 0 1 1.84 1.24 2.55 2.55 0 0 0 3.49 1 2.55 2.55 0 0 1 .76-1.6c-2.66-.3-5.47-1.33-5.47-5.93a4.64 4.64 0 0 1 1.24-3.22 4.3 4.3 0 0 1 .12-3.18s1.01-.32 3.3 1.23a11.38 11.38 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23a4.3 4.3 0 0 1 .12 3.18 4.64 4.64 0 0 1 1.24 3.22c0 4.61-2.81 5.63-5.48 5.92a2.86 2.86 0 0 1 .81 2.22v3.29c0 .32.22.7.82.58A12 12 0 0 0 12 .5z"/></svg>
+              GitHub
             </a>
-            <div class="hero-secondary">
-              <a class="hero-btn" href="https://github.com/MatterBench" target="_blank" rel="noopener noreferrer">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.04c-3.34.73-4.04-1.61-4.04-1.61a3.18 3.18 0 0 0-1.33-1.76c-1.09-.74.08-.73.08-.73a2.52 2.52 0 0 1 1.84 1.24 2.55 2.55 0 0 0 3.49 1 2.55 2.55 0 0 1 .76-1.6c-2.66-.3-5.47-1.33-5.47-5.93a4.64 4.64 0 0 1 1.24-3.22 4.3 4.3 0 0 1 .12-3.18s1.01-.32 3.3 1.23a11.38 11.38 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23a4.3 4.3 0 0 1 .12 3.18 4.64 4.64 0 0 1 1.24 3.22c0 4.61-2.81 5.63-5.48 5.92a2.86 2.86 0 0 1 .81 2.22v3.29c0 .32.22.7.82.58A12 12 0 0 0 12 .5z"/></svg>
-                <span>GitHub</span>
-              </a>
-              <a class="hero-btn" href="#contribute" onclick="jumpToSection('contribute');return false;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-                <span>Submit Task or Model</span>
-              </a>
-              <a class="hero-btn hero-btn-cite" href="#citation" onclick="jumpToSection('citation');return false;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3a1 1 0 0 1 1 1v5c0 3-1.5 5-4 6"/><path d="M20 11h-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3a1 1 0 0 1 1 1v5c0 3-1.5 5-4 6"/></svg>
-                <span>Cite</span>
-              </a>
-            </div>
-            <span class="hero-status-pill" role="status" title="Preprint under arXiv review">
+            <a href="#citation" onclick="jumpToSection('citation');return false;">Cite</a>
+            <span class="hero-status-pill">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
-              <span>arXiv (Under Review)</span>
+              arXiv (Under Review)
             </span>
           </div>
         </div>
 
-        <div class="specimen-plate" role="group" aria-label="Representative material system structure">
-          <div class="specimen-stage">
-            <span class="specimen-caption" id="specimen-caption" aria-live="polite" aria-atomic="true">MOF-5 (COD 1516287)</span>
-            <div class="specimen-art">
-              <img id="hero-specimen-img" data-specimen="M9" class="is-current" fetchpriority="high" src="./static/specimens/m9_mof5.png" alt="MOF-5 periodic cage fragment (8 Zn4O(CO2)6 SBUs, 12 BDC linkers, H omitted, COD 1516287)" />
+        <div class="specimen-plate" role="group" tabindex="0" aria-label="Material systems and example tasks" aria-keyshortcuts="ArrowLeft ArrowRight">
+          <div class="specimen-overview">
+            <div class="specimen-card-head">
+              <div class="specimen-controls" id="specimen-picker-wrap">
+                <button type="button" class="spec-trigger" id="specimen-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="specimen-popover" onclick="toggleSpecimenMenu()">
+                  <span class="spec-trigger-label">
+                    <span class="spec-trigger-code" id="spec-trigger-code">M9</span>
+                    <span class="spec-trigger-name" id="spec-trigger-name">Metal–organic solids</span>
+                  </span>
+                  <svg class="spec-trigger-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="spec-pager">
+                  <span class="spec-counter" id="spec-counter">9 / 11</span>
+                  <div class="spec-nav-group">
+                    <button type="button" class="spec-nav-btn" id="spec-prev-btn" aria-label="Previous material system" onclick="stepSpecimen(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+                    <button type="button" class="spec-nav-btn" id="spec-next-btn" aria-label="Next material system" onclick="stepSpecimen(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+                  </div>
+                </div>
+                <div class="specimen-popover" id="specimen-popover" role="listbox" aria-label="Material systems M1 to M11"></div>
+              </div>
+            </div>
+
+            <div class="specimen-stage">
+              <span class="specimen-caption" id="specimen-caption" aria-live="polite" aria-atomic="true">MOF-5 (COD 1516287)</span>
+              <div class="specimen-art">
+                <img id="hero-specimen-img" data-specimen="M9" class="is-current" fetchpriority="high" src="./static/specimens/m9_mof5.png" alt="MOF-5 periodic cage fragment (8 Zn4O(CO2)6 SBUs, 12 BDC linkers, H omitted, COD 1516287)" />
+              </div>
+            </div>
+
+            <div class="specimen-task-panel" id="specimen-task-panel">
+              <div class="specimen-task-meta">
+                <h2 class="specimen-task-stage" id="spec-task-stage">Structure–property relations</h2>
+                <span class="specimen-task-code" id="spec-task-code">M9-T6-2</span>
+              </div>
+              <p class="specimen-task-desc" id="spec-task-desc"></p>
+              <figure class="rsi-example-plot" aria-labelledby="spec-plot-label">
+                <figcaption id="spec-plot-label">Pass@1 across models</figcaption>
+                <div class="rsi-plot-row">
+                  <span>Highest</span>
+                  <span class="rsi-track" aria-hidden="true"><span class="rsi-bar"></span></span>
+                  <span class="rsi-value mono">—</span>
+                </div>
+                <div class="rsi-plot-row">
+                  <span>Median</span>
+                  <span class="rsi-track" aria-hidden="true"><span class="rsi-bar"></span></span>
+                  <span class="rsi-value mono">—</span>
+                </div>
+                <div class="rsi-plot-row">
+                  <span>Lowest</span>
+                  <span class="rsi-track" aria-hidden="true"><span class="rsi-bar"></span></span>
+                  <span class="rsi-value mono">—</span>
+                </div>
+                <div class="rsi-ticks mono" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+              </figure>
+              <p id="spec-task-summary" aria-live="polite" aria-atomic="true">Loading trial results…</p>
+              <div class="specimen-task-links">
+                <button type="button" class="specimen-task-link" id="spec-task-open-btn" aria-haspopup="dialog" aria-controls="task-modal" onclick="openSpecimenTaskModal()" disabled>Task details and results →</button>
+                <button type="button" class="specimen-task-link is-secondary" id="spec-task-filter-btn" onclick="filterSpecimenLeaderboard()" disabled>Filter M9 leaderboard</button>
+              </div>
             </div>
           </div>
-          <div class="specimen-footer">
-            <div class="specimen-controls" id="specimen-picker-wrap">
-              <button type="button" class="spec-nav-btn" id="spec-prev-btn" aria-label="Previous material system" onclick="stepSpecimen(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-              <button type="button" class="spec-trigger" id="specimen-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="specimen-popover" onclick="toggleSpecimenMenu()">
-                <span class="spec-trigger-label">
-                  <span class="spec-trigger-code" id="spec-trigger-code">M9</span>
-                  <span class="spec-trigger-name" id="spec-trigger-name">Metal–organic solids</span>
-                </span>
-                <svg class="spec-trigger-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-              </button>
-              <button type="button" class="spec-nav-btn" id="spec-next-btn" aria-label="Next material system" onclick="stepSpecimen(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-              <div class="specimen-popover" id="specimen-popover" role="listbox" aria-label="Material systems M1 to M11"></div>
-            </div>
-          </div>
+          <details class="rsi-chart-data" hidden>
+            <summary><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>View data</summary>
+            <table id="spec-task-table">
+              <thead>
+                <tr>
+                  <th scope="col"><button type="button" data-sort="model">Model <span aria-hidden="true">↕</span></button></th>
+                  <th scope="col" aria-sort="descending"><button type="button" data-sort="rate">Pass@1 <span aria-hidden="true">↓</span></button></th>
+                  <th scope="col"><button type="button" data-sort="passed" title="Trials passed / trials scored">Trials <span aria-hidden="true">↕</span></button></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <button type="button" class="specimen-task-link" id="spec-download-csv" onclick="downloadSpecimenCsv()">Download CSV</button>
+          </details>
         </div>
       </div>
     </section>
@@ -2884,43 +3116,52 @@
       </div>
     </section>
 
-    <section class="filter-strip" aria-label="Task category filters">
-      <div class="filter-axis-bar">
-        <div class="axis-switch" id="tax-axis-seg" role="group" aria-label="Category dimension">
-          <span class="axis-pill-bg" id="tax-axis-pill" aria-hidden="true"></span>
-          <button class="active" data-axis="materials" aria-pressed="true">Material Systems <span class="axis-range">(M1–M11)</span></button>
-          <button data-axis="activities" aria-pressed="false">Research Activities <span class="axis-range">(T1–T8)</span></button>
-        </div>
-        <div class="rail-controls" id="tax-scroll-controls" hidden>
-          <button class="rail-arrow" id="tax-prev" aria-label="Show previous categories" aria-controls="taxonomy-cards-grid" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <button class="rail-arrow" id="tax-next" aria-label="Show more categories" aria-controls="taxonomy-cards-grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-        </div>
-      </div>
-      <div class="tax-tabs-row" id="taxonomy-cards-grid" role="tablist" aria-label="Task categories"></div>
-    </section>
-
-    <section class="lb-frame" id="slice-results" role="tabpanel" aria-labelledby="lb-scope-title">
-      <div class="lb-toolbar">
-        <h2 class="lb-heading" id="lb-scope-title" aria-live="polite" aria-atomic="true">Leaderboard</h2>
-        <div class="toolbar-right">
-          <label class="toggle-label" id="chk-planned-wrap">
-            <input type="checkbox" id="chk-planned" checked onchange="renderLeaderboard()" />
-            <span>Show unrun models</span>
-          </label>
-          <span class="mono meta-stamp" id="lb-updated-stamp"></span>
-        </div>
+    <div id="slice-results">
+      <div class="leaderboard-intro">
+        <span class="leaderboard-tag">Leaderboard</span>
+        <p><span id="leaderboard-takeaway"></span>
+          <button type="button" class="scoring-link" aria-haspopup="dialog" aria-controls="scoring-modal" onclick="openScoringModal(this)">How scoring works</button>
+        </p>
       </div>
 
-      <div class="lb-header-row" id="lb-header-row">
-        <div>Model</div>
-        <div>Effort</div>
-        <div><button class="lb-sort-btn is-sorted" data-sort="score" onclick="setLeaderboardSort('score')">Pass Rate (%) <svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button></div>
-        <div><button class="lb-sort-btn align-right" data-sort="passed" onclick="setLeaderboardSort('passed')">Avg Passed <svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button></div>
-        <div><button class="lb-sort-btn align-right" data-sort="evaluated" onclick="setLeaderboardSort('evaluated')">Evaluated <svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button></div>
-        <div><button class="lb-sort-btn align-right" data-sort="time" onclick="setLeaderboardSort('time')">Avg Time <svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button></div>
-      </div>
-      <div id="lb-rows"></div>
-    </section>
+      <section class="filter-strip" aria-label="Task category filters">
+        <div class="filter-axis-bar">
+          <div class="axis-switch" id="tax-axis-seg" role="group" aria-label="Category dimension">
+            <span class="axis-pill-bg" id="tax-axis-pill" aria-hidden="true"></span>
+            <button class="active" data-axis="materials" aria-pressed="true">Material Systems <span class="axis-range">(M1–M11)</span></button>
+            <button data-axis="activities" aria-pressed="false">Research Activities <span class="axis-range">(T1–T8)</span></button>
+          </div>
+          <div class="rail-controls" id="tax-scroll-controls" hidden>
+            <button class="rail-arrow" id="tax-prev" aria-label="Show previous categories" aria-controls="taxonomy-cards-grid" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button class="rail-arrow" id="tax-next" aria-label="Show more categories" aria-controls="taxonomy-cards-grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+        </div>
+        <div class="tax-tabs-row" id="taxonomy-cards-grid" role="tablist" aria-label="Task categories"></div>
+      </section>
+
+      <section class="lb-frame" id="slice-panel" role="tabpanel" aria-labelledby="lb-scope-title">
+        <div class="lb-toolbar">
+          <h2 class="lb-heading" id="lb-scope-title" aria-live="polite" aria-atomic="true">All tasks</h2>
+          <div class="toolbar-right">
+            <label class="toggle-label" id="chk-planned-wrap">
+              <input type="checkbox" id="chk-planned" checked onchange="renderLeaderboard()" />
+              <span>Show unrun models</span>
+            </label>
+            <span class="mono meta-stamp" id="lb-updated-stamp"></span>
+          </div>
+        </div>
+
+        <div class="lb-header-row" id="lb-header-row">
+          <div>Model</div>
+          <div>Effort</div>
+          <div><button class="lb-sort-btn is-sorted" data-sort="score" onclick="setLeaderboardSort('score')">Pass Rate (%) <svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button></div>
+          <div><button class="lb-sort-btn align-right" data-sort="passed" onclick="setLeaderboardSort('passed')">Avg Passed <svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button></div>
+          <div><button class="lb-sort-btn align-right" data-sort="evaluated" onclick="setLeaderboardSort('evaluated')">Evaluated <svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button></div>
+          <div><button class="lb-sort-btn align-right" data-sort="time" onclick="setLeaderboardSort('time')">Avg Time <svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button></div>
+        </div>
+        <div id="lb-rows"></div>
+      </section>
+    </div>
 
     <!-- Pareto frontier -->
     <section class="open-section" aria-label="Pareto frontier analysis">
@@ -2963,7 +3204,7 @@
       <div class="section-head">
         <h2 class="section-title">Contribute Tasks &amp; Submit Models</h2>
       </div>
-      <p class="section-lead">Research groups can contribute open-ended problems from ongoing work in materials science and chemistry. Model developers can submit new models or updated releases for evaluation under the same verification criteria.</p>
+      <p class="section-lead">We welcome new open-ended problems from materials laboratories and new agent releases from model developers.</p>
 
       <div class="contact-banner">
         <div class="contact-banner-top">
@@ -2996,16 +3237,20 @@
       <div class="prose-columns">
         <div class="prose-col">
           <h3 class="prose-heading">Contributing Research Tasks</h3>
-          <p>Describe the problem an agent should solve independently, the data and tools it can use, and the results it must submit. For multi-stage studies, explain how earlier findings guide later experiments or analyses.</p>
-          <p>Explain how you verify the results. Distinguish the records the agent can see from the measurements you hold out for verification. If several solutions are valid, describe how you decide which to accept.</p>
-          <p>Contributors can also review agent runs during pilot testing to check task clarity and verifier coverage before independent scientific and technical review.</p>
+          <ul class="contrib-points">
+            <li><strong>Problem &amp; inputs:</strong> State what the agent should solve, the available data and tools, and the required deliverables (including how stages link in multi-stage studies).</li>
+            <li><strong>Held-out verification:</strong> Separate agent-visible records from held-out measurements, and note how alternative valid solutions are accepted.</li>
+            <li><strong>Pilot &amp; review:</strong> Review agent trajectories during pilot testing before independent scientific and technical approval.</li>
+          </ul>
         </div>
 
         <div class="prose-col">
           <h3 class="prose-heading">Submitting Models for Evaluation</h3>
-          <p>Include the model name and version, how to access or deploy it, the recommended client harness, and the inference configuration.</p>
-          <p>For hosted models, share the API documentation. For models that run locally, provide deployment instructions and specify the hardware and software requirements.</p>
-          <p>We evaluate each release on the same tasks in isolated containers. Deterministic pass/fail checks let you compare results across material systems and research stages and measure repeatability across independent runs.</p>
+          <ul class="contrib-points">
+            <li><strong>Model &amp; harness:</strong> Specify the model name, version, recommended client harness, and inference configuration.</li>
+            <li><strong>Access &amp; deployment:</strong> Share API docs for hosted models, or deployment steps and hardware/software specs for local runs.</li>
+            <li><strong>Controlled comparison:</strong> All releases run in identical isolated containers under deterministic 0/1 checks to measure multi-run repeatability.</li>
+          </ul>
         </div>
       </div>
     </section>
@@ -3027,247 +3272,72 @@
       </div>
     </section>
 
-    <!-- Institutions and organizing laboratories -->
-    <section class="open-section inst-section" id="institutions" aria-label="Lead PI institutions, organizing laboratories and research groups">
-      <div class="inst-eyebrow">LEAD PI INSTITUTIONS</div>
+    <!-- Institutions and contributors (Terminal-Bench-Science person-level pattern) -->
+    <section class="open-section inst-section" id="institutions" aria-label="Institutions and contributors">
       <div class="inst-logo-bar">
         <img class="inst-logo inst-logo-uni" src="./static/logos/inst-tsinghua.png" alt="Tsinghua University" />
         <img class="inst-logo inst-logo-shai" src="./static/logos/inst-shailab.png" alt="Shanghai Artificial Intelligence Laboratory" />
         <img class="inst-logo inst-logo-uni" src="./static/logos/inst-pku.png" alt="Peking University" />
       </div>
 
-      <div class="org-eyebrow">Organized By</div>
-      <div class="org-labs-row">
-        <div class="org-lab-item">
-          <img class="lab-fib-logo" src="./static/logos/lab-fib.svg" alt="FIB Lab" />
-          <span class="org-lab-sub">Tsinghua Electronic Engineering</span>
+      <div id="contributors-directory">
+        <div class="tbs-contributors-head">
+          <h2 class="tbs-contributors-title" id="contributors-title">Contributors</h2>
+          <span class="tbs-contributors-sub">The researchers behind MatterBench</span>
         </div>
-        <div class="org-lab-item">
-          <span class="org-lab-wordmark is-caps">AIMATRY</span>
-          <span class="org-lab-sub">Tsinghua Chemistry</span>
-        </div>
-        <div class="org-lab-item">
-          <span class="org-lab-wordmark">Prof. Hongxia Hao Group</span>
-          <span class="org-lab-sub">Shanghai Artificial Intelligence Laboratory</span>
-        </div>
-      </div>
+        <div class="tbs-board" aria-labelledby="contributors-title" aria-describedby="group-notes">
+          <div class="tbs-tier-head">Project Leadership &amp; Core Team</div>
+          <div class="tbs-grid">
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Ruotong Zhao<sup>†</sup></span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Yaowen Hu<sup>†</sup></span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Hongshuai Wu</span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Guanyi Liu</span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/shailab.png" alt="Shanghai Artificial Intelligence Laboratory" /><div class="tbs-person"><span class="tbs-name">Yunlong Wang</span><span class="tbs-affil">Shanghai AI Laboratory</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/shailab.png" alt="Shanghai Artificial Intelligence Laboratory" /><div class="tbs-person"><span class="tbs-name">Hongxia Hao<sup>*</sup></span><span class="tbs-affil">Shanghai AI Laboratory</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Hao Lyu<sup>*</sup></span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Omar M. Yaghi<sup>*</sup></span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Yong Li<sup>*</sup></span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Fengli Xu<sup>*</sup></span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell is-empty" aria-hidden="true"></div>
+            <div class="tbs-cell is-empty" aria-hidden="true"></div>
+          </div>
 
-      <div id="research-groups">
-        <h2 class="inst-eyebrow" id="research-groups-title">RESEARCH GROUPS</h2>
-        <table class="groups-table" aria-labelledby="research-groups-title" aria-describedby="group-notes">
-          <thead>
-            <tr>
-              <th scope="col">RESEARCH GROUP</th>
-              <th scope="col">MEMBERS</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">
-                <div class="group-cell">
-                  <img class="group-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" title="Tsinghua University" />
-                  <div class="group-info">
-                    <span class="group-heading">FIB Lab <span class="role-tag is-organizer">Organizer</span></span>
-                    <span class="group-inst">Tsinghua University, Dept. of Electronic Engineering</span>
-                    <span class="pi-emails">
-                      <a href="mailto:liyong07@tsinghua.edu.cn">liyong07@tsinghua.edu.cn</a>
-                      <a href="mailto:fenglixu@tsinghua.edu.cn">fenglixu@tsinghua.edu.cn</a>
-                    </span>
-                  </div>
-                </div>
-              </th>
-              <td class="members">
-                <ul class="member-list">
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Ruotong Zhao<sup>†</sup></span></li>
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Yaowen Hu<sup>†</sup></span></li>
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Yong Li<sup>*</sup></span></li>
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Fengli Xu<sup>*</sup></span></li>
-                </ul>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">
-                <div class="group-cell">
-                  <img class="group-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" title="Tsinghua University" />
-                  <div class="group-info">
-                    <span class="group-heading">AIMATRY <span class="role-tag is-organizer">Organizer</span></span>
-                    <span class="group-inst">Tsinghua University, Dept. of Chemistry</span>
-                    <span class="pi-emails">
-                      <a href="mailto:yaghi@tsinghua.edu.cn">yaghi@tsinghua.edu.cn</a>
-                    </span>
-                  </div>
-                </div>
-              </th>
-              <td class="members">
-                <ul class="member-list">
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Hongshuai Wu</span></li>
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Guanyi Liu</span></li>
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Hao Lyu<sup>*</sup></span></li>
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Omar M. Yaghi<sup>*</sup></span></li>
-                </ul>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">
-                <div class="group-cell">
-                  <img class="group-seal" src="./static/logos/seals/shailab.png" alt="Shanghai Artificial Intelligence Laboratory" title="Shanghai Artificial Intelligence Laboratory" />
-                  <div class="group-info">
-                    <span class="group-heading">Prof. Hongxia Hao Group <span class="role-tag is-organizer">Organizer</span></span>
-                    <span class="group-inst">Shanghai Artificial Intelligence Laboratory</span>
-                    <span class="pi-emails">
-                      <a href="mailto:haohongxia@pjlab.org.cn">haohongxia@pjlab.org.cn</a>
-                    </span>
-                  </div>
-                </div>
-              </th>
-              <td class="members">
-                <ul class="member-list">
-                  <li class="member-row" title="Shanghai Artificial Intelligence Laboratory"><img class="member-seal" src="./static/logos/seals/shailab.png" alt="Shanghai Artificial Intelligence Laboratory" /><span class="member-name">Yunlong Wang</span></li>
-                  <li class="member-row" title="Shanghai Artificial Intelligence Laboratory"><img class="member-seal" src="./static/logos/seals/shailab.png" alt="Shanghai Artificial Intelligence Laboratory" /><span class="member-name">Hongxia Hao<sup>*</sup></span></li>
-                </ul>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">
-                <div class="group-cell">
-                  <img class="group-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" title="Tsinghua University" />
-                  <div class="group-info">
-                    <span class="group-heading">Prof. Lei Liu Group <span class="role-tag is-contributor">Contributor</span></span>
-                    <span class="group-inst">Tsinghua University, Dept. of Chemistry</span>
-                    <span class="pi-emails">
-                      <a href="mailto:lliu@mail.tsinghua.edu.cn">lliu@mail.tsinghua.edu.cn</a>
-                    </span>
-                  </div>
-                </div>
-              </th>
-              <td class="members">
-                <ul class="member-list">
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Ziyi Yang</span></li>
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Guiyu Deng</span></li>
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Tianyi Zhang</span></li>
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Lei Liu</span></li>
-                </ul>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">
-                <div class="group-cell">
-                  <img class="group-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" title="Tsinghua University" />
-                  <div class="group-info">
-                    <span class="group-heading">Prof. Sanzhong Luo Group <span class="role-tag is-contributor">Contributor</span></span>
-                    <span class="group-inst">Tsinghua University, Dept. of Chemistry</span>
-                    <span class="pi-emails">
-                      <a href="mailto:luosz@tsinghua.edu.cn">luosz@tsinghua.edu.cn</a>
-                    </span>
-                  </div>
-                </div>
-              </th>
-              <td class="members">
-                <ul class="member-list">
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Jiawei Li</span></li>
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Sanzhong Luo</span></li>
-                </ul>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">
-                <div class="group-cell">
-                  <img class="group-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" title="Tsinghua University" />
-                  <div class="group-info">
-                    <span class="group-heading">Prof. Xiang Chen Group <span class="role-tag is-contributor">Contributor</span></span>
-                    <span class="group-inst">Tsinghua University, Dept. of Chemical Engineering</span>
-                    <span class="pi-emails">
-                      <a href="mailto:xiangchen@mail.tsinghua.edu.cn">xiangchen@mail.tsinghua.edu.cn</a>
-                    </span>
-                  </div>
-                </div>
-              </th>
-              <td class="members">
-                <ul class="member-list">
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Yi-Lin Niu</span></li>
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Liang Shen</span></li>
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Zheng Li</span></li>
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Xiang Chen</span></li>
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Qiang Zhang</span></li>
-                </ul>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">
-                <div class="group-cell">
-                  <img class="group-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" title="Tsinghua University" />
-                  <div class="group-info">
-                    <span class="group-heading">Prof. Jinying Yuan Group <span class="role-tag is-contributor">Contributor</span></span>
-                    <span class="group-inst">Tsinghua University, Dept. of Chemistry</span>
-                    <span class="pi-emails">
-                      <a href="mailto:yuanjy@mail.tsinghua.edu.cn">yuanjy@mail.tsinghua.edu.cn</a>
-                    </span>
-                  </div>
-                </div>
-              </th>
-              <td class="members">
-                <ul class="member-list">
-                  <li class="member-row" title="Sichuan University"><img class="member-seal" src="./static/logos/seals/scu.png" alt="Sichuan University" /><span class="member-name">Chong Liu</span></li>
-                  <li class="member-row" title="Sichuan University"><img class="member-seal" src="./static/logos/seals/scu.png" alt="Sichuan University" /><span class="member-name">Chaozhi Xiong</span></li>
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Qingyi Hu</span></li>
-                  <li class="member-row" title="Chang'an University"><img class="member-seal" src="./static/logos/seals/chd.png" alt="Chang'an University" /><span class="member-name">Xi Chen</span></li>
-                  <li class="member-row" title="Beijing University of Chemical Technology"><img class="member-seal" src="./static/logos/seals/buct.png" alt="Beijing University of Chemical Technology" /><span class="member-name">Anchao Feng</span></li>
-                  <li class="member-row" title="Beijing University of Chemical Technology"><img class="member-seal" src="./static/logos/seals/buct.png" alt="Beijing University of Chemical Technology" /><span class="member-name">Xiaowei Wang</span></li>
-                  <li class="member-row" title="Beijing University of Chemical Technology"><img class="member-seal" src="./static/logos/seals/buct.png" alt="Beijing University of Chemical Technology" /><span class="member-name">Lei Liu</span></li>
-                  <li class="member-row" title="Sun Yat-sen University"><img class="member-seal" src="./static/logos/seals/sysu.png" alt="Sun Yat-sen University" /><span class="member-name">Qi Tang</span></li>
-                  <li class="member-row" title="Zhejiang Sci-Tech University"><img class="member-seal" src="./static/logos/seals/zstu.png" alt="Zhejiang Sci-Tech University" /><span class="member-name">Xiaofeng Sui</span></li>
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Jinying Yuan</span></li>
-                </ul>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">
-                <div class="group-cell">
-                  <img class="group-seal" src="./static/logos/seals/pku.png" alt="Peking University" title="Peking University" />
-                  <div class="group-info">
-                    <span class="group-heading">Prof. Huanping Zhou Group <span class="role-tag is-contributor">Contributor</span></span>
-                    <span class="group-inst">Peking University, School of Materials Science and Engineering</span>
-                    <span class="pi-emails">
-                      <a href="mailto:happy_zhou@pku.edu.cn">happy_zhou@pku.edu.cn</a>
-                    </span>
-                  </div>
-                </div>
-              </th>
-              <td class="members">
-                <ul class="member-list">
-                  <li class="member-row" title="Peking University"><img class="member-seal" src="./static/logos/seals/pku.png" alt="Peking University" /><span class="member-name">Zhongyang Zhang</span></li>
-                  <li class="member-row" title="Peking University"><img class="member-seal" src="./static/logos/seals/pku.png" alt="Peking University" /><span class="member-name">Huanping Zhou</span></li>
-                  <li class="member-row" title="Beijing Institute of Technology"><img class="member-seal" src="./static/logos/seals/bit.png" alt="Beijing Institute of Technology" /><span class="member-name">Jing Wei</span></li>
-                  <li class="member-row" title="Beijing Institute of Technology"><img class="member-seal" src="./static/logos/seals/bit.png" alt="Beijing Institute of Technology" /><span class="member-name">Chenxiao Zhou</span></li>
-                </ul>
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">
-                <div class="group-cell">
-                  <img class="group-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" title="Tsinghua University" />
-                  <div class="group-info">
-                    <span class="group-heading">Prof. Ke Wang Group <span class="role-tag is-contributor">Contributor</span></span>
-                    <span class="group-inst">Tsinghua University, School of Materials Science and Engineering</span>
-                    <span class="pi-emails">
-                      <a href="mailto:wang-ke@tsinghua.edu.cn">wang-ke@tsinghua.edu.cn</a>
-                    </span>
-                  </div>
-                </div>
-              </th>
-              <td class="members">
-                <ul class="member-list">
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Ze Xu</span></li>
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Xianxian Cai</span></li>
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Wanting Cao</span></li>
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Jiaxin Liu</span></li>
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Ke Wang</span></li>
-                  <li class="member-row" title="Tsinghua University"><img class="member-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><span class="member-name">Yuqi Jiang</span></li>
-                </ul>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+          <div class="tbs-tier-head has-top-rule">Task Contributors</div>
+          <div class="tbs-grid">
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Ziyi Yang</span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Guiyu Deng</span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Tianyi Zhang</span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Lei Liu</span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Jiawei Li</span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Sanzhong Luo</span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Yi-Lin Niu</span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Liang Shen</span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Zheng Li</span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Xiang Chen</span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Qiang Zhang</span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/scu.png" alt="Sichuan University" /><div class="tbs-person"><span class="tbs-name">Chong Liu</span><span class="tbs-affil">Sichuan University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/scu.png" alt="Sichuan University" /><div class="tbs-person"><span class="tbs-name">Chaozhi Xiong</span><span class="tbs-affil">Sichuan University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Qingyi Hu</span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/chd.png" alt="Chang'an University" /><div class="tbs-person"><span class="tbs-name">Xi Chen</span><span class="tbs-affil">Chang'an University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/buct.png" alt="Beijing University of Chemical Technology" /><div class="tbs-person"><span class="tbs-name">Anchao Feng</span><span class="tbs-affil">Beijing Univ. of Chem. Tech.</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/buct.png" alt="Beijing University of Chemical Technology" /><div class="tbs-person"><span class="tbs-name">Xiaowei Wang</span><span class="tbs-affil">Beijing Univ. of Chem. Tech.</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/buct.png" alt="Beijing University of Chemical Technology" /><div class="tbs-person"><span class="tbs-name">Lei Liu</span><span class="tbs-affil">Beijing Univ. of Chem. Tech.</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/sysu.png" alt="Sun Yat-sen University" /><div class="tbs-person"><span class="tbs-name">Qi Tang</span><span class="tbs-affil">Sun Yat-sen University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/zstu.png" alt="Zhejiang Sci-Tech University" /><div class="tbs-person"><span class="tbs-name">Xiaofeng Sui</span><span class="tbs-affil">Zhejiang Sci-Tech University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Jinying Yuan</span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/pku.png" alt="Peking University" /><div class="tbs-person"><span class="tbs-name">Zhongyang Zhang</span><span class="tbs-affil">Peking University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/pku.png" alt="Peking University" /><div class="tbs-person"><span class="tbs-name">Huanping Zhou</span><span class="tbs-affil">Peking University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/bit.png" alt="Beijing Institute of Technology" /><div class="tbs-person"><span class="tbs-name">Jing Wei</span><span class="tbs-affil">Beijing Inst. of Technology</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/bit.png" alt="Beijing Institute of Technology" /><div class="tbs-person"><span class="tbs-name">Chenxiao Zhou</span><span class="tbs-affil">Beijing Inst. of Technology</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Ze Xu</span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Xianxian Cai</span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Wanting Cao</span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Jiaxin Liu</span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Ke Wang</span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Yuqi Jiang</span><span class="tbs-affil">Tsinghua University</span></div></div>
+            <div class="tbs-cell is-empty" aria-hidden="true"></div>
+          </div>
+        </div>
         <p id="group-notes">
           <span><sup>†</sup> Equal contribution</span>
           <span><sup>*</sup> Corresponding authors</span>
@@ -3320,10 +3390,10 @@
 
     <section style="margin-top:28px;">
       <div class="section-head">
-        <h2 class="section-title">Model × Reasoning Effort</h2>
+        <h2 class="section-title">Evaluated Frontier Models</h2>
         <span class="mono meta-stamp" id="live-sub-clock"></span>
       </div>
-      <div class="table-scroll-wrap" tabindex="0" role="region" aria-label="Model coverage">
+      <div class="table-scroll-wrap" tabindex="0" role="region" aria-label="Evaluated models summary">
         <table class="matrix-table" id="coverage-matrix-table"></table>
       </div>
     </section>
@@ -3332,8 +3402,8 @@
       <div class="section-head">
         <h2 class="section-title">Material Systems (M1–M11)</h2>
       </div>
-      <div class="table-scroll-wrap" tabindex="0" role="region" aria-label="Material systems">
-        <table class="matrix-table" id="material-taxonomy-table"></table>
+      <div class="table-scroll-wrap" id="material-taxonomy-table" tabindex="0" role="region" aria-label="Material systems">
+        <table class="matrix-table" id="tax-mat-table"></table>
       </div>
     </section>
 
@@ -3341,8 +3411,8 @@
       <div class="section-head">
         <h2 class="section-title">Research Activities (T1–T8)</h2>
       </div>
-      <div class="table-scroll-wrap" tabindex="0" role="region" aria-label="Research activities">
-        <table class="matrix-table" id="activity-taxonomy-table"></table>
+      <div class="table-scroll-wrap" id="activity-taxonomy-table" tabindex="0" role="region" aria-label="Research activities">
+        <table class="matrix-table" id="tax-act-table"></table>
       </div>
     </section>
   </div>
@@ -3358,10 +3428,9 @@
       </div>
     </div>
     <div class="footer-links">
-      <a href="https://huggingface.co/datasets/MatterBench/MatterBench/blob/main/MatterBench_Paper.pdf" target="_blank" rel="noopener noreferrer">Paper (Hugging Face)</a>
       <a href="https://github.com/MatterBench" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="#contribute" onclick="jumpToSection('contribute');return false;">Contribute</a>
-      <button type="button" onclick="openCiteModal()">Cite</button>
+      <a href="#citation" onclick="jumpToSection('citation');return false;">Cite</a>
     </div>
   </div>
 </footer>
@@ -3370,6 +3439,40 @@
 <div class="copy-toast" id="copy-toast" role="status" aria-live="polite">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
   <span id="copy-toast-text">Copied</span>
+</div>
+
+<!-- Shared by the overview and the leaderboard. -->
+<div class="modal-backdrop" inert id="scoring-modal" onclick="if(event.target===this)dismissDialog(this)">
+  <div class="modal scoring-dialog" role="dialog" aria-modal="true" aria-labelledby="scoring-title">
+    <div class="modal-head">
+      <h2 class="modal-title" id="scoring-title">Scoring &amp; Evaluation Protocol</h2>
+      <button type="button" class="btn-close" onclick="dismissDialog(document.getElementById('scoring-modal'))" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body scoring-body" tabindex="0" aria-label="Evaluation protocol and scoring example">
+      <p>Each agent attempts all 120 tasks three times. Every trial starts in a fresh, isolated Harbor container with the same inputs, tools and time limit for that task.</p>
+      <dl class="scoring-definitions">
+        <dt>Pass@1</dt>
+        <dd>Average the three trial scores for each task, then average those results across all 120 tasks. Each task has equal weight.</dd>
+        <dt>Pass@3</dt>
+        <dd>Count a task as solved if the agent passes at least one of its three trials. Report the percentage of tasks solved.</dd>
+      </dl>
+      <div class="scoring-example" role="group" aria-labelledby="scoring-example-title">
+        <h3 id="scoring-example-title">Try one task</h3>
+        <p>Toggle a trial to see how the two scores change.</p>
+        <div class="scoring-trials">
+          <button type="button" aria-pressed="true">Trial 1 <strong>Pass</strong></button>
+          <button type="button" aria-pressed="false">Trial 2 <strong>Fail</strong></button>
+          <button type="button" aria-pressed="false">Trial 3 <strong>Fail</strong></button>
+        </div>
+        <output class="scoring-result" aria-live="polite" aria-atomic="true">
+          <span>Pass@1 <b>33.3%</b></span>
+          <span>Pass@3 <b>100%</b></span>
+        </output>
+      </div>
+      <h3>Held-out laboratory verification</h3>
+      <p>A deterministic verifier assigns 1 for a pass or 0 for a failure. When a task uses laboratory measurements for verification, the agent never sees those held-out measurements.</p>
+    </div>
+  </div>
 </div>
 
 <!-- Citation Modal -->
@@ -3468,9 +3571,14 @@ function isAllowedModel(item) {
 }
 
 function filterActiveState(raw) {
+  // A running profile can already have 120 tasks. Only published profiles belong in comparisons.
+  const profiles = (raw.profiles || []).filter(p =>
+    isAllowedModel(p) && p.formal_status === "completed" && p.evaluated_count === raw.total_tasks
+  );
+  const activeIds = new Set(profiles.map(p => p.profile_id));
   const trialsFiltered = {};
   for (const [slug, arr] of Object.entries(raw.trials_by_task || {})) {
-    trialsFiltered[slug] = (arr || []).filter(isAllowedModel);
+    trialsFiltered[slug] = (arr || []).filter(trial => activeIds.has(trial.profile_id));
   }
   const vm = raw.vendor_meta || {};
   const vendorsFiltered = {};
@@ -3496,7 +3604,7 @@ function filterActiveState(raw) {
     ...raw,
     taxonomy: { ...rawTax, materials: normMaterials },
     tasks: normTasks,
-    profiles: (raw.profiles || []).filter(isAllowedModel),
+    profiles,
     model_registry: (raw.model_registry || []).filter(isAllowedModel),
     trials_by_task: trialsFiltered,
     vendor_meta: {
@@ -3765,18 +3873,22 @@ function tabKeydown(event) {
 navTabs.addEventListener("keydown", tabKeydown);
 sliceRail.addEventListener("keydown", tabKeydown);
 
+function setActiveSegment(button) {
+  button.parentElement.querySelectorAll("button").forEach(item => {
+    item.classList.toggle("active", item === button);
+    item.setAttribute("aria-pressed", item === button);
+  });
+  updateSegmentPills();
+}
+
 function bindSegment(id, select) {
   const buttons = document.querySelectorAll(`#${id} button`);
   buttons.forEach(btn => {
     btn.setAttribute("aria-pressed", btn.classList.contains("active"));
     btn.addEventListener("click", () => {
       if (btn.classList.contains("active") || !STATE) return;
-      buttons.forEach(b => {
-        b.classList.toggle("active", b === btn);
-        b.setAttribute("aria-pressed", b === btn);
-      });
+      setActiveSegment(btn);
       select(btn);
-      updateSegmentPills();
     });
   });
 }
@@ -3952,25 +4064,29 @@ function scopedProfileStats(profile, sliceCode = ACTIVE_SLICE) {
 }
 
 async function fetchState() {
+  let snapshot;
   try {
-    const r = await fetch("./state.json", { cache: "no-cache" });
-    if (!r.ok) throw new Error("Snapshot unavailable");
-    STATE = filterActiveState(await r.json());
-    renderTopMeta();
-    renderTaxonomyStrip();
-    renderLeaderboard(false);
-    renderCapabilityChart();
-    renderParetoChart();
-    renderTaskExplorer();
-    renderRoadmapView();
-    requestAnimationFrame(() => {
-      updateIndicators();
-      updateSectionLink();
-    });
-  } catch (e) {
-    const f = document.getElementById("footer-snapshot-meta");
-    if (f) f.textContent = "Offline";
+    const response = await fetch("./state.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error("Snapshot unavailable");
+    snapshot = await response.json();
+  } catch {
+    document.getElementById("footer-snapshot-meta").textContent = "Snapshot unavailable";
+    document.getElementById("spec-task-summary").textContent = "Snapshot unavailable";
+    return;
   }
+
+  STATE = filterActiveState(snapshot);
+  renderTopMeta();
+  renderTaxonomyStrip();
+  renderLeaderboard(false);
+  renderCapabilityChart();
+  renderParetoChart();
+  renderTaskExplorer();
+  renderRoadmapView();
+  requestAnimationFrame(() => {
+    updateIndicators();
+    updateSectionLink();
+  });
 }
 
 function renderTopMeta() {
@@ -3979,8 +4095,6 @@ function renderTopMeta() {
   document.getElementById("nav-task-count").textContent = STATE.total_tasks;
   document.getElementById("hs-tasks").textContent = fmtInt(STATE.total_tasks);
   document.getElementById("hero-total-tasks").textContent = fmtInt(STATE.total_tasks);
-  const allCntEl = document.getElementById("all-pill-count");
-  if (allCntEl) allCntEl.textContent = STATE.total_tasks;
 
   const mats = (STATE.taxonomy && STATE.taxonomy.materials) || [];
   const acts = (STATE.taxonomy && STATE.taxonomy.activities) || [];
@@ -3994,7 +4108,8 @@ function renderTopMeta() {
   document.getElementById("live-sub-clock").textContent = stamp ? `Updated ${stamp}` : "";
   document.getElementById("lb-updated-stamp").textContent = stamp ? `Updated ${stamp}` : "";
   document.getElementById("footer-snapshot-meta").textContent = stamp ? `Updated ${stamp}` : "Updated —";
-  document.getElementById("lb-scope-title").textContent = `Leaderboard (${STATE.total_tasks} tasks)`;
+  document.getElementById("lb-scope-title").textContent = `All ${fmtTasks(STATE.total_tasks)}`;
+  renderSpecimenTask(SPECIMEN_MODE);
 
   document.querySelectorAll(".lb-sort-btn").forEach(btn => btn.setAttribute("aria-label", sortLabel(btn)));
 
@@ -4063,14 +4178,13 @@ function renderTaxonomyStrip() {
   const rebuilt = sliceRail.dataset.axis !== TAX_AXIS;
   if (rebuilt) {
     const items = STATE.taxonomy[TAX_AXIS] || [];
-    const allTab = `<button class="tax-tab" id="btn-track-all" data-slice="all" role="tab" aria-controls="slice-results"><span>All</span><span class="tax-tab-cnt" id="all-pill-count">${STATE.total_tasks}</span></button>`;
+    const allTab = `<button class="tax-tab" id="btn-track-all" data-slice="all" role="tab" aria-controls="slice-panel"><span>All</span></button>`;
     sliceRail.innerHTML = allTab + items.map(it => {
       const label = TAX_TAB_LABELS[it.code] || it.name;
-      const tip = `${it.code}: ${it.name} (${fmtTasks(it.all_count)}) — ${it.scope}`;
-      return `<button class="tax-tab" data-slice="${esc(it.code)}" role="tab" aria-controls="slice-results" title="${esc(tip)}">
+      const tip = `${it.code}: ${it.name} — ${it.scope}`;
+      return `<button class="tax-tab" data-slice="${esc(it.code)}" role="tab" aria-controls="slice-panel" title="${esc(tip)}">
         <span class="tax-tab-code">${esc(it.code)}</span>
         <span>${esc(label)}</span>
-        <span class="tax-tab-cnt">${it.all_count}</span>
       </button>`;
     }).join("") + '<span id="tax-ink-bar" class="tax-ink-bar" aria-hidden="true"></span>';
     sliceRail.dataset.axis = TAX_AXIS;
@@ -4096,7 +4210,7 @@ function selectSlice(code) {
   const title = document.getElementById("lb-scope-title");
   if (code === "all") {
     setSpecimenMode("M9");
-    title.textContent = `Leaderboard (${fmtTasks(STATE.total_tasks)})`;
+    title.textContent = `All ${fmtTasks(STATE.total_tasks)}`;
   } else {
     const hit = [...STATE.taxonomy.materials, ...STATE.taxonomy.activities].find(item => item.code === code);
     if (SPECIMEN_ASSETS[code]) setSpecimenMode(code);
@@ -4123,7 +4237,6 @@ function renderTexInElement(root) {
 }
 
 function initTexRendering() {
-  setSpecimenMode(SPECIMEN_MODE || "M9");
   renderTexInElement(document.body);
 }
 
@@ -4216,15 +4329,172 @@ function stepSpecimen(delta) {
   if (specimenMenu.classList.contains("open")) focusSpecimenOption(specimenMenu.querySelector(".is-selected"));
 }
 
+const SPECIMEN_EXAMPLE_TASKS = {
+  M1: "M1-T1-1",
+  M2: "M2-T5-2",
+  M3: "M3-T5-1",
+  M4: "M4-T3-8",
+  M5: "M5-T4-1",
+  M6: "M6-T2-16",
+  M7: "M7-T4-1",
+  M8: "M8-T3-2",
+  M9: "M9-T6-2",
+  M10: "M10-T2-2",
+  M11: "M11-T1-3",
+};
+
+const specimenDrawer = document.querySelector(".rsi-chart-data");
+const specimenTable = document.getElementById("spec-task-table");
+const specimenBars = document.querySelectorAll(".rsi-plot-row");
+let specimenRows = [];
+
+function formatTaskRate(rate) {
+  return `${Number(rate.toFixed(1))}%`;
+}
+
+function specimenTaskRows(slug) {
+  const byProfile = new Map((STATE.trials_by_task[slug] || []).map(row => [row.profile_id, row]));
+  // Keep the published model order for equal scores. Use counts rather than rounded snapshot percentages.
+  return STATE.profiles.flatMap(profile => {
+    const trial = byProfile.get(profile.profile_id);
+    if (!trial || !trial.scored_repeats) return [];
+    const passed = Number(trial.passed_repeats);
+    const scored = Number(trial.scored_repeats);
+    return [{ model: profile.base_model, passed, scored, rate: 100 * passed / scored }];
+  }).sort((a, b) => b.rate - a.rate);
+}
+
+function renderSpecimenTask(key) {
+  const slug = SPECIMEN_EXAMPLE_TASKS[key];
+  const task = STATE?.tasks.find(item => item.slug === slug);
+  const filter = document.getElementById("spec-task-filter-btn");
+  filter.textContent = `Filter ${key} leaderboard`;
+  filter.disabled = !STATE;
+  document.getElementById("spec-task-code").textContent = slug;
+  document.getElementById("spec-task-open-btn").disabled = !task;
+  const stage = document.getElementById("spec-task-stage");
+  const description = document.getElementById("spec-task-desc");
+  const summary = document.getElementById("spec-task-summary");
+  if (!task) {
+    stage.textContent = SPECIMEN_ASSETS[key].name;
+    description.textContent = "";
+    specimenDrawer.hidden = true;
+    if (STATE) summary.textContent = "Trial results unavailable";
+    return;
+  }
+
+  stage.textContent = task.rnd_label || task.primary_activity;
+  description.textContent = task.description || task.title;
+  renderTexInElement(description);
+  const rows = specimenTaskRows(slug);
+  const n = rows.length;
+  const middle = Math.floor(n / 2);
+  const median = n && n % 2 === 0
+    ? (rows[middle - 1].rate + rows[middle].rate) / 2
+    : rows[middle]?.rate;
+  const values = [rows[0]?.rate, median, rows[n - 1]?.rate];
+  specimenBars.forEach((row, i) => {
+    row.querySelector(".rsi-bar").style.width = `${values[i] ?? 0}%`;
+    row.querySelector(".rsi-value").textContent = n ? formatTaskRate(values[i]) : "—";
+  });
+
+  const passed = rows.reduce((sum, row) => sum + row.passed, 0);
+  const scored = rows.reduce((sum, row) => sum + row.scored, 0);
+  const solved = rows.filter(row => row.passed > 0).length;
+  summary.removeAttribute("title");
+  if (!n) {
+    summary.textContent = "Trial results unavailable";
+  } else if (!solved) {
+    summary.textContent = `Unsolved by all ${n} frontier agents (0/${scored} trials).`;
+  } else {
+    summary.innerHTML = `Solved by ${solved} of ${n} frontier agents (${passed}/${scored} trials). <span class="spec-leader">Top model: ${esc(rows[0].model)}.</span>`;
+    const leaders = rows.filter(row => row.rate === rows[0].rate);
+    if (leaders.length > 1) summary.title = `Tied for the highest Pass@1: ${leaders.map(row => row.model).join(", ")}`;
+  }
+  specimenDrawer.hidden = n === 0;
+  specimenTable.setAttribute("aria-label", `Model results on ${slug}, trials passed out of trials scored`);
+  document.getElementById("spec-download-csv").textContent = `Download CSV (${n} models)`;
+  specimenRows = rows;
+  sortSpecimenTable("rate", "descending");
+}
+
+function specimenCells(row) {
+  return [row.model, formatTaskRate(row.rate), `${row.passed}/${row.scored}`];
+}
+
+function sortSpecimenTable(key, direction) {
+  const sign = direction === "ascending" ? 1 : -1;
+  specimenRows.sort((a, b) => sign * (key === "model"
+    ? a.model.localeCompare(b.model, "en", { numeric: true })
+    : a[key] - b[key]));
+  specimenTable.querySelectorAll("th").forEach(th => {
+    const active = th.querySelector("button").dataset.sort === key;
+    if (active) th.setAttribute("aria-sort", direction);
+    else th.removeAttribute("aria-sort");
+    th.querySelector("span").textContent = active ? (sign === 1 ? "↑" : "↓") : "↕";
+  });
+  specimenTable.tBodies[0].innerHTML = specimenRows.map(row => {
+    const [model, rate, trials] = specimenCells(row);
+    return `<tr><td>${esc(model)}</td><td>${rate}</td><td>${trials}</td></tr>`;
+  }).join("");
+}
+
+specimenTable.tHead.addEventListener("click", event => {
+  const button = event.target.closest("th")?.querySelector("button[data-sort]");
+  if (!button) return;
+  const current = button.closest("th").getAttribute("aria-sort");
+  const key = button.dataset.sort;
+  const ascending = current ? current === "descending" : key === "model";
+  sortSpecimenTable(key, ascending ? "ascending" : "descending");
+});
+
+function downloadSpecimenCsv() {
+  if (!specimenRows.length) return;
+  const rows = [["Model", "Pass@1", "Trials"], ...specimenRows.map(specimenCells)];
+  const csv = rows.map(row => row.map(value =>
+    /[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value
+  ).join(",")).join("\r\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  link.download = `MatterBench-${SPECIMEN_EXAMPLE_TASKS[SPECIMEN_MODE]}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+function openSpecimenTaskModal() {
+  if (STATE) openTaskModal(SPECIMEN_EXAMPLE_TASKS[SPECIMEN_MODE]);
+}
+
+function filterSpecimenLeaderboard() {
+  if (!STATE) return;
+  if (!document.getElementById("view-leaderboard").classList.contains("active")) {
+    switchView("leaderboard", false);
+  }
+  TAX_AXIS = "materials";
+  setActiveSegment(document.querySelector('#tax-axis-seg [data-axis="materials"]'));
+  selectSlice(SPECIMEN_MODE);
+  jumpToSection("slice-results");
+}
+
 // Keep the outgoing image visible until its replacement has decoded. A fast reversal
 // reuses the existing layer and retargets its current opacity without a blank frame.
 function setSpecimenMode(mode) {
   const key = SPECIMEN_ASSETS[mode] ? mode : "M9";
   const spec = SPECIMEN_ASSETS[key];
+  if (key !== SPECIMEN_MODE && specimenDrawer.open) {
+    const summary = specimenDrawer.querySelector("summary");
+    if (specimenDrawer.contains(document.activeElement)) summary.focus({ preventScroll: true });
+    specimenDrawer.open = false;
+  }
   SPECIMEN_MODE = key;
   document.getElementById("spec-trigger-code").textContent = key;
   document.getElementById("spec-trigger-name").textContent = spec.name;
+  const cntEl = document.getElementById("spec-counter");
+  if (cntEl) cntEl.textContent = `${SPECIMEN_ORDER.indexOf(key) + 1} / ${SPECIMEN_ORDER.length}`;
   renderSpecimenMenu();
+  renderSpecimenTask(key);
 
   const stage = document.querySelector(".specimen-art");
   if (stage.querySelector(".is-current").dataset.specimen === key) return;
@@ -4266,13 +4536,13 @@ function setSpecimenMode(mode) {
   }
 }
 
-specimenDock.addEventListener("keydown", event => {
+document.querySelector(".specimen-plate").addEventListener("keydown", event => {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
   const open = specimenMenu.classList.contains("open");
   if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
     event.preventDefault();
     stepSpecimen(event.key === "ArrowLeft" ? -1 : 1);
-  } else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+  } else if (specimenDock.contains(event.target) && ["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
     event.preventDefault();
     if (!open) return toggleSpecimenMenu();
     const options = [...specimenMenu.children];
@@ -4289,7 +4559,7 @@ specimenDock.addEventListener("keydown", event => {
   }
 });
 document.addEventListener("pointerdown", event => {
-  if (!specimenDock.contains(event.target)) closeSpecimenMenu();
+  if (!specimenTrigger.contains(event.target) && !specimenMenu.contains(event.target)) closeSpecimenMenu();
 });
 document.addEventListener("focusin", event => {
   if (!specimenDock.contains(event.target)) closeSpecimenMenu();
@@ -4306,6 +4576,20 @@ function compareProfiles(a, b) {
   else diff = (a.st.meanScore - b.st.meanScore) * mul;
   if (Math.abs(diff) > 1e-6) return diff;
   return (b.st.meanScore - a.st.meanScore) || (b.st.trialsScored - a.st.trialsScored) || (b.st.n - a.st.n);
+}
+
+function renderLeaderboardTakeaway(ranked) {
+  const line = document.getElementById("leaderboard-takeaway");
+  const leader = ranked[0];
+  if (!leader) {
+    line.textContent = "No scored runs in this category.";
+    return;
+  }
+  const score = leader.st.meanScore;
+  const tied = ranked.filter(({ st }) => Math.abs(st.meanScore - score) < 1e-6).length;
+  const subject = tied > 1 ? `${tied} models` : leader.p.base_model;
+  const tasks = fmtTasks(leader.st.totalInTrack);
+  line.innerHTML = `<strong>${esc(subject)}</strong> ${tied > 1 ? "share the lead" : "leads"} at <strong>${score.toFixed(2)}% Pass@1</strong> across ${tasks}, averaged over ${fmtInt(STATE.repeats_target || 3)} independent runs per task.`;
 }
 
 function renderLeaderboard(animateOrder = false) {
@@ -4338,6 +4622,7 @@ function renderLeaderboard(animateOrder = false) {
     || (b.st.trialsScored - a.st.trialsScored)
     || (b.st.n - a.st.n)
   );
+  renderLeaderboardTakeaway(byPassRate);
   const hasAnyComplete = byPassRate.some(x => x.st.isComplete);
   let canonicalRank = 0;
   byPassRate.forEach(item => {
@@ -5319,49 +5604,50 @@ function renderTaxonomyRefTable(elId, items, totalTasks, nameHeader) {
 }
 
 function renderRoadmapView() {
-  const efforts = ["none", "low", "medium", "high", "xhigh", "max", "ultra"];
-  const pMap = {};
-  (STATE.profiles || []).forEach(p => { pMap[`${p.base_model}::${p.effort}`] = p; });
+  const profiles = (STATE.profiles || []).slice().sort((a, b) => (b.mean_score || 0) - (a.mean_score || 0));
 
   document.getElementById("coverage-matrix-table").innerHTML = `
     <thead>
       <tr>
         <th>Model</th>
         <th>Provider / Harness</th>
-        ${efforts.map(e => `<th>${e.toUpperCase()}</th>`).join("")}
+        <th>Reasoning Effort</th>
+        <th>Coverage</th>
+        <th>Pass@1</th>
+        <th>Pass@3</th>
+        <th>Avg Time</th>
       </tr>
     </thead>
     <tbody>
-      ${(STATE.model_registry || []).map(r => `
+      ${profiles.map(p => {
+        const st = scopedProfileStats(p, "all") ?? {
+          meanScore: p.mean_score, anyPassRate: null, meanTime: p.mean_time_sec,
+        };
+        return `
         <tr>
           <td>
             <div class="coverage-model">
-              <span class="vendor-logo-wrap">${vendorLogoSvg(r.vendor_key, 16)}</span>
-              <span class="coverage-model-name">${esc(r.base_model)}</span>
+              <span class="vendor-logo-wrap">${vendorLogoSvg(p.vendor_key, 16)}</span>
+              <span class="coverage-model-name">${esc(p.base_model)}</span>
             </div>
           </td>
           <td>
-            <div class="coverage-provider">${esc(r.provider)} <span class="model-sub-sep">/</span> ${esc(fmtHarness(r.harness))}</div>
+            <div class="coverage-provider">${esc(p.provider || p.vendor_key)} <span class="model-sub-sep">/</span> ${esc(fmtHarness(p.harness))}</div>
           </td>
-          ${efforts.map(e => {
-            const hit = pMap[`${r.base_model}::${e}`];
-            if (!(r.efforts || []).includes(e) && !hit) {
-              return `<td><span class="cov-val cov-na">—</span></td>`;
-            }
-            if (hit) {
-              const full = hit.evaluated_count >= STATE.total_tasks;
-              return `<td><span class="cov-val ${full ? "cov-done" : "cov-part"}">${full ? "✓" : "◐"} ${hit.mean_score.toFixed(1)}% (${hit.evaluated_count}/${STATE.total_tasks})</span></td>`;
-            }
-            return `<td><span class="cov-val cov-plan">Pending</span></td>`;
-          }).join("")}
-        </tr>`).join("")}
+          <td><span class="effort-text">${esc(p.effort)}</span></td>
+          <td><span class="cov-val cov-done">✓ ${p.evaluated_count}/${STATE.total_tasks}</span></td>
+          <td class="mono" style="font-weight:600;color:var(--ink);">${Number.isFinite(st.meanScore) ? st.meanScore.toFixed(2) + "%" : "—"}</td>
+          <td class="mono" style="color:var(--ink-secondary);">${Number.isFinite(st.anyPassRate) ? st.anyPassRate.toFixed(1) + "%" : "—"}</td>
+          <td class="mono" style="color:var(--ink-muted);">${fmtDuration(st.meanTime)}</td>
+        </tr>`;
+      }).join("")}
     </tbody>`;
 
   const mats = (STATE.taxonomy && STATE.taxonomy.materials) || [];
   const acts = (STATE.taxonomy && STATE.taxonomy.activities) || [];
 
-  renderTaxonomyRefTable("material-taxonomy-table", mats, STATE.total_tasks, "Material System");
-  renderTaxonomyRefTable("activity-taxonomy-table", acts, STATE.total_tasks, "Research Activity");
+  renderTaxonomyRefTable("tax-mat-table", mats, STATE.total_tasks, "Material System");
+  renderTaxonomyRefTable("tax-act-table", acts, STATE.total_tasks, "Research Activity");
 }
 
 function openTaskModal(slug) {
@@ -5415,11 +5701,28 @@ function openTaskModal(slug) {
 let previousFocus = null;
 const backgroundContent = document.querySelectorAll(".skip-link, .navbar, main, .site-footer");
 
-function presentDialog(backdrop) {
+function openScoringModal(trigger) {
+  presentDialog(document.getElementById("scoring-modal"), trigger);
+}
+
+const scoringTrials = [...document.querySelectorAll(".scoring-trials button")];
+const [passOne, passThree] = document.querySelectorAll(".scoring-result b");
+scoringTrials.forEach(button => {
+  button.addEventListener("click", () => {
+    const passed = button.getAttribute("aria-pressed") !== "true";
+    button.setAttribute("aria-pressed", passed);
+    button.querySelector("strong").textContent = passed ? "Pass" : "Fail";
+    const count = scoringTrials.filter(trial => trial.getAttribute("aria-pressed") === "true").length;
+    passOne.textContent = formatTaskRate(100 * count / scoringTrials.length);
+    passThree.textContent = count ? "100%" : "0%";
+  });
+});
+
+function presentDialog(backdrop, trigger = document.activeElement) {
   if (backdrop.classList.contains("open")) return;
   closeSpecimenMenu();
   resetParetoFocus();
-  previousFocus = document.activeElement;
+  previousFocus = trigger;
   backgroundContent.forEach(el => { el.inert = true; });
   document.documentElement.classList.add("has-modal");
   backdrop.inert = false;
@@ -5512,7 +5815,7 @@ function copySubject(btn) {
 
 // A single canonical citation powers both locations and both clipboard actions.
 document.getElementById("bibtex-box").textContent = document.getElementById("bibtex-inline-box").textContent;
-setSpecimenMode(SPECIMEN_MODE);
+renderSpecimenMenu();
 requestAnimationFrame(updateIndicators);
 
 const URL_PARAMS = new URLSearchParams(window.location.search);

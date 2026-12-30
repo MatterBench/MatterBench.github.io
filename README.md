@@ -4,8 +4,6 @@ Public read-only static leaderboard for **MatterBench** — evaluating autonomou
 
 ## Resources
 
-- **Paper PDF (Hugging Face)**: [MatterBench_Paper.pdf](https://huggingface.co/datasets/MatterBench/MatterBench/blob/main/MatterBench_Paper.pdf)
-- **Hugging Face Repository**: [huggingface.co/datasets/MatterBench/MatterBench](https://huggingface.co/datasets/MatterBench/MatterBench)
 - **Live Leaderboard**: [matterbench.github.io](https://matterbench.github.io/)
 - **GitHub Organization**: [github.com/MatterBench](https://github.com/MatterBench)
 - **arXiv**: Under review (coming soon)
@@ -24,13 +22,9 @@ Send submissions to `matterbench@outlook.com` with your affiliation, contact per
 - `[Task Submission] <Research Topic>` — problem scope, inputs/tools, deliverables, multi-stage dependencies, held-out verification split, and acceptance criteria for valid alternatives.
 - `[Model Evaluation] <Model Name & Version>` — model name/version, access or deployment method, recommended client harness, inference configuration, and API or local deployment instructions.
 
-## Organizing Teams
+## Institutions & Contributors
 
-- **FIB Lab** — Future Intelligence Lab, Department of Electronic Engineering, Tsinghua University
-- **AIMATRY** — AI Chemistry and Materials Research Institute, Department of Chemistry, Tsinghua University
-- **Prof. Hongxia Hao Group** — Shanghai Artificial Intelligence Laboratory
-
-In collaboration with contributing research groups across Tsinghua University, Shanghai Artificial Intelligence Laboratory, Peking University, and partner institutions.
+MatterBench is developed by researchers across Tsinghua University, Shanghai Artificial Intelligence Laboratory, Peking University, and collaborating institutions.
 
 ## Citation
 
