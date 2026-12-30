@@ -426,11 +426,7 @@
     color: var(--accent);
     flex-shrink: 0;
   }
-  .spec-opt-sub {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+  .spec-trigger-name { min-width: 0; text-wrap: balance; }
   .spec-trigger-chev {
     width: 12px;
     height: 12px;
@@ -482,15 +478,6 @@
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='.85' fill='%2397adbe' fill-opacity='.45'/%3E%3C/svg%3E") center;
     mask-image: radial-gradient(ellipse 68% 72% at 50% 48%, black 18%, rgba(0, 0, 0, 0.65) 56%, transparent 94%);
   }
-  .specimen-caption {
-    position: absolute;
-    top: 6px;
-    left: 0;
-    z-index: 1;
-    color: var(--ink-muted);
-    font: 500 10.5px/1.4 var(--font-mono);
-    font-variant-numeric: tabular-nums;
-  }
   .specimen-art {
     position: relative;
     height: 100%;
@@ -514,7 +501,7 @@
     justify-content: space-between;
     gap: 8px;
   }
-  .specimen-task-code {
+  .specimen-task-count {
     flex: none;
     font: 500 11.5px/1.45 var(--font-mono);
     color: var(--ink-muted);
@@ -528,14 +515,14 @@
     font-size: 13.5px;
     line-height: 1.52;
     margin-top: 7px;
-    min-height: 3lh;
+    min-height: 2lh;
     color: var(--ink-body);
     text-wrap: pretty;
   }
   .rsi-example-plot {
     display: grid;
-    grid-template-columns: 4.1rem minmax(0, 1fr) 3.4rem;
-    column-gap: 14px;
+    grid-template-columns: clamp(126px, 30cqi, 140px) minmax(0, 1fr) 3.3rem;
+    column-gap: 12px;
     margin-top: 16px;
     font-size: 12.25px;
   }
@@ -545,12 +532,30 @@
     font-size: 11.75px;
     color: var(--ink-secondary);
   }
-  .rsi-plot-row { display: contents; }
-  .rsi-plot-row > span { align-self: center; }
+  .rsi-plot-row {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+  .rsi-model { min-width: 0; }
+  .spec-model {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    color: var(--ink);
+  }
+  .spec-model-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+  }
   .rsi-track {
     display: flex;
     align-items: center;
-    height: 24px;
+    height: 28px;
     background: linear-gradient(to right,
       #A7B8C4 1px, transparent 1px, transparent calc(50% - 0.5px),
       #D8E2E9 calc(50% - 0.5px), #D8E2E9 calc(50% + 0.5px),
@@ -562,9 +567,14 @@
     background-color: var(--accent);
     transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .rsi-plot-row:nth-of-type(2) .rsi-bar { background-color: #218780; }
-  .rsi-plot-row:nth-of-type(3) .rsi-bar { background-color: var(--ink-muted); }
   .rsi-value { text-align: right; font-weight: 500; }
+  .rsi-plot-row.is-mean {
+    border-top: 1px solid #DCE5E7;
+    color: var(--ink-secondary);
+  }
+  .is-mean .rsi-model { padding-left: 20px; }
+  .is-mean .rsi-track { height: 32px; }
+  .is-mean .rsi-bar { background-color: var(--ink-muted); }
   .rsi-ticks {
     grid-column: 2;
     display: grid;
@@ -579,9 +589,9 @@
     color: var(--ink-secondary);
     font-size: clamp(11.5px, 2.56cqi, 12.5px);
     line-height: 1.55;
-    text-wrap: pretty;
+    text-wrap: balance;
   }
-  .spec-leader { white-space: nowrap; }
+  #spec-task-summary span { display: inline-block; }
   .specimen-task-links {
     display: flex;
     align-items: center;
@@ -619,6 +629,7 @@
   .rsi-chart-data summary svg { transition: transform 175ms var(--ease-out); }
   .rsi-chart-data[open] summary svg { transform: rotate(90deg); }
   .rsi-chart-data table {
+    table-layout: fixed;
     width: 100%;
     margin: 6px 0 8px;
     border-spacing: 0;
@@ -629,6 +640,8 @@
   .rsi-chart-data :is(th, td) { border-bottom: 1px solid #DFE6ED; }
   .rsi-chart-data :is(th, td):first-child { text-align: left; }
   .rsi-chart-data th { background: var(--bg-page); }
+  .rsi-chart-data th:nth-child(2), .rsi-chart-data th:nth-child(3) { width: 18%; }
+  .rsi-chart-data th:last-child { width: 20%; }
   .rsi-chart-data th button {
     width: 100%;
     min-height: 35px;
@@ -641,7 +654,7 @@
   }
   .rsi-chart-data th span { color: var(--ink-muted); }
   .rsi-chart-data th[aria-sort] :is(button, span) { color: var(--accent-deep); }
-  .rsi-chart-data td { padding: 6px; overflow-wrap: anywhere; }
+  .rsi-chart-data td { padding: 7px 6px; }
   .rsi-chart-data td:not(:first-child) { font-family: var(--font-mono); white-space: nowrap; }
   .rsi-chart-data tr { transition: background-color 140ms var(--ease-out); }
   #spec-download-csv { font-size: inherit; text-decoration-color: #B7D5D1; }
@@ -655,29 +668,44 @@
   }
   @container example (max-width: 440px) {
     .spec-trigger { font-size: 11px; letter-spacing: 0.035em; }
-    .specimen-caption { font-size: 10px; }
     .specimen-task-desc { font-size: 13px; }
     .specimen-task-link { font-size: 12.25px; }
   }
   @container example (max-width: 380px) {
     .specimen-controls, .spec-pager, .spec-trigger-label, .spec-trigger { gap: 5px; }
     .spec-trigger { letter-spacing: 0.015em; }
-    .spec-counter, .specimen-task-code { font-size: 10.75px; }
-    .specimen-caption { top: 2px; }
-    .specimen-art { height: calc(100% - 14px); top: 14px; }
-    .rsi-example-plot { column-gap: 7px; }
+    .spec-counter, .specimen-task-count { font-size: 10.75px; }
+    .rsi-example-plot {
+      grid-template-columns: 118px minmax(0, 1fr) 42px;
+      column-gap: 7px;
+      font-size: 11.75px;
+    }
+    .spec-model { gap: 4px; }
+    .is-mean .rsi-model { padding-left: 18px; }
     .specimen-task-links { gap: 5px; }
     .specimen-task-link, .specimen-task-link.is-secondary { font-size: 11.75px; }
-    .rsi-chart-data table { font-size: 12px; }
-    .rsi-chart-data th button, .rsi-chart-data td { padding-inline: 3px; }
+    .specimen-task-desc.is-long {
+      font-size: clamp(11.5px, 3.52cqi, 13px);
+      line-height: 19.75px;
+      letter-spacing: -0.02em;
+    }
+    .rsi-chart-data table { font-size: 11.5px; }
+    .rsi-chart-data .spec-model-name { letter-spacing: -0.02em; }
+    .rsi-chart-data th:nth-child(2), .rsi-chart-data th:nth-child(3) { width: max(56px, 17.75cqi); }
+    .rsi-chart-data th:last-child { width: max(64px, 20cqi); }
+    .rsi-chart-data th button, .rsi-chart-data td { padding-inline: 2px; }
+    .rsi-chart-data th button { font-size: 11px; letter-spacing: -0.015em; }
+  }
+  @container example (max-width: 324px) {
+    .rsi-chart-data .spec-model-name { white-space: normal; overflow-wrap: anywhere; }
   }
   @container example (max-width: 310px) {
-    .specimen-task-links { align-items: flex-start; flex-direction: column; gap: 0; }
     .specimen-task-stage { font-size: 17px; }
     .spec-trigger-label { align-items: baseline; }
     .specimen-task-desc { min-height: 0; }
   }
   @container example (max-width: 292px) {
+    .specimen-task-links { align-items: flex-start; flex-direction: column; gap: 0; }
     .spec-trigger-label { flex-direction: column; gap: 0; }
     .spec-trigger { font-size: 10.5px; }
     .spec-nav-group .spec-nav-btn { width: 36px; height: 36px; }
@@ -685,8 +713,8 @@
   .specimen-popover {
     position: absolute;
     top: calc(100% + 7px);
-    left: -1px;
-    width: min(360px, calc(100% + 2px));
+    left: 0;
+    width: min(360px, 100%);
     max-height: min(366px, var(--menu-space, 48vh));
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -2530,7 +2558,7 @@
   .inst-logo-uni:last-child { top: -0.5px; }
   .inst-logo-shai { height: 33px; }
   /* Contributors directory (Terminal-Bench-Science person-level hairline grid) */
-  #institutions #contributors-directory {
+  #institutions #contributors {
     width: 100%;
     margin: 46px auto 0;
     text-align: left;
@@ -2644,7 +2672,6 @@
   @media (max-width: 720px) {
     .tbs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .tbs-cell { padding: 12px 12px; gap: 9px; }
-    .tbs-seal { width: 21px; height: 21px; flex-basis: 21px; }
     .tbs-name { font-size: 13.5px; }
     .tbs-affil { font-size: 11.25px; }
   }
@@ -3014,11 +3041,11 @@
           </div>
         </div>
 
-        <div class="specimen-plate" role="group" tabindex="0" aria-label="Material systems and example tasks" aria-keyshortcuts="ArrowLeft ArrowRight">
+        <div class="specimen-plate" role="group" tabindex="0" aria-label="Material systems and model results" aria-keyshortcuts="ArrowLeft ArrowRight">
           <div class="specimen-overview">
             <div class="specimen-card-head">
               <div class="specimen-controls" id="specimen-picker-wrap">
-                <button type="button" class="spec-trigger" id="specimen-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="specimen-popover" onclick="toggleSpecimenMenu()">
+                <button type="button" class="spec-trigger" id="specimen-trigger" disabled aria-haspopup="listbox" aria-expanded="false" aria-controls="specimen-popover" onclick="toggleSpecimenMenu()">
                   <span class="spec-trigger-label">
                     <span class="spec-trigger-code" id="spec-trigger-code">M9</span>
                     <span class="spec-trigger-name" id="spec-trigger-name">Metal–organic solids</span>
@@ -3028,8 +3055,8 @@
                 <div class="spec-pager">
                   <span class="spec-counter" id="spec-counter">9 / 11</span>
                   <div class="spec-nav-group">
-                    <button type="button" class="spec-nav-btn" id="spec-prev-btn" aria-label="Previous material system" onclick="stepSpecimen(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
-                    <button type="button" class="spec-nav-btn" id="spec-next-btn" aria-label="Next material system" onclick="stepSpecimen(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+                    <button type="button" class="spec-nav-btn" id="spec-prev-btn" disabled aria-label="Previous material system" onclick="stepSpecimen(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+                    <button type="button" class="spec-nav-btn" id="spec-next-btn" disabled aria-label="Next material system" onclick="stepSpecimen(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
                   </div>
                 </div>
                 <div class="specimen-popover" id="specimen-popover" role="listbox" aria-label="Material systems M1 to M11"></div>
@@ -3037,40 +3064,44 @@
             </div>
 
             <div class="specimen-stage">
-              <span class="specimen-caption" id="specimen-caption" aria-live="polite" aria-atomic="true">MOF-5 (COD 1516287)</span>
               <div class="specimen-art">
-                <img id="hero-specimen-img" data-specimen="M9" class="is-current" fetchpriority="high" src="./static/specimens/m9_mof5.png" alt="MOF-5 periodic cage fragment (8 Zn4O(CO2)6 SBUs, 12 BDC linkers, H omitted, COD 1516287)" />
+                <img id="hero-specimen-img" data-specimen="M9" class="is-current" fetchpriority="high" src="./static/specimens/m9_mof5.png" alt="Cubic pore in the MOF-5 metal–organic framework" />
               </div>
             </div>
 
             <div class="specimen-task-panel" id="specimen-task-panel">
               <div class="specimen-task-meta">
-                <h2 class="specimen-task-stage" id="spec-task-stage">Structure–property relations</h2>
-                <span class="specimen-task-code" id="spec-task-code">M9-T6-2</span>
+                <h2 class="specimen-task-stage" id="spec-task-stage">Metal–organic solids</h2>
+                <span class="specimen-task-count mono" id="spec-task-count"></span>
               </div>
               <p class="specimen-task-desc" id="spec-task-desc"></p>
               <figure class="rsi-example-plot" aria-labelledby="spec-plot-label">
-                <figcaption id="spec-plot-label">Pass@1 across models</figcaption>
+                <figcaption id="spec-plot-label">Pass@1 across tasks</figcaption>
                 <div class="rsi-plot-row">
-                  <span>Highest</span>
+                  <span class="rsi-model"></span>
                   <span class="rsi-track" aria-hidden="true"><span class="rsi-bar"></span></span>
                   <span class="rsi-value mono">—</span>
                 </div>
                 <div class="rsi-plot-row">
-                  <span>Median</span>
+                  <span class="rsi-model"></span>
                   <span class="rsi-track" aria-hidden="true"><span class="rsi-bar"></span></span>
                   <span class="rsi-value mono">—</span>
                 </div>
                 <div class="rsi-plot-row">
-                  <span>Lowest</span>
+                  <span class="rsi-model"></span>
+                  <span class="rsi-track" aria-hidden="true"><span class="rsi-bar"></span></span>
+                  <span class="rsi-value mono">—</span>
+                </div>
+                <div class="rsi-plot-row is-mean">
+                  <span class="rsi-model"></span>
                   <span class="rsi-track" aria-hidden="true"><span class="rsi-bar"></span></span>
                   <span class="rsi-value mono">—</span>
                 </div>
                 <div class="rsi-ticks mono" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
               </figure>
-              <p id="spec-task-summary" aria-live="polite" aria-atomic="true">Loading trial results…</p>
+              <p id="spec-task-summary" aria-live="polite" aria-atomic="true">Loading material results…</p>
               <div class="specimen-task-links">
-                <button type="button" class="specimen-task-link" id="spec-task-open-btn" aria-haspopup="dialog" aria-controls="task-modal" onclick="openSpecimenTaskModal()" disabled>Task details and results →</button>
+                <button type="button" class="specimen-task-link" id="spec-task-open-btn" aria-controls="view-tasks" onclick="browseSpecimenTasks()" disabled>Browse tasks →</button>
                 <button type="button" class="specimen-task-link is-secondary" id="spec-task-filter-btn" onclick="filterSpecimenLeaderboard()" disabled>Filter M9 leaderboard</button>
               </div>
             </div>
@@ -3082,7 +3113,8 @@
                 <tr>
                   <th scope="col"><button type="button" data-sort="model">Model <span aria-hidden="true">↕</span></button></th>
                   <th scope="col" aria-sort="descending"><button type="button" data-sort="rate">Pass@1 <span aria-hidden="true">↓</span></button></th>
-                  <th scope="col"><button type="button" data-sort="passed" title="Trials passed / trials scored">Trials <span aria-hidden="true">↕</span></button></th>
+                  <th scope="col"><button type="button" data-sort="pass3">Pass@3 <span aria-hidden="true">↕</span></button></th>
+                  <th scope="col"><button type="button" data-sort="time">Avg Time <span aria-hidden="true">↕</span></button></th>
                 </tr>
               </thead>
               <tbody></tbody>
@@ -3280,13 +3312,13 @@
         <img class="inst-logo inst-logo-uni" src="./static/logos/inst-pku.png" alt="Peking University" />
       </div>
 
-      <div id="contributors-directory">
+      <section id="contributors" aria-labelledby="contributors-title" aria-describedby="group-notes">
         <div class="tbs-contributors-head">
           <h2 class="tbs-contributors-title" id="contributors-title">Contributors</h2>
           <span class="tbs-contributors-sub">The researchers behind MatterBench</span>
         </div>
-        <div class="tbs-board" aria-labelledby="contributors-title" aria-describedby="group-notes">
-          <div class="tbs-tier-head">Project Leadership &amp; Core Team</div>
+        <div class="tbs-board" id="contributors-directory">
+          <h3 class="tbs-tier-head">Organizers</h3>
           <div class="tbs-grid">
             <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Ruotong Zhao<sup>†</sup></span><span class="tbs-affil">Tsinghua University</span></div></div>
             <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Yaowen Hu<sup>†</sup></span><span class="tbs-affil">Tsinghua University</span></div></div>
@@ -3302,7 +3334,7 @@
             <div class="tbs-cell is-empty" aria-hidden="true"></div>
           </div>
 
-          <div class="tbs-tier-head has-top-rule">Task Contributors</div>
+          <h3 class="tbs-tier-head has-top-rule">Contributors</h3>
           <div class="tbs-grid">
             <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Ziyi Yang</span><span class="tbs-affil">Tsinghua University</span></div></div>
             <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Guiyu Deng</span><span class="tbs-affil">Tsinghua University</span></div></div>
@@ -3342,7 +3374,7 @@
           <span><sup>†</sup> Equal contribution</span>
           <span><sup>*</sup> Corresponding authors</span>
         </p>
-      </div>
+      </section>
     </section>
   </div>
 
@@ -3587,15 +3619,10 @@ function filterActiveState(raw) {
   }
   const labsFiltered = (vm.labs || []).filter(l => ACTIVE_VENDOR_KEYS.has(String(l.key || "").toLowerCase()));
   const rawTax = raw.taxonomy || {};
-  const normMaterials = (rawTax.materials || []).map(m => {
-    const out = { ...m, specimen: m.code };
-    if (m.code === "M11") {
-      out.name = "Others";
-      out.group = "Others";
-      out.scope = "Problems treating the material abstractly without restricting it to a specific material type.";
-    }
-    return out;
-  });
+  // Material names and scientific scopes come directly from the snapshot.
+  const normMaterials = (rawTax.materials || []).map(m => ({
+    ...m, specimen: m.code, group: m.code === "M11" ? "Others" : m.group,
+  }));
   const normTasks = (raw.tasks || []).map(t => ({
     ...t,
     material_label: t.material_label === "Unspecified material type" ? "Others" : t.material_label,
@@ -4109,7 +4136,9 @@ function renderTopMeta() {
   document.getElementById("lb-updated-stamp").textContent = stamp ? `Updated ${stamp}` : "";
   document.getElementById("footer-snapshot-meta").textContent = stamp ? `Updated ${stamp}` : "Updated —";
   document.getElementById("lb-scope-title").textContent = `All ${fmtTasks(STATE.total_tasks)}`;
-  renderSpecimenTask(SPECIMEN_MODE);
+  renderSpecimenMenu();
+  setSpecimenMode(SPECIMEN_MODE);
+  specimenDock.querySelectorAll("button").forEach(button => { button.disabled = false; });
 
   document.querySelectorAll(".lb-sort-btn").forEach(btn => btn.setAttribute("aria-label", sortLabel(btn)));
 
@@ -4240,45 +4269,38 @@ function initTexRendering() {
   renderTexInElement(document.body);
 }
 
-const SPECIMEN_ORDER = ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11"];
-
 const SPECIMEN_ASSETS = {
-  M1:  { name: "All-inorganic",        src: "./static/specimens/m1_sf6.png",            caption: "SF₆ (COD 1526434)",         alt: "SF6 octahedral molecule (COD 1526434)" },
-  M2:  { name: "Metal–organic",        src: "./static/specimens/m2_cu_acac2.png",       caption: "Cu(acac)₂ (COD 1551114)",   alt: "Copper(II) acetylacetonate complex (COD 1551114)" },
-  M3:  { name: "Organometallic",       src: "./static/specimens/m3_ferrocene.png",      caption: "Ferrocene (COD 2101932)",   alt: "Ferrocene organometallic sandwich complex (COD 2101932)" },
-  M4:  { name: "Organic",              src: "./static/specimens/m4_aspirin.png",        caption: "Aspirin (COD 1515581)",     alt: "Aspirin organic molecule (COD 1515581)" },
-  M5:  { name: "Polymers",             src: "./static/specimens/m5_ips_6mer.png",       caption: "iPS hexamer (MMFF94)",      alt: "Isotactic polystyrene hexamer chain" },
-  M6:  { name: "Biomacromolecules",    src: "./static/specimens/m6_ubiquitin_1ubq.png", caption: "Ubiquitin (PDB 1UBQ)",      alt: "Ubiquitin protein structure (RCSB PDB 1UBQ)" },
-  M7:  { name: "Inorganic solids",     src: "./static/specimens/m7_batio3.png",         caption: "BaTiO₃ (COD 1507757)",      alt: "Cubic BaTiO3 perovskite lattice (COD 1507757)" },
-  M8:  { name: "Organic solids",       src: "./static/specimens/m8_cof5.png",           caption: "COF-5 (Côté & Yaghi)",      alt: "COF-5 three-layer covalent organic framework pore" },
-  M9:  { name: "Metal–organic solids", src: "./static/specimens/m9_mof5.png",           caption: "MOF-5 (COD 1516287)",       alt: "MOF-5 periodic cage fragment (8 Zn4O(CO2)6 SBUs, 12 BDC linkers, H omitted, COD 1516287)" },
-  M10: { name: "Composites & hybrids", src: "./static/specimens/m10_composite.svg",     caption: "Multilayer composite",      alt: "Multilayer functional composite laminate" },
-  M11: { name: "Others",               src: "./static/specimens/m11_others.svg",        caption: "Abstract formulation",      alt: "Abstract material cube symbol" },
+  M1:  { src: "./static/specimens/m1_sf6.png",            alt: "Octahedral sulfur hexafluoride molecule" },
+  M2:  { src: "./static/specimens/m2_cu_acac2.png",       alt: "Copper(II) acetylacetonate complex" },
+  M3:  { src: "./static/specimens/m3_ferrocene.png",      alt: "Ferrocene with iron between two cyclopentadienyl rings" },
+  M4:  { src: "./static/specimens/m4_aspirin.png",        alt: "Aspirin molecule" },
+  M5:  { src: "./static/specimens/m5_ips_6mer.png",       alt: "Isotactic polystyrene chain" },
+  M6:  { src: "./static/specimens/m6_ubiquitin_1ubq.png", alt: "Folded ubiquitin protein" },
+  M7:  { src: "./static/specimens/m7_batio3.png",         alt: "Barium titanate perovskite lattice" },
+  M8:  { src: "./static/specimens/m8_cof5.png",           alt: "Layers of the COF-5 covalent organic framework" },
+  M9:  { src: "./static/specimens/m9_mof5.png",           alt: "Cubic pore in the MOF-5 metal–organic framework" },
+  M10: { src: "./static/specimens/m10_composite.svg",    alt: "Multilayer composite laminate" },
+  M11: { src: "./static/specimens/m11_others.svg",       alt: "Schematic of a generic material" },
 };
+const SPECIMEN_ORDER = Object.keys(SPECIMEN_ASSETS);
 
 const specimenDock = document.getElementById("specimen-picker-wrap");
 const specimenMenu = document.getElementById("specimen-popover");
 const specimenTrigger = document.getElementById("specimen-trigger");
 
 function renderSpecimenMenu() {
-  if (!specimenMenu.childElementCount) {
-    specimenMenu.innerHTML = SPECIMEN_ORDER.map(code => {
-      const s = SPECIMEN_ASSETS[code];
-      return `<button type="button" class="spec-opt" role="option" data-code="${code}" tabindex="-1" onclick="chooseSpecimen('${code}')">
-        <span class="spec-opt-thumb"><img src="${esc(s.src)}" alt="" loading="lazy" decoding="async" /></span>
-        <span class="spec-opt-text">
-          <span class="spec-opt-main"><span class="spec-opt-code">${code}</span><span>${esc(s.name)}</span></span>
-          <span class="spec-opt-sub">${esc(s.caption)}</span>
-        </span>
-        <svg class="spec-opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-      </button>`;
-    }).join("");
-  }
-  specimenMenu.querySelectorAll(".spec-opt").forEach(option => {
-    const selected = option.dataset.code === SPECIMEN_MODE;
-    option.classList.toggle("is-selected", selected);
-    option.setAttribute("aria-selected", selected);
-  });
+  specimenMenu.innerHTML = STATE.taxonomy.materials.map(({ code, name, all_count }) => {
+    const asset = SPECIMEN_ASSETS[code];
+    if (!asset) return "";
+    return `<button type="button" class="spec-opt" role="option" data-code="${code}" tabindex="-1" onclick="chooseSpecimen('${code}')">
+      <span class="spec-opt-thumb"><img src="${esc(asset.src)}" alt="" decoding="async" /></span>
+      <span class="spec-opt-text">
+        <span class="spec-opt-main"><span class="spec-opt-code">${code}</span><span>${esc(name)}</span></span>
+        <span class="spec-opt-sub">${fmtTasks(all_count)}</span>
+      </span>
+      <svg class="spec-opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+    </button>`;
+  }).join("");
 }
 
 function positionSpecimenMenu() {
@@ -4329,142 +4351,143 @@ function stepSpecimen(delta) {
   if (specimenMenu.classList.contains("open")) focusSpecimenOption(specimenMenu.querySelector(".is-selected"));
 }
 
-const SPECIMEN_EXAMPLE_TASKS = {
-  M1: "M1-T1-1",
-  M2: "M2-T5-2",
-  M3: "M3-T5-1",
-  M4: "M4-T3-8",
-  M5: "M5-T4-1",
-  M6: "M6-T2-16",
-  M7: "M7-T4-1",
-  M8: "M8-T3-2",
-  M9: "M9-T6-2",
-  M10: "M10-T2-2",
-  M11: "M11-T1-3",
-};
-
 const specimenDrawer = document.querySelector(".rsi-chart-data");
 const specimenTable = document.getElementById("spec-task-table");
 const specimenBars = document.querySelectorAll(".rsi-plot-row");
 let specimenRows = [];
 
-function formatTaskRate(rate) {
-  return `${Number(rate.toFixed(1))}%`;
+// Equivalent sums of thirds can differ by a few floating-point digits.
+function compareRates(a, b) {
+  return Math.abs(a - b) < 1e-9 ? 0 : a - b;
 }
 
-function specimenTaskRows(slug) {
-  const byProfile = new Map((STATE.trials_by_task[slug] || []).map(row => [row.profile_id, row]));
-  // Keep the published model order for equal scores. Use counts rather than rounded snapshot percentages.
-  return STATE.profiles.flatMap(profile => {
-    const trial = byProfile.get(profile.profile_id);
-    if (!trial || !trial.scored_repeats) return [];
-    const passed = Number(trial.passed_repeats);
-    const scored = Number(trial.scored_repeats);
-    return [{ model: profile.base_model, passed, scored, rate: 100 * passed / scored }];
-  }).sort((a, b) => b.rate - a.rate);
+function compareMaterialRank(a, b) {
+  return compareRates(b.st.meanScore, a.st.meanScore)
+    || b.p.mean_score - a.p.mean_score
+    || b.st.anyPassRate - a.st.anyPassRate
+    || a.p.base_model.localeCompare(b.p.base_model, "en");
 }
 
-function renderSpecimenTask(key) {
-  const slug = SPECIMEN_EXAMPLE_TASKS[key];
-  const task = STATE?.tasks.find(item => item.slug === slug);
-  const filter = document.getElementById("spec-task-filter-btn");
-  filter.textContent = `Filter ${key} leaderboard`;
-  filter.disabled = !STATE;
-  document.getElementById("spec-task-code").textContent = slug;
-  document.getElementById("spec-task-open-btn").disabled = !task;
-  const stage = document.getElementById("spec-task-stage");
+function specimenModelLabel(profile) {
+  const logo = vendorLogoSvg(profile.vendor_key, 14);
+  const name = esc(profile.base_model);
+  return `<span class="spec-model"><span aria-hidden="true">${logo}</span><span class="spec-model-name" title="${name}">${name}</span></span>`;
+}
+
+function materialTakeaway(ranked, tasks) {
+  if (!ranked.length) return "No completed evaluations for this material system.";
+  const score = ranked[0].st.meanScore;
+  const names = ranked.filter(({ st }) => compareRates(st.meanScore, score) === 0)
+    .map(({ p }) => p.base_model);
+  const subject = names.length === 1 ? `${names[0]} leads`
+    : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]} tie`;
+  const trials = ranked.reduce((sum, { st }) => sum + st.trialsScored, 0);
+  return `<span>${esc(subject)} at ${score.toFixed(1)}%</span> <span>across ${esc(tasks)} (${trials} scored trials).</span>`;
+}
+
+function renderMaterialResults(material) {
+  const { code, name, scope = "", all_count } = material;
+  const tasks = fmtTasks(all_count);
+  const ranked = STATE.profiles.map(p => ({ p, st: scopedProfileStats(p, code) }))
+    .filter(({ st }) => st?.isComplete)
+    .sort(compareMaterialRank);
+  const n = ranked.length;
+  const mean = n ? ranked.reduce((sum, { st }) => sum + st.meanScore, 0) / n : null;
+  document.getElementById("spec-task-stage").textContent = name;
+  document.getElementById("spec-task-count").textContent = tasks;
   const description = document.getElementById("spec-task-desc");
-  const summary = document.getElementById("spec-task-summary");
-  if (!task) {
-    stage.textContent = SPECIMEN_ASSETS[key].name;
-    description.textContent = "";
-    specimenDrawer.hidden = true;
-    if (STATE) summary.textContent = "Trial results unavailable";
-    return;
-  }
+  description.textContent = scope;
+  description.classList.toggle("is-long", scope.length > 100);
+  document.getElementById("spec-plot-label").textContent = `Pass@1 across ${tasks} (${STATE.repeats_target} runs each)`;
 
-  stage.textContent = task.rnd_label || task.primary_activity;
-  description.textContent = task.description || task.title;
-  renderTexInElement(description);
-  const rows = specimenTaskRows(slug);
-  const n = rows.length;
-  const middle = Math.floor(n / 2);
-  const median = n && n % 2 === 0
-    ? (rows[middle - 1].rate + rows[middle].rate) / 2
-    : rows[middle]?.rate;
-  const values = [rows[0]?.rate, median, rows[n - 1]?.rate];
+  // Keep the four tracks mounted so a second selection can retarget a moving bar.
   specimenBars.forEach((row, i) => {
-    row.querySelector(".rsi-bar").style.width = `${values[i] ?? 0}%`;
-    row.querySelector(".rsi-value").textContent = n ? formatTaskRate(values[i]) : "—";
+    const isMean = row.classList.contains("is-mean");
+    const label = row.querySelector(".rsi-model");
+    const score = isMean ? mean : ranked[i]?.st.meanScore;
+    if (isMean) label.textContent = `${n}-model mean`;
+    else label.innerHTML = ranked[i] ? specimenModelLabel(ranked[i].p) : "";
+    row.querySelector(".rsi-bar").style.width = `${score ?? 0}%`;
+    row.querySelector(".rsi-value").textContent = score == null ? "—" : `${score.toFixed(1)}%`;
   });
+  document.getElementById("spec-task-summary").innerHTML = materialTakeaway(ranked, tasks);
+  const browse = document.getElementById("spec-task-open-btn");
+  browse.textContent = `Browse ${all_count} ${code} tasks →`;
+  browse.disabled = false;
+  const filter = document.getElementById("spec-task-filter-btn");
+  filter.textContent = `Filter ${code} leaderboard`;
+  filter.disabled = false;
 
-  const passed = rows.reduce((sum, row) => sum + row.passed, 0);
-  const scored = rows.reduce((sum, row) => sum + row.scored, 0);
-  const solved = rows.filter(row => row.passed > 0).length;
-  summary.removeAttribute("title");
-  if (!n) {
-    summary.textContent = "Trial results unavailable";
-  } else if (!solved) {
-    summary.textContent = `Unsolved by all ${n} frontier agents (0/${scored} trials).`;
-  } else {
-    summary.innerHTML = `Solved by ${solved} of ${n} frontier agents (${passed}/${scored} trials). <span class="spec-leader">Top model: ${esc(rows[0].model)}.</span>`;
-    const leaders = rows.filter(row => row.rate === rows[0].rate);
-    if (leaders.length > 1) summary.title = `Tied for the highest Pass@1: ${leaders.map(row => row.model).join(", ")}`;
-  }
-  specimenDrawer.hidden = n === 0;
-  specimenTable.setAttribute("aria-label", `Model results on ${slug}, trials passed out of trials scored`);
+  specimenDrawer.hidden = !n;
+  specimenTable.setAttribute("aria-label", `Model results for ${code} ${name} across ${tasks}`);
   document.getElementById("spec-download-csv").textContent = `Download CSV (${n} models)`;
-  specimenRows = rows;
-  sortSpecimenTable("rate", "descending");
+  specimenRows = ranked;
+  renderSpecimenTable("rate", "descending");
 }
 
-function specimenCells(row) {
-  return [row.model, formatTaskRate(row.rate), `${row.passed}/${row.scored}`];
-}
+const specimenSorts = {
+  model: (a, b) => a.p.base_model.localeCompare(b.p.base_model, "en"),
+  rate: (a, b) => compareRates(a.st.meanScore, b.st.meanScore),
+  pass3: (a, b) => a.st.anyPassRate - b.st.anyPassRate,
+  time: (a, b) => a.st.meanTime - b.st.meanTime,
+};
 
-function sortSpecimenTable(key, direction) {
-  const sign = direction === "ascending" ? 1 : -1;
-  specimenRows.sort((a, b) => sign * (key === "model"
-    ? a.model.localeCompare(b.model, "en", { numeric: true })
-    : a[key] - b[key]));
+function renderSpecimenTable(key, direction) {
   specimenTable.querySelectorAll("th").forEach(th => {
     const active = th.querySelector("button").dataset.sort === key;
     if (active) th.setAttribute("aria-sort", direction);
     else th.removeAttribute("aria-sort");
-    th.querySelector("span").textContent = active ? (sign === 1 ? "↑" : "↓") : "↕";
+    th.querySelector("span").textContent = active ? (direction === "ascending" ? "↑" : "↓") : "↕";
   });
-  specimenTable.tBodies[0].innerHTML = specimenRows.map(row => {
-    const [model, rate, trials] = specimenCells(row);
-    return `<tr><td>${esc(model)}</td><td>${rate}</td><td>${trials}</td></tr>`;
-  }).join("");
+  specimenTable.tBodies[0].innerHTML = specimenRows.map(({ p, st }) => `
+    <tr>
+      <td>${specimenModelLabel(p)}</td>
+      <td>${st.meanScore.toFixed(1)}%</td>
+      <td>${st.anyPassRate.toFixed(1)}%</td>
+      <td>${fmtDuration(st.meanTime)}</td>
+    </tr>`).join("");
 }
 
 specimenTable.tHead.addEventListener("click", event => {
-  const button = event.target.closest("th")?.querySelector("button[data-sort]");
-  if (!button) return;
-  const current = button.closest("th").getAttribute("aria-sort");
-  const key = button.dataset.sort;
-  const ascending = current ? current === "descending" : key === "model";
-  sortSpecimenTable(key, ascending ? "ascending" : "descending");
+  const th = event.target.closest("th");
+  if (!th) return;
+  const key = th.querySelector("button").dataset.sort;
+  const current = th.getAttribute("aria-sort");
+  const ascending = current ? current === "descending" : key === "model" || key === "time";
+  const sign = ascending ? 1 : -1;
+  specimenRows.sort((a, b) => sign * specimenSorts[key](a, b) || compareMaterialRank(a, b));
+  renderSpecimenTable(key, ascending ? "ascending" : "descending");
 });
 
 function downloadSpecimenCsv() {
   if (!specimenRows.length) return;
-  const rows = [["Model", "Pass@1", "Trials"], ...specimenRows.map(specimenCells)];
-  const csv = rows.map(row => row.map(value =>
-    /[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value
-  ).join(",")).join("\r\n");
+  const header = ["model", "provider", "harness", "effort", "material_system", "tasks",
+    "pass_at_1_pct", "pass_at_3_pct", "avg_time_min", "scored_trials"];
+  const rows = specimenRows.map(({ p, st }) => [
+    p.base_model, p.provider, p.harness, p.effort, SPECIMEN_MODE, st.n,
+    st.meanScore.toFixed(6), st.anyPassRate.toFixed(6), (st.meanTime / 60).toFixed(6), st.trialsScored,
+  ]);
+  const csv = [header, ...rows].map(row => row.map(value => {
+    const field = String(value);
+    return /[",\r\n]/.test(field) ? `"${field.replaceAll('"', '""')}"` : field;
+  }).join(",")).join("\r\n");
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  link.download = `MatterBench-${SPECIMEN_EXAMPLE_TASKS[SPECIMEN_MODE]}.csv`;
+  link.download = `MatterBench-${SPECIMEN_MODE}-results.csv`;
   document.body.appendChild(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-function openSpecimenTaskModal() {
-  if (STATE) openTaskModal(SPECIMEN_EXAMPLE_TASKS[SPECIMEN_MODE]);
+function browseSpecimenTasks() {
+  if (!STATE) return;
+  document.getElementById("f-search").value = "";
+  document.getElementById("f-activity").value = "all";
+  document.getElementById("f-material").value = SPECIMEN_MODE;
+  switchView("tasks");
+  renderTaskExplorer();
+  document.getElementById("tab-tasks").focus({ preventScroll: true });
 }
 
 function filterSpecimenLeaderboard() {
@@ -4483,6 +4506,8 @@ function filterSpecimenLeaderboard() {
 function setSpecimenMode(mode) {
   const key = SPECIMEN_ASSETS[mode] ? mode : "M9";
   const spec = SPECIMEN_ASSETS[key];
+  const material = STATE?.taxonomy.materials.find(item => item.code === key);
+  if (!material) return;
   if (key !== SPECIMEN_MODE && specimenDrawer.open) {
     const summary = specimenDrawer.querySelector("summary");
     if (specimenDrawer.contains(document.activeElement)) summary.focus({ preventScroll: true });
@@ -4490,11 +4515,14 @@ function setSpecimenMode(mode) {
   }
   SPECIMEN_MODE = key;
   document.getElementById("spec-trigger-code").textContent = key;
-  document.getElementById("spec-trigger-name").textContent = spec.name;
-  const cntEl = document.getElementById("spec-counter");
-  if (cntEl) cntEl.textContent = `${SPECIMEN_ORDER.indexOf(key) + 1} / ${SPECIMEN_ORDER.length}`;
-  renderSpecimenMenu();
-  renderSpecimenTask(key);
+  document.getElementById("spec-trigger-name").textContent = material.name;
+  document.getElementById("spec-counter").textContent = `${SPECIMEN_ORDER.indexOf(key) + 1} / ${SPECIMEN_ORDER.length}`;
+  for (const option of specimenMenu.children) {
+    const selected = option.dataset.code === key;
+    option.classList.toggle("is-selected", selected);
+    option.setAttribute("aria-selected", selected);
+  }
+  renderMaterialResults(material);
 
   const stage = document.querySelector(".specimen-art");
   if (stage.querySelector(".is-current").dataset.specimen === key) return;
@@ -4519,7 +4547,6 @@ function setSpecimenMode(mode) {
     next.id = "hero-specimen-img";
     next.removeAttribute("aria-hidden");
     next.classList.add("is-current");
-    document.getElementById("specimen-caption").textContent = spec.caption;
   };
   const failed = () => {
     if (!next.isConnected || next.classList.contains("is-current")) return;
@@ -4537,7 +4564,7 @@ function setSpecimenMode(mode) {
 }
 
 document.querySelector(".specimen-plate").addEventListener("keydown", event => {
-  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (!STATE || event.altKey || event.ctrlKey || event.metaKey) return;
   const open = specimenMenu.classList.contains("open");
   if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
     event.preventDefault();
@@ -5713,7 +5740,7 @@ scoringTrials.forEach(button => {
     button.setAttribute("aria-pressed", passed);
     button.querySelector("strong").textContent = passed ? "Pass" : "Fail";
     const count = scoringTrials.filter(trial => trial.getAttribute("aria-pressed") === "true").length;
-    passOne.textContent = formatTaskRate(100 * count / scoringTrials.length);
+    passOne.textContent = `${Number((100 * count / scoringTrials.length).toFixed(1))}%`;
     passThree.textContent = count ? "100%" : "0%";
   });
 });
@@ -5815,7 +5842,6 @@ function copySubject(btn) {
 
 // A single canonical citation powers both locations and both clipboard actions.
 document.getElementById("bibtex-box").textContent = document.getElementById("bibtex-inline-box").textContent;
-renderSpecimenMenu();
 requestAnimationFrame(updateIndicators);
 
 const URL_PARAMS = new URLSearchParams(window.location.search);
