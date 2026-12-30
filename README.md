@@ -28,7 +28,7 @@ Send submissions to `matterbench@outlook.com` with your affiliation, contact per
 
 - **FIB Lab** — Future Intelligence Lab, Department of Electronic Engineering, Tsinghua University
 - **AIMATRY** — AI Chemistry and Materials Research Institute, Department of Chemistry, Tsinghua University
-- **Hongxia Hao Group** — Shanghai Artificial Intelligence Laboratory
+- **Prof. Hongxia Hao Group** — Shanghai Artificial Intelligence Laboratory
 
 In collaboration with contributing research groups across Tsinghua University, Shanghai Artificial Intelligence Laboratory, Peking University, and partner institutions.
 
