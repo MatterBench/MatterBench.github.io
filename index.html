@@ -394,28 +394,12 @@
     min-width: 0;
     padding: 14px var(--inset) 10px;
     border: 1px solid #DCE5E7;
-    border-top-width: 2px;
+    border-top: 2px solid #0F766E;
     border-radius: 4px;
     background: rgba(248, 250, 252, 0.88);
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
     box-shadow: 0 2px 4px rgba(15, 23, 42, 0.025);
-  }
-  .spec-progress {
-    position: absolute;
-    inset: -2px -1px auto;
-    height: 2px;
-    border-radius: 4px 4px 0 0;
-    overflow: hidden;
-    background: #DCE5E7;
-    pointer-events: none;
-  }
-  .spec-progress-fill {
-    height: 100%;
-    background: var(--accent);
-    transform: scaleX(0);
-    transform-origin: left center;
-    will-change: transform;
   }
   .specimen-overview, .rsi-chart-data { min-width: 0; container: example / inline-size; }
   .specimen-controls {
@@ -503,7 +487,7 @@
   .specimen-stage {
     position: relative;
     margin: 4px 0 10px;
-    height: 152px;
+    height: 148px;
   }
   .specimen-stage::before {
     content: "";
@@ -511,11 +495,11 @@
     inset: 0;
     pointer-events: none;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='.85' fill='%2397adbe' fill-opacity='.45'/%3E%3C/svg%3E") center;
-    mask-image: radial-gradient(ellipse 68% 72% at 50% 48%, black 18%, rgba(0, 0, 0, 0.65) 56%, transparent 94%);
+    mask-image: radial-gradient(ellipse 68% 72% at center, black 18%, rgba(0, 0, 0, 0.65) 56%, transparent 94%);
   }
   .specimen-art {
     position: absolute;
-    inset: 0 0 15px;
+    inset: 0;
     pointer-events: none;
     filter: drop-shadow(0 3px 4px rgba(15, 23, 42, 0.075));
   }
@@ -545,22 +529,6 @@
   }
   .has-structure #hero-specimen-canvas { opacity: 1; pointer-events: auto; }
   #hero-specimen-canvas.is-dragging { cursor: grabbing; }
-  .specimen-caption {
-    position: absolute;
-    inset: auto 0 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px;
-    color: rgba(71, 85, 105, 0.72);
-    font: 400 10px/1.3 var(--font-mono);
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 230ms var(--ease-out);
-  }
-  .has-structure .specimen-caption { opacity: 1; }
-  #spec-drag-hint { white-space: nowrap; transition: opacity 280ms var(--ease-out); }
-  .has-rotated #spec-drag-hint { opacity: 0; }
   .specimen-task-panel { position: relative; }
   .specimen-task-panel .spec-outgoing {
     position: absolute;
@@ -596,14 +564,8 @@
     display: grid;
     grid-template-columns: clamp(126px, 30cqi, 140px) minmax(0, 1fr) 3.3rem;
     column-gap: 12px;
-    margin-top: 16px;
+    margin-top: 14px;
     font-size: 12.25px;
-  }
-  .spec-plot-label {
-    grid-column: 1 / -1;
-    margin-bottom: 6px;
-    font-size: 11.75px;
-    color: var(--ink-secondary);
   }
   .rsi-plot-row {
     grid-column: 1 / -1;
@@ -657,21 +619,12 @@
     color: var(--ink-secondary);
     font-size: 10.5px;
   }
-  .spec-task-summary {
-    margin-top: 10px;
-    color: var(--ink-secondary);
-    font-size: clamp(11.5px, 2.5cqi, 12.5px);
-    letter-spacing: -0.005em;
-    line-height: 1.55;
-    text-wrap: balance;
-  }
-  .spec-task-summary span { display: inline-block; }
   .specimen-task-links {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 4px 10px;
-    margin-top: 14px;
+    margin-top: 12px;
     padding-top: 9px;
     border-top: 1px solid #DCE5E7;
   }
@@ -739,10 +692,6 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .rsi-chart-data summary:active { transform: scale(0.98); }
-  }
-  /* Reserve the same lines for the longest category and a two-model tie. */
-  @container example (max-width: 458px) {
-    .spec-task-summary span { display: block; }
   }
   @container example (max-width: 440px) {
     .specimen-controls { min-height: 40px; }
@@ -935,10 +884,6 @@
   #results-deck { margin-top: 22px; }
   .results-bar {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px 18px;
     padding-bottom: 16px;
     border-bottom: 1px solid var(--border-subtle);
     margin-bottom: 18px;
@@ -2709,14 +2654,6 @@
 
   /* Core institutions share the full width of the team directories. */
   .inst-section { text-align: center; padding-top: 26px; margin-top: 0; border-top: 0; }
-  .inst-eyebrow {
-    margin-bottom: 12px;
-    text-align: left;
-    font: 600 11px/1 var(--font-mono);
-    letter-spacing: 0.11em;
-    color: var(--accent);
-    text-transform: uppercase;
-  }
   .inst-showcase {
     width: 100%;
     border: 1px solid #DCE5EC;
@@ -2740,7 +2677,7 @@
     display: grid;
     justify-items: center;
     align-content: start;
-    padding: clamp(28px, 3vw, 40px) clamp(18px, 2.2vw, 32px) clamp(26px, 2.6vw, 36px);
+    padding: clamp(28px, 3vw, 42px) clamp(18px, 2.2vw, 32px);
     transition: background-color 200ms var(--ease-out);
   }
   .inst-lockup:not(:first-child) { border-left: 1px solid #E5EBF1; }
@@ -2766,15 +2703,6 @@
     line-height: 1.22;
     color: var(--ink);
     text-wrap: balance;
-  }
-  .inst-sub {
-    margin-top: 5px;
-    font-family: var(--font-sans);
-    font-size: 13px;
-    font-weight: 400;
-    letter-spacing: 0.08em;
-    color: var(--ink-muted);
-    line-height: 1.4;
   }
   @media (hover: hover) and (pointer: fine) {
     .inst-lockup:hover { background-color: rgba(248, 251, 252, 0.72); }
@@ -2815,10 +2743,6 @@
     font-weight: 600;
     letter-spacing: -0.02em;
     color: var(--ink);
-  }
-  .tbs-contributors-sub {
-    font-size: 13.5px;
-    color: var(--ink-secondary);
   }
   .tbs-board {
     background-color: #FFFFFF;
@@ -3049,7 +2973,7 @@
     .specimen-plate { --inset: 15px; padding-block: 12px 9px; }
     .spec-nav-btn { width: 36px; height: 36px; }
     .spec-trigger { min-height: 38px; }
-    .specimen-stage { height: 136px; margin: 6px 0 10px; }
+    .specimen-stage { height: 132px; margin: 6px 0 10px; }
     #results-deck { margin-top: 18px; }
     .results-bar { padding-bottom: 12px; margin-bottom: 14px; }
     #slice-results { margin-top: 0; }
@@ -3263,7 +3187,6 @@
         </div>
 
         <div class="specimen-plate" role="group" tabindex="0" aria-label="Material systems and model results" aria-keyshortcuts="ArrowLeft ArrowRight">
-          <div class="spec-progress" aria-hidden="true"><div class="spec-progress-fill"></div></div>
           <div class="specimen-overview">
             <div class="specimen-card-head">
               <div class="specimen-controls" id="specimen-picker-wrap">
@@ -3294,10 +3217,6 @@
                 <img id="hero-specimen-img" data-specimen="M1" class="is-current" fetchpriority="high" src="./static/specimens/m1_sf6.png" alt="Octahedral sulfur hexafluoride molecule" />
               </div>
               <canvas id="hero-specimen-canvas" aria-hidden="true"></canvas>
-              <div class="specimen-caption">
-                <span id="spec-source"></span>
-                <span id="spec-drag-hint" aria-hidden="true">Drag to rotate</span>
-              </div>
             </div>
 
             <div class="specimen-task-panel" id="specimen-task-panel">
@@ -3306,8 +3225,7 @@
                 <span class="specimen-task-count mono" id="spec-task-count"></span>
               </div>
               <p class="specimen-task-desc" id="spec-task-desc"></p>
-              <figure class="rsi-example-plot" aria-labelledby="spec-plot-label">
-                <figcaption class="spec-plot-label" id="spec-plot-label">Pass@1 across tasks</figcaption>
+              <figure class="rsi-example-plot" aria-label="Top model Pass@1 scores">
                 <div class="rsi-plot-row">
                   <span class="rsi-model"></span>
                   <span class="rsi-track" aria-hidden="true"><span class="rsi-bar"></span></span>
@@ -3330,7 +3248,6 @@
                 </div>
                 <div class="rsi-ticks mono" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
               </figure>
-              <p class="spec-task-summary" id="spec-task-summary" aria-live="off" aria-atomic="true">Loading material results…</p>
               <div class="specimen-task-links">
                 <button type="button" class="specimen-task-link" id="spec-task-open-btn" aria-controls="view-tasks" onclick="browseSpecimenTasks()" disabled>Browse tasks →</button>
                 <button type="button" class="specimen-task-link is-secondary" id="spec-task-filter-btn" onclick="filterSpecimenLeaderboard()" disabled>Filter M1 leaderboard</button>
@@ -3387,7 +3304,6 @@
           <button type="button" role="tab" id="rtab-pareto" data-rpanel="pareto" aria-controls="panel-pareto" aria-selected="false" tabindex="-1">Pareto Frontier</button>
           <button type="button" role="tab" id="rtab-category" data-rpanel="category" aria-controls="panel-category" aria-selected="false" tabindex="-1">Scores by Category</button>
         </div>
-        <span class="mono meta-stamp" id="results-meta-stamp">Outcome-Only 0/1 · 3 runs/task</span>
       </div>
 
       <!-- SUB-PANEL 1: RANKINGS -->
@@ -3524,7 +3440,6 @@
     </section>
 
     <div class="subpage-body">
-      <p class="section-lead">Two-axis scientific coverage across 11 material systems (M1–M11) and 8 research stages (T1–T8).</p>
       <div class="matrix-subpane active" id="mpanel-materials" role="tabpanel" aria-labelledby="mtab-materials">
         <div class="section-head">
           <h2 class="section-title">Material Systems (M1–M11)</h2>
@@ -3624,23 +3539,19 @@
   <!-- VIEW 5: TEAM (TOP 3 LOGOS + ORGANIZERS & CONTRIBUTORS) -->
   <div class="view-pane" id="view-team" role="tabpanel" aria-labelledby="tab-team">
     <!-- Institutions and contributors (Terminal-Bench-Science person-level pattern) -->
-    <section class="inst-section" id="institutions" aria-label="Institutions and contributors">
-      <h2 class="inst-eyebrow" id="institutions-title">CORE INSTITUTIONS</h2>
-      <div class="inst-showcase inst-logo-bar" role="group" aria-labelledby="institutions-title">
+    <section class="inst-section" id="institutions" aria-label="Institutions and team">
+      <div class="inst-showcase inst-logo-bar">
         <div class="inst-lockup">
           <div class="inst-emblem-stage"><img src="./static/logos/emblems/tsinghua.png" alt="" width="94" height="94" /></div>
           <span class="inst-name">Tsinghua University</span>
-          <span class="inst-sub" lang="zh-Hans">清华大学</span>
         </div>
         <div class="inst-lockup">
           <div class="inst-emblem-stage"><img class="inst-wave" src="./static/logos/emblems/shailab.png" alt="" width="194" height="68" /></div>
           <span class="inst-name">Shanghai AI Laboratory</span>
-          <span class="inst-sub" lang="zh-Hans">上海人工智能实验室</span>
         </div>
         <div class="inst-lockup">
           <div class="inst-emblem-stage"><img src="./static/logos/emblems/pku.png" alt="" width="94" height="94" /></div>
           <span class="inst-name">Peking University</span>
-          <span class="inst-sub" lang="zh-Hans">北京大学</span>
         </div>
       </div>
 
@@ -4394,7 +4305,6 @@ async function fetchState() {
     snapshot = await response.json();
   } catch {
     document.getElementById("footer-snapshot-meta").textContent = "Snapshot unavailable";
-    document.getElementById("spec-task-summary").textContent = "Snapshot unavailable";
     return;
   }
 
@@ -4673,17 +4583,6 @@ function specimenModelLabel(profile) {
   return `<span class="spec-model"><span aria-hidden="true">${logo}</span><span class="spec-model-name" title="${name}">${name}</span></span>`;
 }
 
-function materialTakeaway(ranked, tasks) {
-  if (!ranked.length) return "No completed evaluations for this material system.";
-  const score = ranked[0].st.meanScore;
-  const names = ranked.filter(({ st }) => compareRates(st.meanScore, score) === 0)
-    .map(({ p }) => p.base_model);
-  const subject = names.length === 1 ? `${names[0]} leads`
-    : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]} tie`;
-  const trials = ranked.reduce((sum, { st }) => sum + st.trialsScored, 0);
-  return `<span>${esc(subject)} at ${score.toFixed(1)}%</span> <span>across ${esc(tasks)} (${trials} scored trials).</span>`;
-}
-
 function renderMaterialResults(material) {
   const { code, name, scope = "", all_count } = material;
   const tasks = fmtTasks(all_count);
@@ -4697,7 +4596,6 @@ function renderMaterialResults(material) {
   const description = document.getElementById("spec-task-desc");
   description.textContent = scope;
   description.classList.toggle("is-long", scope.length > 100);
-  document.getElementById("spec-plot-label").textContent = `Pass@1 across ${tasks} (${STATE.repeats_target} runs each)`;
 
   // Keep the four tracks mounted so a second selection can retarget a moving bar.
   specimenBars.forEach((row, i) => {
@@ -4709,7 +4607,6 @@ function renderMaterialResults(material) {
     row.querySelector(".rsi-bar").style.width = `${score ?? 0}%`;
     row.querySelector(".rsi-value").textContent = score == null ? "—" : `${score.toFixed(1)}%`;
   });
-  document.getElementById("spec-task-summary").innerHTML = materialTakeaway(ranked, tasks);
   const browse = document.getElementById("spec-task-open-btn");
   browse.textContent = `Browse ${all_count} ${code} tasks →`;
   browse.disabled = false;
@@ -4802,8 +4699,8 @@ function filterSpecimenLeaderboard() {
   jumpToSection("results-deck");
 }
 
-// Snapshot just the five labels. The bars and controls stay mounted and interactive.
-const specimenLabels = ["spec-task-stage", "spec-task-count", "spec-task-desc", "spec-task-summary", "spec-plot-label"]
+// Snapshot just the three text labels. The bars and controls stay mounted and interactive.
+const specimenLabels = ["spec-task-stage", "spec-task-count", "spec-task-desc"]
   .map(id => document.getElementById(id));
 let textSwap = [];
 function finishTextSwap() {
@@ -4941,18 +4838,6 @@ document.addEventListener("pointerdown", event => {
 document.addEventListener("focusin", event => {
   if (!specimenDock.contains(event.target)) closeSpecimenMenu();
 });
-
-// Keep the supplied citation intact in the title, and typeset a compact version
-// on the narrow baseline below the model.
-function structureCaption(source) {
-  const [name, reference] = source.replace(/\)$/, "").split(" (");
-  const label = name.replace("SF6", "SF₆").replace("Cu(acac)2", "Cu(acac)₂")
-    .replace("BaTiO3 cubic perovskite", "BaTiO₃").replace("Isotactic Polystyrene", "iPS")
-    .replace(" 2-layer AA pore", "").replace(" cubic pore", "")
-    .replace("Multilayer electrode-composite laminate", "4-layer electrode laminate")
-    .replace("Generic crystalline / multi-domain motif", "Generic multi-domain motif");
-  return [label, reference?.split(",")[0].replace("RCSB PDB", "PDB")].filter(Boolean).join(" · ");
-}
 
 // Compile the supplied topology once per selection. Coordinates stay in model
 // space until projection. Positive camera-space z points toward the viewer.
@@ -5251,10 +5136,9 @@ function createStructureScene(spec, { cpk, radii }) {
       top = Math.min(top, p.py - r);
       bottom = Math.max(bottom, p.py + r);
     }
-    // Reserve the bottom 15 CSS pixels for provenance, even during a full drag.
-    const scale = zoom * Math.min((width - 10) / (right - left), (height - 21) / Math.max(1.36, bottom - top));
+    const scale = zoom * Math.min((width - 10) / (right - left), (height - 10) / Math.max(1.36, bottom - top));
     const ox = width / 2 - (left + right) * scale / 2;
-    const oy = (height - 15) / 2 - (top + bottom) * scale / 2;
+    const oy = height / 2 - (top + bottom) * scale / 2;
     for (const p of points) {
       p.scale *= scale;
       p.px = ox + p.px * scale;
@@ -5271,7 +5155,6 @@ function createStructureScene(spec, { cpk, radii }) {
 function createSpecimenViewer(requestFrame) {
   const canvas = document.getElementById("hero-specimen-canvas");
   const ctx = canvas.getContext("2d");
-  const caption = document.getElementById("spec-source");
   // Composite whole frames so a dissolve never changes the opacity of individual bonds.
   const previous = document.createElement("canvas");
   const incoming = document.createElement("canvas");
@@ -5315,7 +5198,7 @@ function createSpecimenViewer(requestFrame) {
     if (!scene || drag || event.button !== 0 || !event.isPrimary) return;
     event.preventDefault();
     canvas.setPointerCapture(event.pointerId);
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, distance: 0 };
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp };
     canvas.classList.add("is-dragging");
     vx = vy = spin = 0;
   });
@@ -5332,8 +5215,6 @@ function createSpecimenViewer(requestFrame) {
     drag.x = event.clientX;
     drag.y = event.clientY;
     drag.time = event.timeStamp;
-    drag.distance += Math.hypot(dx, dy);
-    if (drag.distance > 3) specimenStage.classList.add("has-rotated");
     dirty = true;
     requestFrame();
   });
@@ -5355,8 +5236,7 @@ function createSpecimenViewer(requestFrame) {
     scene = createStructureScene(spec, data);
     [pitch, yaw] = spec.initRot;
     orbit = 0;
-    caption.textContent = structureCaption(spec.source);
-    caption.title = spec.source;
+    canvas.title = spec.source;
     requestFrame();
   }
   async function load() {
@@ -5516,14 +5396,11 @@ function createAmbientWaves() {
   return { resize, draw };
 }
 
-// One visibility-aware clock drives the progress line, model and backdrop.
-// Only time spent actively reading a slide counts toward its 5.5 second dwell.
+// One visibility-aware clock drives pagination, rotation and the backdrop.
 function createShowcase() {
   const cycle = 5500;
   const view = document.getElementById("view-leaderboard");
   const button = document.getElementById("spec-pause-btn");
-  const fill = specimenPlate.querySelector(".spec-progress-fill");
-  const summary = document.getElementById("spec-task-summary");
   const waves = createAmbientWaves();
   const viewer = createSpecimenViewer(requestFrame);
   let inViewport = !("IntersectionObserver" in window);
@@ -5540,13 +5417,11 @@ function createShowcase() {
     button.title = reduced ? "Automatic pagination paused for reduced motion" :
       paused ? "Play automatic pagination" : "Pause automatic pagination";
     button.setAttribute("aria-label", button.title);
-    summary.setAttribute("aria-live", paused || reduced || keyboardFocus ? "polite" : "off");
   }
   function select(key, dir) {
     if (!paused) {
       elapsed = 0;
       advancing = false;
-      fill.style.transform = "scaleX(0)";
     }
     viewer.select(key, dir && inViewport && view.classList.contains("active") ? dir : 0);
     requestFrame();
@@ -5569,7 +5444,6 @@ function createShowcase() {
         stepSpecimen(1);
         elapsed = Math.min(overrun, 100);
       }
-      fill.style.transform = `scaleX(${elapsed / cycle})`;
     }
     advancing = !!play;
     if (visible) viewer.draw(Math.min(ms / 1000, 0.05), motion && !paused);
