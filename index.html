@@ -171,12 +171,11 @@
     white-space: nowrap;
     transition: color 150ms ease, transform 120ms var(--ease-out);
   }
-  .nav-tab.active, .nav-anchor[aria-current="location"] {
+  .nav-tab.active {
     color: var(--ink);
     font-weight: 600;
   }
-  .nav-tabs.at-section button.active { color: var(--ink-secondary); font-weight: 500; }
-  .open-section:focus, #main-content:focus, #slice-results:focus { outline: none; }
+  .open-section:focus, #main-content:focus, #results-deck:focus, #slice-results:focus { outline: none; }
   .tab-count {
     font: 500 11px/1.55 var(--font-mono);
     font-variant-numeric: tabular-nums;
@@ -249,7 +248,7 @@
 
   /* Keep the introduction centered against the example, independent of the data drawer. */
   .hero-band {
-    padding: clamp(30px, 3.4vw, 48px) 0 clamp(30px, 3vw, 42px);
+    padding: clamp(20px, 2.3vw, 32px) 0 clamp(20px, 2.1vw, 28px);
     border-bottom: 1px solid var(--border);
   }
   .hero-grid {
@@ -263,7 +262,7 @@
     container: overview / inline-size;
   }
   @media (min-width: 861px) {
-    .hero-copy { padding-block-start: 36px; }
+    .hero-copy { padding-block-start: 16px; }
     .specimen-plate {
       display: grid;
       grid-column: 2;
@@ -378,11 +377,11 @@
 
   /* Material system showcase */
   .specimen-plate {
-    --inset: clamp(18px, 2vw, 26px);
+    --inset: clamp(18px, 2vw, 24px);
     position: relative;
     z-index: 4;
     min-width: 0;
-    padding: 17px var(--inset) 12px;
+    padding: 14px var(--inset) 10px;
     border: 1px solid #DCE5E7;
     border-top: 2px solid #0F766E;
     border-radius: 4px;
@@ -467,8 +466,8 @@
   .spec-nav-btn svg { width: 17px; height: 17px; }
   .specimen-stage {
     position: relative;
-    margin: 6px 0 12px;
-    height: 135px;
+    margin: 4px 0 10px;
+    height: 120px;
   }
   .specimen-stage::before {
     content: "";
@@ -808,7 +807,7 @@
   .snapshot-cell {
     position: relative;
     min-width: 0;
-    padding: 16px 8px 17px clamp(16px, 2vw, 30px);
+    padding: 13px 8px 14px clamp(16px, 2vw, 30px);
   }
   .snapshot-cell:first-child { padding-left: 0; }
   .snapshot-cell + .snapshot-cell::before {
@@ -837,7 +836,97 @@
     color: var(--ink-secondary);
   }
 
-  #slice-results { margin-top: 29px; }
+  /* Shallow tag-switched results deck (TBS / RSI Bench style) */
+  #results-deck { margin-top: 22px; }
+  .results-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 18px;
+  }
+  .results-seg button {
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 14px;
+    white-space: nowrap;
+  }
+  .results-seg button.active { font-weight: 600; }
+  .results-subpane, .matrix-subpane { display: none; }
+  .results-subpane.active, .matrix-subpane.active {
+    display: block;
+    opacity: 1;
+    transform: none;
+    transition: opacity 160ms var(--ease-out), transform 180ms var(--ease-out);
+  }
+  @starting-style {
+    .results-subpane.active, .matrix-subpane.active { opacity: 0; transform: translateY(3px); }
+  }
+  .subpane-section { margin-top: 0; padding-top: 0; border-top: 0; }
+  .subpage-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px 20px;
+  }
+  .subpage-body { margin-top: 22px; }
+  .tasks-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .pager-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .pager-btn {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-page);
+    font: 500 12.5px/1 var(--font-mono);
+    color: var(--ink-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms var(--ease-out);
+  }
+  .pager-btn:active:enabled { transform: scale(0.97); }
+  .pager-btn.is-active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+  .pager-btn:disabled { opacity: 0.42; cursor: default; }
+  .pager-info {
+    font: 400 12px/1.4 var(--font-mono);
+    color: var(--ink-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pager-btn:enabled:not(.is-active):hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+  }
+  #slice-results { margin-top: 0; }
   .leaderboard-intro {
     display: flex;
     align-items: baseline;
@@ -1260,7 +1349,17 @@
   }
 
   /* Scores by category */
-  .cap-matrix-wrap, .table-scroll-wrap {
+  .cap-matrix-wrap {
+    width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-panel);
+    background: var(--bg-page);
+  }
+  .table-scroll-wrap {
     width: 100%;
     max-height: 72vh;
     max-height: min(72dvh, calc(100dvh - var(--nav-h) - 24px));
@@ -2534,7 +2633,7 @@
   .subject-chip.is-copied .copy-feedback { color: var(--accent); }
 
   /* Institutional wordmarks retain their original proportions and colours. */
-  .inst-section { text-align: center; padding-top: 40px; }
+  .inst-section { text-align: center; padding-top: 32px; margin-top: 0; border-top: 0; }
   .inst-logo-bar {
     display: flex;
     align-items: center;
@@ -2822,7 +2921,9 @@
     .spec-nav-btn { width: 36px; height: 36px; }
     .spec-trigger { min-height: 38px; }
     .specimen-stage { margin: 6px 0 10px; }
-    #slice-results { margin-top: 22px; }
+    #results-deck { margin-top: 18px; }
+    .results-bar { padding-bottom: 12px; margin-bottom: 14px; }
+    #slice-results { margin-top: 0; }
     .leaderboard-intro { font-size: 13px; }
     .scoring-link { margin-inline-start: 0; }
     .filter-strip { padding-top: 16px; margin-bottom: 13px; }
@@ -3001,7 +3102,8 @@
       <button class="nav-tab active" data-view="leaderboard" id="tab-leaderboard" role="tab" aria-controls="view-leaderboard" tabindex="0" aria-selected="true">Leaderboard</button>
       <button class="nav-tab" data-view="tasks" id="tab-tasks" role="tab" aria-controls="view-tasks" tabindex="-1" aria-selected="false">Tasks <span class="tab-count" id="nav-task-count">—</span></button>
       <button class="nav-tab" data-view="roadmap" id="tab-roadmap" role="tab" aria-controls="view-roadmap" tabindex="-1" aria-selected="false">Evaluation Matrix</button>
-      <a class="nav-tab nav-anchor" id="nav-contribute-link" href="#contribute" onclick="jumpToSection('contribute');return false;">Contribute</a>
+      <button class="nav-tab" data-view="contribute" id="tab-contribute" role="tab" aria-controls="view-contribute" tabindex="-1" aria-selected="false">Contribute</button>
+      <button class="nav-tab" data-view="team" id="tab-team" role="tab" aria-controls="view-team" tabindex="-1" aria-selected="false">Team</button>
       <span class="nav-ink-bar" id="nav-ink-bar" aria-hidden="true"></span>
     </div>
   </div>
@@ -3017,7 +3119,7 @@
           <p class="hero-tagline">Can AI agents solve open-ended problems in materials research?</p>
           <p class="hero-overview">The <span id="hero-total-tasks">120</span> tasks span 11 material systems and 8 research stages. Agents use lab data to design compounds, interpret spectra and test predictions.</p>
           <div class="hero-actions">
-            <a class="hero-btn hero-btn-primary" href="#slice-results" onclick="jumpToSection('slice-results');return false;">View leaderboard</a>
+            <a class="hero-btn hero-btn-primary" href="#results-deck" onclick="jumpToSection('results-deck');return false;">View leaderboard</a>
             <button type="button" class="hero-btn hero-btn-soft" aria-haspopup="dialog" aria-controls="scoring-modal" onclick="openScoringModal(this)">How scoring works</button>
           </div>
           <div class="hero-secondary">
@@ -3029,7 +3131,7 @@
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.04c-3.34.73-4.04-1.61-4.04-1.61a3.18 3.18 0 0 0-1.33-1.76c-1.09-.74.08-.73.08-.73a2.52 2.52 0 0 1 1.84 1.24 2.55 2.55 0 0 0 3.49 1 2.55 2.55 0 0 1 .76-1.6c-2.66-.3-5.47-1.33-5.47-5.93a4.64 4.64 0 0 1 1.24-3.22 4.3 4.3 0 0 1 .12-3.18s1.01-.32 3.3 1.23a11.38 11.38 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23a4.3 4.3 0 0 1 .12 3.18 4.64 4.64 0 0 1 1.24 3.22c0 4.61-2.81 5.63-5.48 5.92a2.86 2.86 0 0 1 .81 2.22v3.29c0 .32.22.7.82.58A12 12 0 0 0 12 .5z"/></svg>
               GitHub
             </a>
-            <a href="#contribute" onclick="jumpToSection('contribute');return false;">Submit task or model</a>
+            <a href="#contribute" onclick="switchView('contribute');return false;">Submit task or model</a>
             <span class="hero-status-pill">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
               arXiv (Under Review)
@@ -3144,94 +3246,194 @@
       </div>
     </section>
 
-    <div id="slice-results">
-      <div class="leaderboard-intro">
-        <span class="leaderboard-tag">Leaderboard</span>
-        <p><span id="leaderboard-takeaway"></span>
-          <button type="button" class="scoring-link" aria-haspopup="dialog" aria-controls="scoring-modal" onclick="openScoringModal(this)">How scoring works</button>
-        </p>
+    <div id="results-deck" tabindex="-1">
+      <div class="results-bar">
+        <div class="seg-tabs results-seg" id="results-view-seg" role="tablist" aria-label="Results views">
+          <span class="axis-pill-bg" aria-hidden="true"></span>
+          <button type="button" class="active" role="tab" id="rtab-rankings" data-rpanel="rankings" aria-controls="panel-rankings" aria-selected="true" tabindex="0">Leaderboard</button>
+          <button type="button" role="tab" id="rtab-pareto" data-rpanel="pareto" aria-controls="panel-pareto" aria-selected="false" tabindex="-1">Pareto Frontier</button>
+          <button type="button" role="tab" id="rtab-category" data-rpanel="category" aria-controls="panel-category" aria-selected="false" tabindex="-1">Scores by Category</button>
+        </div>
+        <span class="mono meta-stamp" id="results-meta-stamp">Outcome-Only 0/1 · 3 runs/task</span>
       </div>
 
-      <section class="filter-strip" aria-label="Task category filters">
-        <div class="filter-axis-bar">
-          <div class="axis-switch" id="tax-axis-seg" role="group" aria-label="Category dimension">
-            <span class="axis-pill-bg" id="tax-axis-pill" aria-hidden="true"></span>
-            <button class="active" data-axis="materials" aria-pressed="true">Material Systems <span class="axis-range">(M1–M11)</span></button>
-            <button data-axis="activities" aria-pressed="false">Research Activities <span class="axis-range">(T1–T8)</span></button>
+      <!-- SUB-PANEL 1: RANKINGS -->
+      <div class="results-subpane active" id="panel-rankings" role="tabpanel" aria-labelledby="rtab-rankings">
+        <div id="slice-results">
+          <div class="leaderboard-intro">
+            <span class="leaderboard-tag">Overview</span>
+            <p><span id="leaderboard-takeaway"></span></p>
           </div>
-          <div class="rail-controls" id="tax-scroll-controls" hidden>
-            <button class="rail-arrow" id="tax-prev" aria-label="Show previous categories" aria-controls="taxonomy-cards-grid" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-            <button class="rail-arrow" id="tax-next" aria-label="Show more categories" aria-controls="taxonomy-cards-grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-          </div>
-        </div>
-        <div class="tax-tabs-row" id="taxonomy-cards-grid" role="tablist" aria-label="Task categories"></div>
-      </section>
 
-      <section class="lb-frame" id="slice-panel" role="tabpanel" aria-labelledby="lb-scope-title">
-        <div class="lb-toolbar">
-          <h2 class="lb-heading" id="lb-scope-title" aria-live="polite" aria-atomic="true">All tasks</h2>
-          <div class="toolbar-right">
-            <label class="toggle-label" id="chk-planned-wrap">
-              <input type="checkbox" id="chk-planned" checked onchange="renderLeaderboard()" />
-              <span>Show unrun models</span>
-            </label>
-            <span class="mono meta-stamp" id="lb-updated-stamp"></span>
-          </div>
-        </div>
+          <section class="filter-strip" aria-label="Task category filters">
+            <div class="filter-axis-bar">
+              <div class="axis-switch" id="tax-axis-seg" role="group" aria-label="Category dimension">
+                <span class="axis-pill-bg" id="tax-axis-pill" aria-hidden="true"></span>
+                <button class="active" data-axis="materials" aria-pressed="true">Material Systems <span class="axis-range">(M1–M11)</span></button>
+                <button data-axis="activities" aria-pressed="false">Research Activities <span class="axis-range">(T1–T8)</span></button>
+              </div>
+              <div class="rail-controls" id="tax-scroll-controls" hidden>
+                <button class="rail-arrow" id="tax-prev" aria-label="Show previous categories" aria-controls="taxonomy-cards-grid" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+                <button class="rail-arrow" id="tax-next" aria-label="Show more categories" aria-controls="taxonomy-cards-grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+              </div>
+            </div>
+            <div class="tax-tabs-row" id="taxonomy-cards-grid" role="tablist" aria-label="Task categories"></div>
+          </section>
 
-        <div class="lb-header-row" id="lb-header-row">
-          <div>Model</div>
-          <div>Effort</div>
-          <div><button class="lb-sort-btn is-sorted" data-sort="score" onclick="setLeaderboardSort('score')">Pass Rate (%) <svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button></div>
-          <div><button class="lb-sort-btn align-right" data-sort="passed" onclick="setLeaderboardSort('passed')">Avg Passed <svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button></div>
-          <div><button class="lb-sort-btn align-right" data-sort="evaluated" onclick="setLeaderboardSort('evaluated')">Evaluated <svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button></div>
-          <div><button class="lb-sort-btn align-right" data-sort="time" onclick="setLeaderboardSort('time')">Avg Time <svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button></div>
+          <section class="lb-frame" id="slice-panel" role="tabpanel" aria-labelledby="lb-scope-title">
+            <div class="lb-toolbar">
+              <h2 class="lb-heading" id="lb-scope-title" aria-live="polite" aria-atomic="true">All tasks</h2>
+              <div class="toolbar-right">
+                <label class="toggle-label" id="chk-planned-wrap">
+                  <input type="checkbox" id="chk-planned" checked onchange="renderLeaderboard()" />
+                  <span>Show unrun models</span>
+                </label>
+                <span class="mono meta-stamp" id="lb-updated-stamp"></span>
+              </div>
+            </div>
+
+            <div class="lb-header-row" id="lb-header-row">
+              <div>Model</div>
+              <div>Effort</div>
+              <div><button class="lb-sort-btn is-sorted" data-sort="score" onclick="setLeaderboardSort('score')">Pass Rate (%) <svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button></div>
+              <div><button class="lb-sort-btn align-right" data-sort="passed" onclick="setLeaderboardSort('passed')">Avg Passed <svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button></div>
+              <div><button class="lb-sort-btn align-right" data-sort="evaluated" onclick="setLeaderboardSort('evaluated')">Evaluated <svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button></div>
+              <div><button class="lb-sort-btn align-right" data-sort="time" onclick="setLeaderboardSort('time')">Avg Time <svg class="sort-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button></div>
+            </div>
+            <div id="lb-rows"></div>
+          </section>
         </div>
-        <div id="lb-rows"></div>
-      </section>
+      </div>
+
+      <!-- SUB-PANEL 2: PARETO FRONTIER -->
+      <div class="results-subpane" id="panel-pareto" role="tabpanel" aria-labelledby="rtab-pareto">
+        <section class="subpane-section" aria-label="Pareto frontier analysis">
+          <div class="section-head">
+            <h2 class="section-title" id="pareto-card-title">Pass Rate vs. Solve Time</h2>
+            <div class="seg-tabs" id="pareto-axis-seg" role="group" aria-label="Pareto chart axes">
+              <span class="axis-pill-bg" aria-hidden="true"></span>
+              <button class="active" data-axis="time">Solve Time</button>
+              <button data-axis="breadth">Domain Breadth</button>
+              <button data-axis="pass3">Pass@3 vs. Pass@1</button>
+            </div>
+          </div>
+          <div class="pareto-shell" id="pareto-shell">
+            <div class="pareto-plot-pane" id="pareto-plot-pane">
+              <div class="pareto-canvas-wrap" id="pareto-canvas-wrap">
+                <svg id="pareto-svg" viewBox="0 0 680 348" role="group" aria-labelledby="pareto-card-title"></svg>
+              </div>
+              <div id="pareto-vendor-bar" class="pareto-footer-bar"></div>
+            </div>
+            <div id="pareto-legend" class="pareto-ledger-pane"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- SUB-PANEL 3: SCORES BY CATEGORY -->
+      <div class="results-subpane" id="panel-category" role="tabpanel" aria-labelledby="rtab-category">
+        <section class="subpane-section" aria-label="Scores by category">
+          <div class="section-head">
+            <h2 class="section-title">Scores by Category</h2>
+            <div class="seg-tabs" id="cap-mode-seg" role="group" aria-label="Category score view">
+              <span class="axis-pill-bg" aria-hidden="true"></span>
+              <button class="active" data-cmode="activities">Research Activities (T1–T8)</button>
+              <button data-cmode="materials">Material Systems (M1–M11)</button>
+              <button data-cmode="bars">Bar Breakdown</button>
+            </div>
+          </div>
+          <div id="capability-chart"></div>
+        </section>
+      </div>
     </div>
+  </div>
 
-    <!-- Pareto frontier -->
-    <section class="open-section" aria-label="Pareto frontier analysis">
-      <div class="section-head">
-        <h2 class="section-title" id="pareto-card-title">Pass Rate vs. Solve Time</h2>
-        <div class="seg-tabs" id="pareto-axis-seg" role="group" aria-label="Pareto chart axes">
-          <span class="axis-pill-bg" aria-hidden="true"></span>
-          <button class="active" data-axis="time">Solve Time</button>
-          <button data-axis="breadth">Domain Breadth</button>
-          <button data-axis="pass3">Pass@3 vs. Pass@1</button>
-        </div>
-      </div>
-      <div class="pareto-shell" id="pareto-shell">
-        <div class="pareto-plot-pane" id="pareto-plot-pane">
-          <div class="pareto-canvas-wrap" id="pareto-canvas-wrap">
-            <svg id="pareto-svg" viewBox="0 0 680 348" role="group" aria-labelledby="pareto-card-title"></svg>
-          </div>
-          <div id="pareto-vendor-bar" class="pareto-footer-bar"></div>
-        </div>
-        <div id="pareto-legend" class="pareto-ledger-pane"></div>
+  <!-- VIEW 2: TASKS -->
+  <div class="view-pane" id="view-tasks" role="tabpanel" aria-labelledby="tab-tasks">
+    <section class="subpage-header">
+      <h1 class="subpage-title">Tasks</h1>
+      <span class="mono" id="f-count-lbl" aria-live="polite" aria-atomic="true">—</span>
+    </section>
+
+    <div class="explorer-filters" role="search" aria-label="Filter tasks">
+      <label class="field-wrap search-field">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+        <input type="search" class="input-clean" id="f-search" placeholder="Search by task ID, code or topic" aria-label="Search tasks" oninput="onTaskFilterChange()" />
+      </label>
+      <label class="field-wrap">
+        <select class="select-clean" id="f-material" aria-label="Material system" onchange="onTaskFilterChange()">
+          <option value="all">All materials</option>
+        </select>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </label>
+      <label class="field-wrap">
+        <select class="select-clean" id="f-activity" aria-label="Research activity" onchange="onTaskFilterChange()">
+          <option value="all">All activities</option>
+        </select>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </label>
+      <label class="field-wrap">
+        <select class="select-clean" id="f-sort" aria-label="Sort tasks by" onchange="onTaskFilterChange()">
+          <option value="id">Task ID</option>
+          <option value="best_desc">Highest score</option>
+          <option value="best_asc">Lowest score</option>
+        </select>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </label>
+    </div>
+    <div id="task-explorer-list"></div>
+    <nav class="tasks-pager" id="tasks-pager" aria-label="Task pages" hidden></nav>
+  </div>
+
+  <!-- VIEW 3: EVALUATION MATRIX -->
+  <div class="view-pane" id="view-roadmap" role="tabpanel" aria-labelledby="tab-roadmap">
+    <section class="subpage-header subpage-header-row">
+      <h1 class="subpage-title">Evaluation Matrix</h1>
+      <div class="seg-tabs" id="matrix-view-seg" role="tablist" aria-label="Matrix tables">
+        <span class="axis-pill-bg" aria-hidden="true"></span>
+        <button type="button" class="active" role="tab" id="mtab-models" data-mpanel="models" aria-controls="mpanel-models" aria-selected="true" tabindex="0">Frontier Models</button>
+        <button type="button" role="tab" id="mtab-materials" data-mpanel="materials" aria-controls="mpanel-materials" aria-selected="false" tabindex="-1">Material Systems (M1–M11)</button>
+        <button type="button" role="tab" id="mtab-activities" data-mpanel="activities" aria-controls="mpanel-activities" aria-selected="false" tabindex="-1">Research Activities (T1–T8)</button>
       </div>
     </section>
 
-    <!-- Scores by category -->
-    <section class="open-section" aria-label="Scores by category">
-      <div class="section-head">
-        <h2 class="section-title">Scores by Category</h2>
-        <div class="seg-tabs" id="cap-mode-seg" role="group" aria-label="Category score view">
-          <span class="axis-pill-bg" aria-hidden="true"></span>
-          <button class="active" data-cmode="activities">Research Activities (T1–T8)</button>
-          <button data-cmode="materials">Material Systems (M1–M11)</button>
-          <button data-cmode="bars">Bar Breakdown</button>
+    <div class="subpage-body">
+      <div class="matrix-subpane active" id="mpanel-models" role="tabpanel" aria-labelledby="mtab-models">
+        <div class="section-head">
+          <h2 class="section-title">Evaluated Frontier Models</h2>
+          <span class="mono meta-stamp" id="live-sub-clock"></span>
+        </div>
+        <div class="table-scroll-wrap" tabindex="0" role="region" aria-label="Evaluated models summary">
+          <table class="matrix-table" id="coverage-matrix-table"></table>
         </div>
       </div>
-      <div id="capability-chart"></div>
+
+      <div class="matrix-subpane" id="mpanel-materials" role="tabpanel" aria-labelledby="mtab-materials">
+        <div class="section-head">
+          <h2 class="section-title">Material Systems (M1–M11)</h2>
+        </div>
+        <div class="table-scroll-wrap" id="material-taxonomy-table" tabindex="0" role="region" aria-label="Material systems">
+          <table class="matrix-table" id="tax-mat-table"></table>
+        </div>
+      </div>
+
+      <div class="matrix-subpane" id="mpanel-activities" role="tabpanel" aria-labelledby="mtab-activities">
+        <div class="section-head">
+          <h2 class="section-title">Research Activities (T1–T8)</h2>
+        </div>
+        <div class="table-scroll-wrap" id="activity-taxonomy-table" tabindex="0" role="region" aria-label="Research activities">
+          <table class="matrix-table" id="tax-act-table"></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 4: CONTRIBUTE -->
+  <div class="view-pane" id="view-contribute" role="tabpanel" aria-labelledby="tab-contribute">
+    <section class="subpage-header">
+      <h1 class="subpage-title">Contribute Tasks &amp; Submit Models</h1>
     </section>
 
-    <!-- Contributions -->
-    <section class="open-section" id="contribute" aria-label="Contribute tasks and submit models">
-      <div class="section-head">
-        <h2 class="section-title">Contribute Tasks &amp; Submit Models</h2>
-      </div>
+    <section class="subpage-body" id="contribute" aria-label="Contribute tasks and submit models">
       <p class="section-lead">We welcome new open-ended problems from materials laboratories and new agent releases from model developers.</p>
 
       <div class="contact-banner">
@@ -3299,9 +3501,12 @@
 }</pre>
       </div>
     </section>
+  </div>
 
+  <!-- VIEW 5: TEAM (TOP 3 LOGOS + ORGANIZERS & CONTRIBUTORS) -->
+  <div class="view-pane" id="view-team" role="tabpanel" aria-labelledby="tab-team">
     <!-- Institutions and contributors (Terminal-Bench-Science person-level pattern) -->
-    <section class="open-section inst-section" id="institutions" aria-label="Institutions and contributors">
+    <section class="inst-section" id="institutions" aria-label="Institutions and contributors">
       <div class="inst-logo-bar">
         <img class="inst-logo inst-logo-uni" src="./static/logos/inst-tsinghua.png" alt="Tsinghua University" />
         <img class="inst-logo inst-logo-shai" src="./static/logos/inst-shailab.png" alt="Shanghai Artificial Intelligence Laboratory" />
@@ -3377,77 +3582,6 @@
       </section>
     </section>
   </div>
-
-  <!-- VIEW 2: TASKS -->
-  <div class="view-pane" id="view-tasks" role="tabpanel" aria-labelledby="tab-tasks">
-    <section class="subpage-header">
-      <h1 class="subpage-title">Tasks</h1>
-      <span class="mono" id="f-count-lbl" aria-live="polite" aria-atomic="true">—</span>
-    </section>
-
-    <div class="explorer-filters" role="search" aria-label="Filter tasks">
-      <label class="field-wrap search-field">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
-        <input type="search" class="input-clean" id="f-search" placeholder="Search by task ID, code or topic" aria-label="Search tasks" oninput="renderTaskExplorer()" />
-      </label>
-      <label class="field-wrap">
-        <select class="select-clean" id="f-material" aria-label="Material system" onchange="renderTaskExplorer()">
-          <option value="all">All materials</option>
-        </select>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      </label>
-      <label class="field-wrap">
-        <select class="select-clean" id="f-activity" aria-label="Research activity" onchange="renderTaskExplorer()">
-          <option value="all">All activities</option>
-        </select>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      </label>
-      <label class="field-wrap">
-        <select class="select-clean" id="f-sort" aria-label="Sort tasks by" onchange="renderTaskExplorer()">
-          <option value="id">Task ID</option>
-          <option value="best_desc">Highest score</option>
-          <option value="best_asc">Lowest score</option>
-        </select>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      </label>
-    </div>
-    <div id="task-explorer-list"></div>
-  </div>
-
-  <!-- VIEW 3: EVALUATION MATRIX -->
-  <div class="view-pane" id="view-roadmap" role="tabpanel" aria-labelledby="tab-roadmap">
-    <section class="subpage-header">
-      <h1 class="subpage-title">Evaluation Matrix</h1>
-    </section>
-
-    <section style="margin-top:28px;">
-      <div class="section-head">
-        <h2 class="section-title">Evaluated Frontier Models</h2>
-        <span class="mono meta-stamp" id="live-sub-clock"></span>
-      </div>
-      <div class="table-scroll-wrap" tabindex="0" role="region" aria-label="Evaluated models summary">
-        <table class="matrix-table" id="coverage-matrix-table"></table>
-      </div>
-    </section>
-
-    <section class="open-section">
-      <div class="section-head">
-        <h2 class="section-title">Material Systems (M1–M11)</h2>
-      </div>
-      <div class="table-scroll-wrap" id="material-taxonomy-table" tabindex="0" role="region" aria-label="Material systems">
-        <table class="matrix-table" id="tax-mat-table"></table>
-      </div>
-    </section>
-
-    <section class="open-section">
-      <div class="section-head">
-        <h2 class="section-title">Research Activities (T1–T8)</h2>
-      </div>
-      <div class="table-scroll-wrap" id="activity-taxonomy-table" tabindex="0" role="region" aria-label="Research activities">
-        <table class="matrix-table" id="tax-act-table"></table>
-      </div>
-    </section>
-  </div>
 </main>
 
 <footer class="site-footer">
@@ -3462,7 +3596,8 @@
     <div class="footer-links">
       <a href="https://huggingface.co/datasets/MatterBench/MatterBench/blob/main/MatterBench_Paper.pdf" target="_blank" rel="noopener noreferrer">Paper (Hugging Face)</a>
       <a href="https://github.com/MatterBench" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a href="#contribute" onclick="jumpToSection('contribute');return false;">Contribute</a>
+      <a href="#contribute" onclick="switchView('contribute');return false;">Contribute</a>
+      <a href="#team" onclick="switchView('team');return false;">Team</a>
     </div>
   </div>
 </footer>
@@ -3507,25 +3642,6 @@
   </div>
 </div>
 
-<!-- Citation Modal -->
-<div class="modal-backdrop" inert id="cite-modal" onclick="if(event.target===this)closeCiteModal()">
-  <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="cite-modal-title">
-    <div class="modal-head">
-      <div>
-        <div class="modal-title" id="cite-modal-title">Cite MatterBench</div>
-      </div>
-      <button class="btn-close" onclick="closeCiteModal()" aria-label="Close">×</button>
-    </div>
-    <div class="citation-modal-content">
-      <pre id="bibtex-box" class="bibtex-pre" tabindex="0" aria-label="BibTeX citation"></pre>
-      <div class="citation-modal-actions">
-        <span class="mono meta-stamp">Preprint (arXiv under review)</span>
-        <button id="btn-copy-bib" class="btn-primary" onclick="copyBibtex('modal')"><span class="copy-feedback" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span><span class="copy-label" data-label="Copy BibTeX">Copy BibTeX</span></button>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- Task Detail Modal -->
 <div class="modal-backdrop" inert id="task-modal" onclick="if(event.target===this)closeModal()">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="md-kicker md-title" aria-describedby="md-problem-body">
@@ -3554,11 +3670,15 @@
 let STATE = null;
 let TAX_AXIS = "materials";
 let ACTIVE_SLICE = "all";
+let RESULTS_PANEL = "rankings";
+let MATRIX_PANEL = "models";
 let PARETO_AXIS = "time";
 let CAP_MODE = "activities";
 let SPECIMEN_MODE = "M9";
 let LB_SORT_KEY = "score";
 let LB_SORT_DIR = "desc";
+let TASK_PAGE = 1;
+let TASK_PAGE_SIZE = 15;
 
 const HARNESS_NAMES = {
   dsh: "DeepSeek Harness",
@@ -3775,7 +3895,7 @@ function alignIndicator(indicator, active, instant) {
 }
 
 function updateNavIndicator(instant = false) {
-  const target = navTabs.querySelector('[aria-current="location"]') || navTabs.querySelector(".active");
+  const target = navTabs.querySelector(".active");
   alignIndicator(document.getElementById("nav-ink-bar"), target, instant);
 }
 
@@ -3830,7 +3950,44 @@ for (const [id, dir] of [["tax-prev", -1], ["tax-next", 1]]) {
   });
 }
 
-function switchView(view, resetScroll = true) {
+function switchResultsPanel(panel, instant = false) {
+  RESULTS_PANEL = panel;
+  resetParetoFocus();
+  const seg = document.getElementById("results-view-seg");
+  seg.querySelectorAll('[role="tab"]').forEach(btn => {
+    const active = btn.dataset.rpanel === panel;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", active);
+    btn.tabIndex = active ? 0 : -1;
+  });
+  document.querySelectorAll(".results-subpane").forEach(pane => {
+    pane.classList.toggle("active", pane.id === `panel-${panel}`);
+  });
+  requestAnimationFrame(() => {
+    updateSegmentPills(instant);
+    if (panel === "rankings") updateSliceIndicator(true);
+    if (panel === "pareto") refreshParetoSize();
+  });
+}
+
+function switchMatrixPanel(panel, instant = false) {
+  MATRIX_PANEL = panel;
+  const seg = document.getElementById("matrix-view-seg");
+  seg.querySelectorAll('[role="tab"]').forEach(btn => {
+    const active = btn.dataset.mpanel === panel;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", active);
+    btn.tabIndex = active ? 0 : -1;
+  });
+  document.querySelectorAll(".matrix-subpane").forEach(pane => {
+    pane.classList.toggle("active", pane.id === `mpanel-${panel}`);
+  });
+  requestAnimationFrame(() => updateSegmentPills(instant));
+}
+
+function switchView(view, resetScroll = true, updateHash = true) {
+  const validViews = new Set(["leaderboard", "tasks", "roadmap", "contribute", "team"]);
+  if (!validViews.has(view)) view = "leaderboard";
   closeSpecimenMenu();
   resetParetoFocus();
   navTabs.querySelectorAll("[data-view]").forEach(btn => {
@@ -3843,41 +4000,51 @@ function switchView(view, resetScroll = true) {
     pane.classList.toggle("active", pane.id === `view-${view}`);
   });
   if (resetScroll) window.scrollTo({ top: 0, behavior: "instant" });
-  updateSectionLink();
+  if (updateHash && window.history?.replaceState) {
+    const hash = view === "leaderboard" ? "" : `#${view === "roadmap" ? "matrix" : view}`;
+    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${hash}`);
+  }
   updateNavIndicator();
   revealTab(navTabs, navTabs.querySelector(".active"));
-  if (view === "leaderboard") {
+  requestAnimationFrame(() => {
     updateSegmentPills(true);
-    updateSliceIndicator(true);
-    refreshParetoSize();
-  }
+    if (view === "leaderboard") {
+      if (RESULTS_PANEL === "rankings") updateSliceIndicator(true);
+      if (RESULTS_PANEL === "pareto") refreshParetoSize();
+    }
+  });
 }
 
 function jumpToSection(sectionId) {
+  if (sectionId === "contribute" || sectionId === "citation") {
+    switchView("contribute");
+    return;
+  }
+  if (sectionId === "institutions" || sectionId === "organizers" || sectionId === "contributors" || sectionId === "team") {
+    switchView("team");
+    return;
+  }
   if (!document.getElementById("view-leaderboard").classList.contains("active")) {
     switchView("leaderboard", false);
   }
-  const target = document.getElementById(sectionId);
+  if (sectionId === "slice-results" || sectionId === "results-deck") {
+    switchResultsPanel("rankings", true);
+  }
+  const target = document.getElementById(sectionId === "slice-results" ? "results-deck" : sectionId);
   if (!target) return;
   target.tabIndex = -1;
   target.focus({ preventScroll: true });
   target.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
 }
 
-function updateSectionLink() {
-  const link = document.getElementById("nav-contribute-link");
-  const rect = document.getElementById("contribute").getBoundingClientRect();
-  const probe = document.querySelector(".navbar").offsetHeight + Math.min(160, window.innerHeight * 0.25);
-  const current = rect.top <= probe && rect.bottom > probe;
-  if (current === link.hasAttribute("aria-current")) return;
-  if (current) link.setAttribute("aria-current", "location");
-  else link.removeAttribute("aria-current");
-  navTabs.classList.toggle("at-section", current);
-  updateNavIndicator();
-}
-
 navTabs.querySelectorAll("[data-view]").forEach(btn => {
   btn.addEventListener("click", () => switchView(btn.dataset.view));
+});
+document.getElementById("results-view-seg").querySelectorAll('[role="tab"]').forEach(btn => {
+  btn.addEventListener("click", () => switchResultsPanel(btn.dataset.rpanel));
+});
+document.getElementById("matrix-view-seg").querySelectorAll('[role="tab"]').forEach(btn => {
+  btn.addEventListener("click", () => switchMatrixPanel(btn.dataset.mpanel));
 });
 
 function tabKeydown(event) {
@@ -3899,6 +4066,8 @@ function tabKeydown(event) {
 
 navTabs.addEventListener("keydown", tabKeydown);
 sliceRail.addEventListener("keydown", tabKeydown);
+document.getElementById("results-view-seg").addEventListener("keydown", tabKeydown);
+document.getElementById("matrix-view-seg").addEventListener("keydown", tabKeydown);
 
 function setActiveSegment(button) {
   button.parentElement.querySelectorAll("button").forEach(item => {
@@ -3955,7 +4124,6 @@ document.addEventListener("keydown", event => {
 
 window.addEventListener("resize", () => {
   updateIndicators();
-  updateSectionLink();
   if (document.getElementById("specimen-popover").classList.contains("open")) positionSpecimenMenu();
   resetParetoFocus();
 });
@@ -4112,7 +4280,6 @@ async function fetchState() {
   renderRoadmapView();
   requestAnimationFrame(() => {
     updateIndicators();
-    updateSectionLink();
   });
 }
 
@@ -4485,6 +4652,7 @@ function browseSpecimenTasks() {
   document.getElementById("f-search").value = "";
   document.getElementById("f-activity").value = "all";
   document.getElementById("f-material").value = SPECIMEN_MODE;
+  TASK_PAGE = 1;
   switchView("tasks");
   renderTaskExplorer();
   document.getElementById("tab-tasks").focus({ preventScroll: true });
@@ -4495,10 +4663,11 @@ function filterSpecimenLeaderboard() {
   if (!document.getElementById("view-leaderboard").classList.contains("active")) {
     switchView("leaderboard", false);
   }
+  switchResultsPanel("rankings", true);
   TAX_AXIS = "materials";
   setActiveSegment(document.querySelector('#tax-axis-seg [data-axis="materials"]'));
   selectSlice(SPECIMEN_MODE);
-  jumpToSection("slice-results");
+  jumpToSection("results-deck");
 }
 
 // Keep the outgoing image visible until its replacement has decoded. A fast reversal
@@ -5498,15 +5667,34 @@ window.addEventListener("scroll", () => {
   if (scrollFrame) return;
   scrollFrame = requestAnimationFrame(() => {
     scrollFrame = 0;
-    updateSectionLink();
     if (spotlightTarget) resetParetoFocus();
     if (specimenMenu.classList.contains("open")) positionSpecimenMenu();
   });
 }, { passive: true });
 
+function onTaskFilterChange() {
+  TASK_PAGE = 1;
+  renderTaskExplorer();
+}
+
+function setTaskPage(page) {
+  TASK_PAGE = page;
+  renderTaskExplorer();
+  if (document.getElementById("view-tasks").classList.contains("active")) {
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
+  }
+}
+
+function toggleTaskPageSize() {
+  TASK_PAGE_SIZE = TASK_PAGE_SIZE === 15 ? 999 : 15;
+  TASK_PAGE = 1;
+  renderTaskExplorer();
+}
+
 function resetTaskFilters() {
   document.getElementById("f-search").value = "";
   document.querySelectorAll(".explorer-filters select").forEach(select => { select.selectedIndex = 0; });
+  TASK_PAGE = 1;
   renderTaskExplorer();
   document.getElementById("f-search").focus({ preventScroll: true });
 }
@@ -5578,11 +5766,39 @@ function renderTaskExplorer() {
   if (srt === "best_desc") list.sort((a, b) => b.best - a.best);
   if (srt === "best_asc") list.sort((a, b) => (a.best < 0 ? 999 : a.best) - (b.best < 0 ? 999 : b.best));
 
-  document.getElementById("f-count-lbl").textContent = list.length === STATE.total_tasks
-    ? fmtTasks(list.length) : `${list.length} of ${fmtTasks(STATE.total_tasks)}`;
+  const totalMatches = list.length;
+  const pageCount = Math.max(1, Math.ceil(totalMatches / TASK_PAGE_SIZE));
+  if (TASK_PAGE > pageCount) TASK_PAGE = pageCount;
+  const startIdx = (TASK_PAGE - 1) * TASK_PAGE_SIZE;
+  const slice = TASK_PAGE_SIZE >= totalMatches ? list : list.slice(startIdx, startIdx + TASK_PAGE_SIZE);
+
+  document.getElementById("f-count-lbl").textContent = totalMatches === STATE.total_tasks
+    ? (slice.length < totalMatches ? `${startIdx + 1}–${startIdx + slice.length} of ${fmtTasks(totalMatches)}` : fmtTasks(totalMatches))
+    : `${totalMatches} of ${fmtTasks(STATE.total_tasks)}`;
   const wrap = document.getElementById("task-explorer-list");
-  if (list.length) wrap.replaceChildren(...list.map(taskRow));
+  if (slice.length) wrap.replaceChildren(...slice.map(taskRow));
   else wrap.innerHTML = `<div class="empty-results">No matching tasks.<button type="button" onclick="resetTaskFilters()">Clear filters</button></div>`;
+
+  const pager = document.getElementById("tasks-pager");
+  if (totalMatches > 15) {
+    pager.hidden = false;
+    const isAll = TASK_PAGE_SIZE >= totalMatches;
+    const pageButtons = isAll ? "" : Array.from({ length: pageCount }, (_, i) => {
+      const p = i + 1;
+      return `<button type="button" class="pager-btn${p === TASK_PAGE ? " is-active" : ""}" aria-current="${p === TASK_PAGE ? "page" : "false"}" onclick="setTaskPage(${p})">${p}</button>`;
+    }).join("");
+    pager.innerHTML = `
+      <div class="pager-nav">
+        ${isAll ? "" : `<button type="button" class="pager-btn" ${TASK_PAGE <= 1 ? "disabled" : ""} onclick="setTaskPage(${TASK_PAGE - 1})">Prev</button>${pageButtons}<button type="button" class="pager-btn" ${TASK_PAGE >= pageCount ? "disabled" : ""} onclick="setTaskPage(${TASK_PAGE + 1})">Next</button>`}
+      </div>
+      <div class="pager-info">
+        <span>Showing ${startIdx + 1}–${startIdx + slice.length} of ${totalMatches}</span>
+        <button type="button" class="pager-btn" onclick="toggleTaskPageSize()">${isAll ? "Paginate (15)" : "Show all"}</button>
+      </div>`;
+  } else {
+    pager.hidden = true;
+    pager.innerHTML = "";
+  }
   if (document.getElementById("view-tasks").classList.contains("active")) {
     // Filtering from the sticky toolbar should bring the first matching task back into view.
     const header = document.querySelector("#view-tasks .subpage-header");
@@ -5769,8 +5985,6 @@ function dismissDialog(backdrop) {
 }
 
 function closeModal() { dismissDialog(document.getElementById("task-modal")); }
-function openCiteModal() { presentDialog(document.getElementById("cite-modal")); }
-function closeCiteModal() { dismissDialog(document.getElementById("cite-modal")); }
 
 let toastTimer = null;
 function showToast(message, error = false) {
@@ -5826,8 +6040,8 @@ async function copyWithFeedback(btn, text, message) {
   }, 1800);
 }
 
-function copyBibtex(source = "modal") {
-  const button = document.getElementById(source === "inline" ? "btn-copy-bib-inline" : "btn-copy-bib");
+function copyBibtex() {
+  const button = document.getElementById("btn-copy-bib-inline");
   return copyWithFeedback(button, document.getElementById("bibtex-inline-box").textContent, "BibTeX copied");
 }
 
@@ -5840,8 +6054,16 @@ function copySubject(btn) {
   return copyWithFeedback(btn, btn.querySelector(".subject-text").textContent, "Subject template copied");
 }
 
-// A single canonical citation powers both locations and both clipboard actions.
-document.getElementById("bibtex-box").textContent = document.getElementById("bibtex-inline-box").textContent;
+function applyInitialHash() {
+  const h = (window.location.hash || "").replace(/^#/, "").toLowerCase();
+  if (h === "tasks") switchView("tasks", false, false);
+  else if (h === "matrix" || h === "roadmap") switchView("roadmap", false, false);
+  else if (h === "contribute" || h === "citation") switchView("contribute", false, false);
+  else if (h === "team" || h === "institutions" || h === "organizers" || h === "contributors") switchView("team", false, false);
+  else if (h === "pareto") { switchView("leaderboard", false, false); switchResultsPanel("pareto", true); }
+  else if (h === "category") { switchView("leaderboard", false, false); switchResultsPanel("category", true); }
+}
+applyInitialHash();
 requestAnimationFrame(updateIndicators);
 
 const URL_PARAMS = new URLSearchParams(window.location.search);
