@@ -12,7 +12,7 @@ Public read-only static leaderboard for **MatterBench** — evaluating autonomou
 ## Features
 
 - **Outcome-Only 0/1 Formal Scoring**: Pass rates, repeat coverage, and solve-time / domain-breadth / Pass@3 Pareto frontiers across evaluated agent systems.
-- **Two-Dimensional Task Taxonomy (`M1–M11` × `T1–T8`)**: Filter overall rankings, capability heatmaps, and task cards by Material System (`M1–M11`) or Research Activity (`T1–T8`), paired with authentic `M1–M11` crystal and molecular specimen structures.
+- **Two-Dimensional Task Taxonomy (`M1–M11` × `T1–T8`)**: Filter overall rankings, capability heatmaps, and task cards by Material System (`M1–M11`) or Research Stage (`T1–T8`), paired with authentic `M1–M11` crystal and molecular specimen structures.
 - **Community Task & Model Submissions**: Open guidelines for contributing active research problems and submitting models for controlled evaluation (`matterbench@outlook.com`).
 - **Anti-Contamination**: This public leaderboard contains only scrubbed summary metrics, taxonomy metadata, and task abstracts. Full prompts, input datasets, reference solutions, and independent verifiers are maintained in the private benchmark repository.
 

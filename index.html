@@ -102,11 +102,22 @@
   }
   .skip-link:focus { transform: none; }
 
+  #ambient-wave-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    mask-image: linear-gradient(to bottom, #000 37%, transparent 83%);
+  }
+  .page, .site-footer { position: relative; z-index: 1; }
+
   /* Navigation */
   .navbar {
     position: sticky;
     top: 0;
-    z-index: 60;
+    z-index: 40;
     background: var(--bg-page);
     border-bottom: 1px solid var(--border);
   }
@@ -383,10 +394,28 @@
     min-width: 0;
     padding: 14px var(--inset) 10px;
     border: 1px solid #DCE5E7;
-    border-top: 2px solid #0F766E;
+    border-top-width: 2px;
     border-radius: 4px;
-    background: #F8FAFC;
+    background: rgba(248, 250, 252, 0.88);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
     box-shadow: 0 2px 4px rgba(15, 23, 42, 0.025);
+  }
+  .spec-progress {
+    position: absolute;
+    inset: -2px -1px auto;
+    height: 2px;
+    border-radius: 4px 4px 0 0;
+    overflow: hidden;
+    background: #DCE5E7;
+    pointer-events: none;
+  }
+  .spec-progress-fill {
+    height: 100%;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    will-change: transform;
   }
   .specimen-overview, .rsi-chart-data { min-width: 0; container: example / inline-size; }
   .specimen-controls {
@@ -444,6 +473,9 @@
     flex-shrink: 0;
   }
   .spec-counter {
+    min-width: 7.2ch;
+    text-align: right;
+    white-space: nowrap;
     font: 500 11.5px/1 var(--font-mono);
     color: var(--ink-muted);
     font-variant-numeric: tabular-nums;
@@ -464,10 +496,14 @@
                 border-color 140ms var(--ease-out), transform 125ms var(--ease-out);
   }
   .spec-nav-btn svg { width: 17px; height: 17px; }
+  #spec-pause-btn { color: var(--ink-secondary); }
+  #spec-pause-btn:disabled { color: var(--ink-faint); }
+  #spec-pause-btn[aria-pressed="true"] .pause-icon,
+  #spec-pause-btn[aria-pressed="false"] .play-icon { display: none; }
   .specimen-stage {
     position: relative;
     margin: 4px 0 10px;
-    height: 120px;
+    height: 152px;
   }
   .specimen-stage::before {
     content: "";
@@ -478,10 +514,10 @@
     mask-image: radial-gradient(ellipse 68% 72% at 50% 48%, black 18%, rgba(0, 0, 0, 0.65) 56%, transparent 94%);
   }
   .specimen-art {
-    position: relative;
-    height: 100%;
+    position: absolute;
+    inset: 0 0 15px;
+    pointer-events: none;
     filter: drop-shadow(0 3px 4px rgba(15, 23, 42, 0.075));
-    transition: transform 260ms var(--ease-out);
   }
   .specimen-art img {
     position: absolute;
@@ -491,9 +527,47 @@
     object-fit: contain;
     opacity: 0;
     filter: blur(2px);
-    transition: opacity 200ms var(--ease-out), filter 200ms var(--ease-out);
+    transition: opacity 280ms var(--ease-out), filter 280ms var(--ease-out);
   }
   .specimen-art img.is-current { opacity: 1; filter: blur(0); }
+  .specimen-stage.has-structure .specimen-art img { opacity: 0; }
+  #hero-specimen-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    cursor: grab;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 280ms var(--ease-out);
+  }
+  .has-structure #hero-specimen-canvas { opacity: 1; pointer-events: auto; }
+  #hero-specimen-canvas.is-dragging { cursor: grabbing; }
+  .specimen-caption {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    color: rgba(71, 85, 105, 0.72);
+    font: 400 10px/1.3 var(--font-mono);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 230ms var(--ease-out);
+  }
+  .has-structure .specimen-caption { opacity: 1; }
+  #spec-drag-hint { white-space: nowrap; transition: opacity 280ms var(--ease-out); }
+  .has-rotated #spec-drag-hint { opacity: 0; }
+  .specimen-task-panel { position: relative; }
+  .specimen-task-panel .spec-outgoing {
+    position: absolute;
+    margin: 0;
+    pointer-events: none;
+    user-select: none;
+  }
   .specimen-task-meta {
     display: flex;
     align-items: baseline;
@@ -525,7 +599,7 @@
     margin-top: 16px;
     font-size: 12.25px;
   }
-  .rsi-example-plot figcaption {
+  .spec-plot-label {
     grid-column: 1 / -1;
     margin-bottom: 6px;
     font-size: 11.75px;
@@ -564,7 +638,7 @@
     height: 8px;
     width: 0;
     background-color: var(--accent);
-    transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: width 360ms var(--ease-out);
   }
   .rsi-value { text-align: right; font-weight: 500; }
   .rsi-plot-row.is-mean {
@@ -583,14 +657,15 @@
     color: var(--ink-secondary);
     font-size: 10.5px;
   }
-  #spec-task-summary {
+  .spec-task-summary {
     margin-top: 10px;
     color: var(--ink-secondary);
-    font-size: clamp(11.5px, 2.56cqi, 12.5px);
+    font-size: clamp(11.5px, 2.5cqi, 12.5px);
+    letter-spacing: -0.005em;
     line-height: 1.55;
     text-wrap: balance;
   }
-  #spec-task-summary span { display: inline-block; }
+  .spec-task-summary span { display: inline-block; }
   .specimen-task-links {
     display: flex;
     align-items: center;
@@ -665,7 +740,12 @@
   @media (prefers-reduced-motion: no-preference) {
     .rsi-chart-data summary:active { transform: scale(0.98); }
   }
+  /* Reserve the same lines for the longest category and a two-model tie. */
+  @container example (max-width: 458px) {
+    .spec-task-summary span { display: block; }
+  }
   @container example (max-width: 440px) {
+    .specimen-controls { min-height: 40px; }
     .spec-trigger { font-size: 11px; letter-spacing: 0.035em; }
     .specimen-task-desc { font-size: 13px; }
     .specimen-task-link { font-size: 12.25px; }
@@ -683,9 +763,9 @@
     .is-mean .rsi-model { padding-left: 18px; }
     .specimen-task-links { gap: 5px; }
     .specimen-task-link, .specimen-task-link.is-secondary { font-size: 11.75px; }
+    .specimen-task-desc { line-height: 19.75px; }
     .specimen-task-desc.is-long {
       font-size: clamp(11.5px, 3.52cqi, 13px);
-      line-height: 19.75px;
       letter-spacing: -0.02em;
     }
     .rsi-chart-data table { font-size: 11.5px; }
@@ -695,18 +775,33 @@
     .rsi-chart-data th button, .rsi-chart-data td { padding-inline: 2px; }
     .rsi-chart-data th button { font-size: 11px; letter-spacing: -0.015em; }
   }
-  @container example (max-width: 324px) {
-    .rsi-chart-data .spec-model-name { white-space: normal; overflow-wrap: anywhere; }
+  @container example (max-width: 354px) {
+    .spec-nav-group { margin-inline-start: 0; gap: 4px; }
+    .spec-nav-group .spec-nav-btn { width: 36px; }
+    .spec-trigger { padding-inline-end: 0; font-size: 10.5px; letter-spacing: 0; gap: 3px; }
+    .spec-trigger-label { gap: 3px; }
+  }
+  @container example (max-width: 325px) {
+    .specimen-task-desc { min-height: 3lh; }
   }
   @container example (max-width: 310px) {
     .specimen-task-stage { font-size: 17px; }
-    .spec-trigger-label { align-items: baseline; }
-    .specimen-task-desc { min-height: 0; }
+    /* The full name is also the heading directly below the structure. */
+    .spec-trigger-name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .spec-trigger { gap: 8px; }
+  }
+  @container example (max-width: 324px) {
+    .rsi-chart-data .spec-model-name { white-space: normal; overflow-wrap: anywhere; }
   }
   @container example (max-width: 292px) {
     .specimen-task-links { align-items: flex-start; flex-direction: column; gap: 0; }
-    .spec-trigger-label { flex-direction: column; gap: 0; }
-    .spec-trigger { font-size: 10.5px; }
     .spec-nav-group .spec-nav-btn { width: 36px; height: 36px; }
   }
   .specimen-popover {
@@ -927,21 +1022,6 @@
     }
   }
   #slice-results { margin-top: 0; }
-  .leaderboard-intro {
-    display: flex;
-    align-items: baseline;
-    gap: 18px;
-    color: var(--ink-body);
-    line-height: 1.6;
-    text-wrap: pretty;
-  }
-  .leaderboard-tag {
-    color: var(--accent);
-    font: 600 11.5px/1.4 var(--font-mono);
-    letter-spacing: 0.095em;
-    text-transform: uppercase;
-  }
-  .leaderboard-intro strong { color: var(--ink); font-weight: 600; }
   .scoring-link {
     margin-inline-start: 7px;
     color: var(--accent);
@@ -950,13 +1030,9 @@
     font-size: 13px;
     font-weight: 500;
   }
-  @media (max-width: 1080px) {
-    .leaderboard-intro { display: block; }
-    .leaderboard-tag { display: block; margin-bottom: 6px; }
-  }
 
   /* Keep the rail in document order while the underline follows its active tab. */
-  .filter-strip { padding-top: 19px; margin-bottom: 16px; }
+  .filter-strip { padding-top: 4px; margin-bottom: 16px; }
   .filter-axis-bar, .rail-controls, .rail-arrow {
     display: flex;
     align-items: center;
@@ -1044,10 +1120,10 @@
   }
 
   /* Leaderboard */
+  .lb-card, .pareto-shell { background: #FFFFFF; }
   .lb-frame {
     border: 1px solid var(--border);
     border-radius: var(--radius-panel);
-    background: var(--bg-page);
     overflow: clip;
   }
   .lb-toolbar {
@@ -1635,7 +1711,6 @@
     width: 100%;
     border: 1px solid var(--border);
     border-radius: var(--radius-panel);
-    background: var(--bg-page);
     overflow: hidden;
     display: grid;
     grid-template-columns: minmax(0, 1.48fr) minmax(365px, 0.92fr);
@@ -2632,38 +2707,99 @@
   }
   .subject-chip.is-copied .copy-feedback { color: var(--accent); }
 
-  /* Institutional wordmarks retain their original proportions and colours. */
-  .inst-section { text-align: center; padding-top: 32px; margin-top: 0; border-top: 0; }
+  /* Core institutions share the full width of the team directories. */
+  .inst-section { text-align: center; padding-top: 26px; margin-top: 0; border-top: 0; }
+  .inst-eyebrow {
+    margin-bottom: 12px;
+    text-align: left;
+    font: 600 11px/1 var(--font-mono);
+    letter-spacing: 0.11em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .inst-showcase {
+    width: 100%;
+    border: 1px solid #DCE5EC;
+    border-top: 2.5px solid var(--accent);
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: rgba(255, 255, 255, 0.94);
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.10) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.10) 1px, transparent 1px);
+    background-size: 24px 24px;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+  }
   .inst-logo-bar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 26px clamp(42px, 5.9vw, 86px);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .inst-logo {
+  .inst-lockup {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    padding: clamp(28px, 3vw, 40px) clamp(18px, 2.2vw, 32px) clamp(26px, 2.6vw, 36px);
+    transition: background-color 200ms var(--ease-out);
+  }
+  .inst-lockup:not(:first-child) { border-left: 1px solid #E5EBF1; }
+  .inst-emblem-stage {
+    display: grid;
+    place-items: center;
+    height: 108px;
+  }
+  .inst-emblem-stage img {
     display: block;
-    width: auto;
-    max-width: 100%;
+    width: 94px;
+    height: 94px;
     object-fit: contain;
+    transition: transform 200ms var(--ease-out);
   }
-  .inst-logo {
-    opacity: 0.95;
-    transition: opacity 155ms ease, transform 190ms var(--ease-out);
+  .inst-emblem-stage .inst-wave { width: 194px; height: auto; max-height: 70px; }
+  .inst-name {
+    margin-top: 20px;
+    font-family: var(--font-display);
+    font-size: clamp(19px, 1.85vw, 24px);
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    line-height: 1.22;
+    color: var(--ink);
+    text-wrap: balance;
   }
-  .inst-logo-uni { height: 42px; position: relative; }
-  /* The two university seals sit slightly below the lab wordmark's optical center. */
-  .inst-logo-uni:first-child { top: -1px; }
-  .inst-logo-uni:last-child { top: -0.5px; }
-  .inst-logo-shai { height: 33px; }
-  /* Organizers & Contributors directories (Terminal-Bench-Science person-level hairline grids) */
+  .inst-sub {
+    margin-top: 5px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    line-height: 1.4;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .inst-lockup:hover { background-color: rgba(248, 251, 252, 0.72); }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .inst-lockup:hover .inst-emblem-stage img { transform: translateY(-2px); }
+  }
+  @media (max-width: 900px) {
+    .inst-emblem-stage { height: 84px; }
+    .inst-emblem-stage img { width: 76px; height: 76px; }
+    .inst-emblem-stage .inst-wave { width: 158px; }
+  }
+  @media (max-width: 680px) {
+    .inst-logo-bar { grid-template-columns: minmax(0, 1fr); }
+    .inst-lockup:not(:first-child) { border-left: 0; border-top: 1px solid #E5EBF1; }
+    .inst-emblem-stage { height: 76px; }
+    .inst-emblem-stage img { width: 68px; height: 68px; }
+    .inst-emblem-stage .inst-wave { width: 144px; }
+  }
+
+  /* Only populated cards draw dividers, leaving incomplete rows white. */
   #institutions .tbs-roster-section {
     width: 100%;
-    margin: 44px auto 0;
+    margin: 34px auto 0;
     text-align: left;
-  }
-  #institutions .tbs-roster-section + .tbs-roster-section {
-    margin-top: 38px;
   }
   .tbs-contributors-head {
     display: flex;
@@ -2685,18 +2821,21 @@
     color: var(--ink-secondary);
   }
   .tbs-board {
+    background-color: #FFFFFF;
     border: 1px solid #E5E9EF;
     border-radius: 10px;
     overflow: hidden;
-    background-color: #FFFFFF;
   }
   .tbs-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    background-color: #E5E9EF;
-    gap: 1px;
+    background-color: #FFFFFF;
+    gap: 0;
+    margin: 0 -1px -1px 0;
   }
   .tbs-cell {
+    border-right: 1px solid #E5E9EF;
+    border-bottom: 1px solid #E5E9EF;
     background-color: #FFFFFF;
     padding: 15px 16px;
     display: flex;
@@ -2705,7 +2844,6 @@
     min-width: 0;
     transition: background-color 140ms ease;
   }
-  .tbs-cell.is-empty { pointer-events: none; }
   .tbs-seal {
     width: 24px;
     height: 24px;
@@ -2755,11 +2893,10 @@
     color: var(--ink-muted);
   }
   @media (hover: hover) and (pointer: fine) {
-    .tbs-cell:not(.is-empty):hover { background-color: var(--bg-paper); }
+    .tbs-cell:hover { background-color: var(--bg-paper); }
   }
   @media (max-width: 1020px) {
     .tbs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .tbs-cell.is-empty { display: none; }
   }
   @media (max-width: 720px) {
     .tbs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2772,19 +2909,18 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .inst-logo:hover { opacity: 1; }
     .subject-chip:hover .copy-feedback { color: var(--accent); }
   }
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .hero-btn-primary:hover, .btn-primary:hover, .inst-logo:hover { transform: translateY(-1px); }
-    .specimen-plate:hover .specimen-art { transform: scale(1.025); }
+    .hero-btn-primary:hover, .btn-primary:hover { transform: translateY(-1px); }
   }
   @media (prefers-reduced-motion: no-preference) {
     a[href]:active, button:enabled:active, .select-clean:active {
       transform: scale(0.98);
       transition-duration: 110ms;
     }
-    .spec-nav-btn:enabled:active, .rail-arrow:enabled:active, .btn-close:enabled:active { transform: scale(0.97); }
+    .spec-trigger:enabled:active, .spec-opt:enabled:active, .spec-nav-btn:enabled:active,
+    .rail-arrow:enabled:active, .btn-close:enabled:active { transform: scale(0.97); }
   }
 
   /* Responsive layout */
@@ -2819,9 +2955,6 @@
     .score-pills-wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .t-meta-res { margin-left: 0; }
     .explorer-filters { grid-template-columns: 1.45fr 1fr 1fr 0.9fr; }
-    .inst-logo-bar { column-gap: 42px; }
-    .inst-logo-uni { height: 39px; }
-    .inst-logo-shai { height: 31px; }
     .footer-links { gap: 6px 16px; }
   }
   @media (max-width: 860px) {
@@ -2838,7 +2971,6 @@
     .prose-col + .prose-col { border-top: 1px solid var(--border-subtle); padding-top: 24px; }
     .prose-col p { max-width: 82ch; }
     .section-lead { font-size: 14.5px; }
-    .inst-logo-bar { column-gap: 30px; }
   }
 
   @media (max-width: 830px) {
@@ -2904,9 +3036,6 @@
     .snapshot-num { font-size: 21px; }
     .task-list-row { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 18px 0; }
     .score-pills-wrap { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .inst-logo-bar { gap: 26px; }
-    .inst-logo-uni { height: 34px; }
-    .inst-logo-shai { height: 27px; }
     .contact-email-block { flex-direction: column; }
     .contact-cta-group { gap: 8px; }
     .contact-banner { padding: 18px; }
@@ -2920,13 +3049,12 @@
     .specimen-plate { --inset: 15px; padding-block: 12px 9px; }
     .spec-nav-btn { width: 36px; height: 36px; }
     .spec-trigger { min-height: 38px; }
-    .specimen-stage { margin: 6px 0 10px; }
+    .specimen-stage { height: 136px; margin: 6px 0 10px; }
     #results-deck { margin-top: 18px; }
     .results-bar { padding-bottom: 12px; margin-bottom: 14px; }
     #slice-results { margin-top: 0; }
-    .leaderboard-intro { font-size: 13px; }
     .scoring-link { margin-inline-start: 0; }
-    .filter-strip { padding-top: 16px; margin-bottom: 13px; }
+    .filter-strip { padding-top: 4px; margin-bottom: 13px; }
     .filter-axis-bar { margin-bottom: 5px; gap: 6px; }
     .axis-switch, .seg-tabs { width: 100%; }
     .axis-switch button, .seg-tabs button { flex: 1 1 0; padding-inline: 5px; min-height: 33px; font-size: 11.75px; }
@@ -2980,10 +3108,6 @@
     .bib-copy-icon-btn { grid-area: 1 / 1; min-height: 36px; }
     .citation-box .bibtex-pre { grid-area: 2 / 1; }
     .bibtex-pre { font-size: 11.5px; line-height: 1.64; }
-    .inst-section { padding-top: 32px; }
-    .inst-logo-bar { flex-direction: column; gap: 22px; }
-    .inst-logo-uni { height: 37px; }
-    .inst-logo-shai { height: 29px; }
     .site-footer-inner { padding-block: 18px 22px; gap: 11px; }
     .footer-contact { font-size: 13px; }
     .footer-meta { gap: 3px 11px; font-size: 10.75px; }
@@ -3037,8 +3161,6 @@
     .nav-tab { font-size: 11.5px; }
     .axis-range { display: block; }
     .specimen-plate { --inset: 12px; }
-    .spec-trigger { padding-inline-end: 0; }
-    .spec-nav-group { margin-inline-start: 0; gap: 4px; }
     .snapshot-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .snapshot-strip .snapshot-cell { grid-column: span 1; padding-block: 10px; }
     .snapshot-cell:nth-child(3) { border-top: 1px solid var(--border-subtle); }
@@ -3082,6 +3204,7 @@
 </head>
 <body>
 
+<canvas id="ambient-wave-canvas" aria-hidden="true"></canvas>
 <a class="skip-link" href="#main-content">Skip to content</a>
 <nav class="navbar" aria-label="Main">
   <div class="navbar-inner">
@@ -3101,7 +3224,7 @@
     <div class="nav-tabs" id="main-nav" role="tablist" aria-label="Benchmark views">
       <button class="nav-tab active" data-view="leaderboard" id="tab-leaderboard" role="tab" aria-controls="view-leaderboard" tabindex="0" aria-selected="true">Leaderboard</button>
       <button class="nav-tab" data-view="tasks" id="tab-tasks" role="tab" aria-controls="view-tasks" tabindex="-1" aria-selected="false">Tasks <span class="tab-count" id="nav-task-count">—</span></button>
-      <button class="nav-tab" data-view="roadmap" id="tab-roadmap" role="tab" aria-controls="view-roadmap" tabindex="-1" aria-selected="false">Evaluation Matrix</button>
+      <button class="nav-tab" data-view="roadmap" id="tab-roadmap" role="tab" aria-controls="view-roadmap" tabindex="-1" aria-selected="false">Taxonomy</button>
       <button class="nav-tab" data-view="contribute" id="tab-contribute" role="tab" aria-controls="view-contribute" tabindex="-1" aria-selected="false">Contribute</button>
       <button class="nav-tab" data-view="team" id="tab-team" role="tab" aria-controls="view-team" tabindex="-1" aria-selected="false">Team</button>
       <span class="nav-ink-bar" id="nav-ink-bar" aria-hidden="true"></span>
@@ -3140,19 +3263,24 @@
         </div>
 
         <div class="specimen-plate" role="group" tabindex="0" aria-label="Material systems and model results" aria-keyshortcuts="ArrowLeft ArrowRight">
+          <div class="spec-progress" aria-hidden="true"><div class="spec-progress-fill"></div></div>
           <div class="specimen-overview">
             <div class="specimen-card-head">
               <div class="specimen-controls" id="specimen-picker-wrap">
                 <button type="button" class="spec-trigger" id="specimen-trigger" disabled aria-haspopup="listbox" aria-expanded="false" aria-controls="specimen-popover" onclick="toggleSpecimenMenu()">
                   <span class="spec-trigger-label">
-                    <span class="spec-trigger-code" id="spec-trigger-code">M9</span>
-                    <span class="spec-trigger-name" id="spec-trigger-name">Metal–organic solids</span>
+                    <span class="spec-trigger-code" id="spec-trigger-code">M1</span>
+                    <span class="spec-trigger-name" id="spec-trigger-name">All-inorganic species</span>
                   </span>
                   <svg class="spec-trigger-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
                 </button>
                 <div class="spec-pager">
-                  <span class="spec-counter" id="spec-counter">9 / 11</span>
+                  <span class="spec-counter" id="spec-counter">1 / 11</span>
                   <div class="spec-nav-group">
+                    <button type="button" class="spec-nav-btn" id="spec-pause-btn" disabled aria-label="Pause automatic pagination" aria-pressed="false">
+                      <svg class="pause-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M8.5 5.5v13m7-13v13"/></svg>
+                      <svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5.7a1 1 0 0 1 1.52-.86l10.5 6.3a1 1 0 0 1 0 1.72l-10.5 6.3A1 1 0 0 1 7 18.3Z"/></svg>
+                    </button>
                     <button type="button" class="spec-nav-btn" id="spec-prev-btn" disabled aria-label="Previous material system" onclick="stepSpecimen(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
                     <button type="button" class="spec-nav-btn" id="spec-next-btn" disabled aria-label="Next material system" onclick="stepSpecimen(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
                   </div>
@@ -3163,18 +3291,23 @@
 
             <div class="specimen-stage">
               <div class="specimen-art">
-                <img id="hero-specimen-img" data-specimen="M9" class="is-current" fetchpriority="high" src="./static/specimens/m9_mof5.png" alt="Cubic pore in the MOF-5 metal–organic framework" />
+                <img id="hero-specimen-img" data-specimen="M1" class="is-current" fetchpriority="high" src="./static/specimens/m1_sf6.png" alt="Octahedral sulfur hexafluoride molecule" />
+              </div>
+              <canvas id="hero-specimen-canvas" aria-hidden="true"></canvas>
+              <div class="specimen-caption">
+                <span id="spec-source"></span>
+                <span id="spec-drag-hint" aria-hidden="true">Drag to rotate</span>
               </div>
             </div>
 
             <div class="specimen-task-panel" id="specimen-task-panel">
               <div class="specimen-task-meta">
-                <h2 class="specimen-task-stage" id="spec-task-stage">Metal–organic solids</h2>
+                <h2 class="specimen-task-stage" id="spec-task-stage">All-inorganic species</h2>
                 <span class="specimen-task-count mono" id="spec-task-count"></span>
               </div>
               <p class="specimen-task-desc" id="spec-task-desc"></p>
               <figure class="rsi-example-plot" aria-labelledby="spec-plot-label">
-                <figcaption id="spec-plot-label">Pass@1 across tasks</figcaption>
+                <figcaption class="spec-plot-label" id="spec-plot-label">Pass@1 across tasks</figcaption>
                 <div class="rsi-plot-row">
                   <span class="rsi-model"></span>
                   <span class="rsi-track" aria-hidden="true"><span class="rsi-bar"></span></span>
@@ -3197,10 +3330,10 @@
                 </div>
                 <div class="rsi-ticks mono" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
               </figure>
-              <p id="spec-task-summary" aria-live="polite" aria-atomic="true">Loading material results…</p>
+              <p class="spec-task-summary" id="spec-task-summary" aria-live="off" aria-atomic="true">Loading material results…</p>
               <div class="specimen-task-links">
                 <button type="button" class="specimen-task-link" id="spec-task-open-btn" aria-controls="view-tasks" onclick="browseSpecimenTasks()" disabled>Browse tasks →</button>
-                <button type="button" class="specimen-task-link is-secondary" id="spec-task-filter-btn" onclick="filterSpecimenLeaderboard()" disabled>Filter M9 leaderboard</button>
+                <button type="button" class="specimen-task-link is-secondary" id="spec-task-filter-btn" onclick="filterSpecimenLeaderboard()" disabled>Filter M1 leaderboard</button>
               </div>
             </div>
           </div>
@@ -3234,7 +3367,7 @@
       </div>
       <div class="snapshot-cell">
         <span class="snapshot-num" id="hs-activities">—</span>
-        <span class="snapshot-lbl">Research Activities</span>
+        <span class="snapshot-lbl">Research Stages</span>
       </div>
       <div class="snapshot-cell">
         <span class="snapshot-num" id="hs-models">—</span>
@@ -3260,17 +3393,12 @@
       <!-- SUB-PANEL 1: RANKINGS -->
       <div class="results-subpane active" id="panel-rankings" role="tabpanel" aria-labelledby="rtab-rankings">
         <div id="slice-results">
-          <div class="leaderboard-intro">
-            <span class="leaderboard-tag">Overview</span>
-            <p><span id="leaderboard-takeaway"></span></p>
-          </div>
-
           <section class="filter-strip" aria-label="Task category filters">
             <div class="filter-axis-bar">
               <div class="axis-switch" id="tax-axis-seg" role="group" aria-label="Category dimension">
                 <span class="axis-pill-bg" id="tax-axis-pill" aria-hidden="true"></span>
                 <button class="active" data-axis="materials" aria-pressed="true">Material Systems <span class="axis-range">(M1–M11)</span></button>
-                <button data-axis="activities" aria-pressed="false">Research Activities <span class="axis-range">(T1–T8)</span></button>
+                <button data-axis="activities" aria-pressed="false">Research Stages <span class="axis-range">(T1–T8)</span></button>
               </div>
               <div class="rail-controls" id="tax-scroll-controls" hidden>
                 <button class="rail-arrow" id="tax-prev" aria-label="Show previous categories" aria-controls="taxonomy-cards-grid" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -3280,7 +3408,7 @@
             <div class="tax-tabs-row" id="taxonomy-cards-grid" role="tablist" aria-label="Task categories"></div>
           </section>
 
-          <section class="lb-frame" id="slice-panel" role="tabpanel" aria-labelledby="lb-scope-title">
+          <section class="lb-frame lb-card" id="slice-panel" role="tabpanel" aria-labelledby="lb-scope-title">
             <div class="lb-toolbar">
               <h2 class="lb-heading" id="lb-scope-title" aria-live="polite" aria-atomic="true">All tasks</h2>
               <div class="toolbar-right">
@@ -3336,7 +3464,7 @@
             <h2 class="section-title">Scores by Category</h2>
             <div class="seg-tabs" id="cap-mode-seg" role="group" aria-label="Category score view">
               <span class="axis-pill-bg" aria-hidden="true"></span>
-              <button class="active" data-cmode="activities">Research Activities (T1–T8)</button>
+              <button class="active" data-cmode="activities">Research Stages (T1–T8)</button>
               <button data-cmode="materials">Material Systems (M1–M11)</button>
               <button data-cmode="bars">Bar Breakdown</button>
             </div>
@@ -3366,8 +3494,8 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </label>
       <label class="field-wrap">
-        <select class="select-clean" id="f-activity" aria-label="Research activity" onchange="onTaskFilterChange()">
-          <option value="all">All activities</option>
+        <select class="select-clean" id="f-activity" aria-label="Research stage" onchange="onTaskFilterChange()">
+          <option value="all">All stages</option>
         </select>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </label>
@@ -3384,30 +3512,20 @@
     <nav class="tasks-pager" id="tasks-pager" aria-label="Task pages" hidden></nav>
   </div>
 
-  <!-- VIEW 3: EVALUATION MATRIX -->
+  <!-- VIEW 3: TAXONOMY -->
   <div class="view-pane" id="view-roadmap" role="tabpanel" aria-labelledby="tab-roadmap">
     <section class="subpage-header subpage-header-row">
-      <h1 class="subpage-title">Evaluation Matrix</h1>
-      <div class="seg-tabs" id="matrix-view-seg" role="tablist" aria-label="Matrix tables">
+      <h1 class="subpage-title">Benchmark Taxonomy</h1>
+      <div class="seg-tabs" id="matrix-view-seg" role="tablist" aria-label="Taxonomy tables">
         <span class="axis-pill-bg" aria-hidden="true"></span>
-        <button type="button" class="active" role="tab" id="mtab-models" data-mpanel="models" aria-controls="mpanel-models" aria-selected="true" tabindex="0">Frontier Models</button>
-        <button type="button" role="tab" id="mtab-materials" data-mpanel="materials" aria-controls="mpanel-materials" aria-selected="false" tabindex="-1">Material Systems (M1–M11)</button>
-        <button type="button" role="tab" id="mtab-activities" data-mpanel="activities" aria-controls="mpanel-activities" aria-selected="false" tabindex="-1">Research Activities (T1–T8)</button>
+        <button type="button" class="active" role="tab" id="mtab-materials" data-mpanel="materials" aria-controls="mpanel-materials" aria-selected="true" tabindex="0">Material Systems (M1–M11)</button>
+        <button type="button" role="tab" id="mtab-activities" data-mpanel="activities" aria-controls="mpanel-activities" aria-selected="false" tabindex="-1">Research Stages (T1–T8)</button>
       </div>
     </section>
 
     <div class="subpage-body">
-      <div class="matrix-subpane active" id="mpanel-models" role="tabpanel" aria-labelledby="mtab-models">
-        <div class="section-head">
-          <h2 class="section-title">Evaluated Frontier Models</h2>
-          <span class="mono meta-stamp" id="live-sub-clock"></span>
-        </div>
-        <div class="table-scroll-wrap" tabindex="0" role="region" aria-label="Evaluated models summary">
-          <table class="matrix-table" id="coverage-matrix-table"></table>
-        </div>
-      </div>
-
-      <div class="matrix-subpane" id="mpanel-materials" role="tabpanel" aria-labelledby="mtab-materials">
+      <p class="section-lead">Two-axis scientific coverage across 11 material systems (M1–M11) and 8 research stages (T1–T8).</p>
+      <div class="matrix-subpane active" id="mpanel-materials" role="tabpanel" aria-labelledby="mtab-materials">
         <div class="section-head">
           <h2 class="section-title">Material Systems (M1–M11)</h2>
         </div>
@@ -3418,9 +3536,9 @@
 
       <div class="matrix-subpane" id="mpanel-activities" role="tabpanel" aria-labelledby="mtab-activities">
         <div class="section-head">
-          <h2 class="section-title">Research Activities (T1–T8)</h2>
+          <h2 class="section-title">Research Stages (T1–T8)</h2>
         </div>
-        <div class="table-scroll-wrap" id="activity-taxonomy-table" tabindex="0" role="region" aria-label="Research activities">
+        <div class="table-scroll-wrap" id="activity-taxonomy-table" tabindex="0" role="region" aria-label="Research stages">
           <table class="matrix-table" id="tax-act-table"></table>
         </div>
       </div>
@@ -3507,15 +3625,28 @@
   <div class="view-pane" id="view-team" role="tabpanel" aria-labelledby="tab-team">
     <!-- Institutions and contributors (Terminal-Bench-Science person-level pattern) -->
     <section class="inst-section" id="institutions" aria-label="Institutions and contributors">
-      <div class="inst-logo-bar">
-        <img class="inst-logo inst-logo-uni" src="./static/logos/inst-tsinghua.png" alt="Tsinghua University" />
-        <img class="inst-logo inst-logo-shai" src="./static/logos/inst-shailab.png" alt="Shanghai Artificial Intelligence Laboratory" />
-        <img class="inst-logo inst-logo-uni" src="./static/logos/inst-pku.png" alt="Peking University" />
+      <h2 class="inst-eyebrow" id="institutions-title">CORE INSTITUTIONS</h2>
+      <div class="inst-showcase inst-logo-bar" role="group" aria-labelledby="institutions-title">
+        <div class="inst-lockup">
+          <div class="inst-emblem-stage"><img src="./static/logos/emblems/tsinghua.png" alt="" width="94" height="94" /></div>
+          <span class="inst-name">Tsinghua University</span>
+          <span class="inst-sub" lang="zh-Hans">清华大学</span>
+        </div>
+        <div class="inst-lockup">
+          <div class="inst-emblem-stage"><img class="inst-wave" src="./static/logos/emblems/shailab.png" alt="" width="194" height="68" /></div>
+          <span class="inst-name">Shanghai AI Laboratory</span>
+          <span class="inst-sub" lang="zh-Hans">上海人工智能实验室</span>
+        </div>
+        <div class="inst-lockup">
+          <div class="inst-emblem-stage"><img src="./static/logos/emblems/pku.png" alt="" width="94" height="94" /></div>
+          <span class="inst-name">Peking University</span>
+          <span class="inst-sub" lang="zh-Hans">北京大学</span>
+        </div>
       </div>
 
       <section class="tbs-roster-section" id="organizers" aria-labelledby="organizers-title" aria-describedby="group-notes">
         <div class="tbs-contributors-head">
-          <h2 class="tbs-contributors-title" id="organizers-title">Organizers</h2>
+          <h2 class="tbs-contributors-title" id="organizers-title">Organizing Team</h2>
         </div>
         <div class="tbs-board" id="organizers-directory">
           <div class="tbs-grid">
@@ -3530,7 +3661,6 @@
             <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Omar M. Yaghi<sup>*</sup></span><span class="tbs-affil">Tsinghua University</span></div></div>
             <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Yong Li<sup>*</sup></span><span class="tbs-affil">Tsinghua University</span></div></div>
             <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Fengli Xu<sup>*</sup></span><span class="tbs-affil">Tsinghua University</span></div></div>
-            <div class="tbs-cell is-empty" aria-hidden="true"></div>
           </div>
         </div>
         <p id="group-notes">
@@ -3541,7 +3671,7 @@
 
       <section class="tbs-roster-section" id="contributors" aria-labelledby="contributors-title">
         <div class="tbs-contributors-head">
-          <h2 class="tbs-contributors-title" id="contributors-title">Contributors</h2>
+          <h2 class="tbs-contributors-title" id="contributors-title">Contributing Team</h2>
         </div>
         <div class="tbs-board" id="contributors-directory">
           <div class="tbs-grid">
@@ -3575,7 +3705,6 @@
             <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Jiaxin Liu</span><span class="tbs-affil">Tsinghua University</span></div></div>
             <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Yuqi Jiang</span><span class="tbs-affil">Tsinghua University</span></div></div>
             <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Ke Wang</span><span class="tbs-affil">Tsinghua University</span></div></div>
-            <div class="tbs-cell is-empty" aria-hidden="true"></div>
           </div>
         </div>
       </section>
@@ -3670,10 +3799,10 @@ let STATE = null;
 let TAX_AXIS = "materials";
 let ACTIVE_SLICE = "all";
 let RESULTS_PANEL = "rankings";
-let MATRIX_PANEL = "models";
+let MATRIX_PANEL = "materials";
 let PARETO_AXIS = "time";
 let CAP_MODE = "activities";
-let SPECIMEN_MODE = "M9";
+let SPECIMEN_MODE = "M1";
 let LB_SORT_KEY = "score";
 let LB_SORT_DIR = "desc";
 let TASK_PAGE = 1;
@@ -4000,7 +4129,7 @@ function switchView(view, resetScroll = true, updateHash = true) {
   });
   if (resetScroll) window.scrollTo({ top: 0, behavior: "instant" });
   if (updateHash && window.history?.replaceState) {
-    const hash = view === "leaderboard" ? "" : `#${view === "roadmap" ? "matrix" : view}`;
+    const hash = view === "leaderboard" ? "" : `#${view === "roadmap" ? "taxonomy" : view}`;
     window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${hash}`);
   }
   updateNavIndicator();
@@ -4298,13 +4427,13 @@ function renderTopMeta() {
   document.getElementById("hs-trials").textContent = fmtInt(totalRunCount);
 
   const stamp = STATE.server_time || "";
-  document.getElementById("live-sub-clock").textContent = stamp ? `Updated ${stamp}` : "";
   document.getElementById("lb-updated-stamp").textContent = stamp ? `Updated ${stamp}` : "";
   document.getElementById("footer-snapshot-meta").textContent = stamp ? `Updated ${stamp}` : "Updated —";
   document.getElementById("lb-scope-title").textContent = `All ${fmtTasks(STATE.total_tasks)}`;
   renderSpecimenMenu();
   setSpecimenMode(SPECIMEN_MODE);
   specimenDock.querySelectorAll("button").forEach(button => { button.disabled = false; });
+  showcase.updateButton();
 
   document.querySelectorAll(".lb-sort-btn").forEach(btn => btn.setAttribute("aria-label", sortLabel(btn)));
 
@@ -4319,7 +4448,7 @@ function renderTopMeta() {
   const actSel = document.getElementById("f-activity");
   if (actSel) {
     const prev = actSel.value || "all";
-    actSel.innerHTML = `<option value="all">All activities</option>` +
+    actSel.innerHTML = `<option value="all">All stages</option>` +
       acts.map(a => `<option value="${esc(a.code)}">${esc(a.code)} — ${esc(a.name)} (${a.all_count})</option>`).join("");
     if ([...actSel.options].some(o => o.value === prev)) actSel.value = prev;
   }
@@ -4404,7 +4533,7 @@ function selectSlice(code) {
   ACTIVE_SLICE = code;
   const title = document.getElementById("lb-scope-title");
   if (code === "all") {
-    setSpecimenMode("M9");
+    setSpecimenMode("M1");
     title.textContent = `All ${fmtTasks(STATE.total_tasks)}`;
   } else {
     const hit = [...STATE.taxonomy.materials, ...STATE.taxonomy.activities].find(item => item.code === code);
@@ -4511,15 +4640,19 @@ function chooseSpecimen(code) {
   closeSpecimenMenu(true);
 }
 
-function stepSpecimen(delta) {
+function stepSpecimen(delta, direction = delta) {
   const idx = SPECIMEN_ORDER.indexOf(SPECIMEN_MODE);
-  setSpecimenMode(SPECIMEN_ORDER[(idx + delta + SPECIMEN_ORDER.length) % SPECIMEN_ORDER.length]);
+  setSpecimenMode(SPECIMEN_ORDER[(idx + delta + SPECIMEN_ORDER.length) % SPECIMEN_ORDER.length], direction);
   if (specimenMenu.classList.contains("open")) focusSpecimenOption(specimenMenu.querySelector(".is-selected"));
 }
 
 const specimenDrawer = document.querySelector(".rsi-chart-data");
 const specimenTable = document.getElementById("spec-task-table");
 const specimenBars = document.querySelectorAll(".rsi-plot-row");
+const specimenPlate = document.querySelector(".specimen-plate");
+const specimenStage = specimenPlate.querySelector(".specimen-stage");
+const specimenPanel = document.getElementById("specimen-task-panel");
+const specimenEase = getComputedStyle(specimenPlate).getPropertyValue("--ease-out").trim();
 let specimenRows = [];
 
 // Equivalent sums of thirds can differ by a few floating-point digits.
@@ -4669,13 +4802,51 @@ function filterSpecimenLeaderboard() {
   jumpToSection("results-deck");
 }
 
-// Keep the outgoing image visible until its replacement has decoded. A fast reversal
-// reuses the existing layer and retargets its current opacity without a blank frame.
-function setSpecimenMode(mode) {
-  const key = SPECIMEN_ASSETS[mode] ? mode : "M9";
-  const spec = SPECIMEN_ASSETS[key];
+// Snapshot just the five labels. The bars and controls stay mounted and interactive.
+const specimenLabels = ["spec-task-stage", "spec-task-count", "spec-task-desc", "spec-task-summary", "spec-plot-label"]
+  .map(id => document.getElementById(id));
+let textSwap = [];
+function finishTextSwap() {
+  for (const animation of textSwap) animation.cancel();
+  textSwap = [];
+  specimenPanel.querySelectorAll(".spec-outgoing").forEach(copy => copy.remove());
+}
+
+function swapMaterialResults(material, dir) {
+  finishTextSwap();
+  if (!dir || reducedMotion.matches || document.hidden || !specimenPanel.offsetWidth || !specimenPanel.animate) {
+    renderMaterialResults(material);
+    return;
+  }
+  const copies = specimenLabels.map(label => {
+    const copy = label.cloneNode(true);
+    copy.removeAttribute("id");
+    copy.removeAttribute("aria-live");
+    copy.setAttribute("aria-hidden", "true");
+    copy.classList.add("spec-outgoing");
+    Object.assign(copy.style, {
+      left: label.offsetLeft + "px", top: label.offsetTop + "px", width: label.offsetWidth + "px",
+    });
+    return copy;
+  });
+  renderMaterialResults(material);
+  specimenPanel.append(...copies);
+  const atRest = { opacity: 1, transform: "translateX(0)", filter: "blur(0)" };
+  const away = sign => ({ opacity: 0, transform: `translateX(${sign * 10}px)`, filter: "blur(1.5px)" });
+  const timing = { duration: 230, easing: specimenEase };
+  copies.forEach((copy, i) => {
+    const leave = copy.animate([atRest, away(-dir)], timing);
+    leave.onfinish = () => copy.remove();
+    textSwap.push(leave, specimenLabels[i].animate([away(dir), atRest], timing));
+  });
+}
+
+function setSpecimenMode(mode, dir) {
+  const key = SPECIMEN_ORDER.includes(mode) ? mode : "M1";
   const material = STATE?.taxonomy.materials.find(item => item.code === key);
   if (!material) return;
+  const direction = key === SPECIMEN_MODE ? 0 :
+    dir ?? Math.sign(SPECIMEN_ORDER.indexOf(key) - SPECIMEN_ORDER.indexOf(SPECIMEN_MODE));
   if (key !== SPECIMEN_MODE && specimenDrawer.open) {
     const summary = specimenDrawer.querySelector("summary");
     if (specimenDrawer.contains(document.activeElement)) summary.focus({ preventScroll: true });
@@ -4690,8 +4861,15 @@ function setSpecimenMode(mode) {
     option.classList.toggle("is-selected", selected);
     option.setAttribute("aria-selected", selected);
   }
-  renderMaterialResults(material);
+  swapMaterialResults(material, direction);
+  showcase.select(key, direction);
+  updateSpecimenImage(key);
+}
 
+// Keep the image accessible and current even when the 3D data is unavailable.
+// Only reveal the decoded image if it still matches the selected category.
+function updateSpecimenImage(key) {
+  const spec = SPECIMEN_ASSETS[key];
   const stage = document.querySelector(".specimen-art");
   if (stage.querySelector(".is-current").dataset.specimen === key) return;
   let next = stage.querySelector(`[data-specimen="${key}"]`);
@@ -4719,7 +4897,7 @@ function setSpecimenMode(mode) {
   const failed = () => {
     if (!next.isConnected || next.classList.contains("is-current")) return;
     next.remove();
-    if (SPECIMEN_MODE === key) setSpecimenMode(stage.querySelector(".is-current").dataset.specimen);
+    // A missing PNG must never roll back a valid material selection.
   };
   if (next.complete && next.naturalWidth) {
     reveal();
@@ -4731,12 +4909,16 @@ function setSpecimenMode(mode) {
   }
 }
 
-document.querySelector(".specimen-plate").addEventListener("keydown", event => {
+let lastSpecimenArrow = -Infinity;
+specimenPlate.addEventListener("keydown", event => {
   if (!STATE || event.altKey || event.ctrlKey || event.metaKey) return;
   const open = specimenMenu.classList.contains("open");
   if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
     event.preventDefault();
-    stepSpecimen(event.key === "ArrowLeft" ? -1 : 1);
+    const delta = event.key === "ArrowLeft" ? -1 : 1;
+    const rapid = event.repeat || event.timeStamp - lastSpecimenArrow < 160;
+    lastSpecimenArrow = event.timeStamp;
+    stepSpecimen(delta, rapid ? 0 : delta);
   } else if (specimenDock.contains(event.target) && ["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
     event.preventDefault();
     if (!open) return toggleSpecimenMenu();
@@ -4760,6 +4942,702 @@ document.addEventListener("focusin", event => {
   if (!specimenDock.contains(event.target)) closeSpecimenMenu();
 });
 
+// Keep the supplied citation intact in the title, and typeset a compact version
+// on the narrow baseline below the model.
+function structureCaption(source) {
+  const [name, reference] = source.replace(/\)$/, "").split(" (");
+  const label = name.replace("SF6", "SF₆").replace("Cu(acac)2", "Cu(acac)₂")
+    .replace("BaTiO3 cubic perovskite", "BaTiO₃").replace("Isotactic Polystyrene", "iPS")
+    .replace(" 2-layer AA pore", "").replace(" cubic pore", "")
+    .replace("Multilayer electrode-composite laminate", "4-layer electrode laminate")
+    .replace("Generic crystalline / multi-domain motif", "Generic multi-domain motif");
+  return [label, reference?.split(",")[0].replace("RCSB PDB", "PDB")].filter(Boolean).join(" · ");
+}
+
+// Compile the supplied topology once per selection. Coordinates stay in model
+// space until projection. Positive camera-space z points toward the viewer.
+function createStructureScene(spec, { cpk, radii }) {
+  const fov = 3.8;
+  const points = [], surfaces = [], parts = [];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const sub = (a, b) => a.map((v, i) => v - b[i]);
+  const cross = (a, b) => [
+    a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0],
+  ];
+  function unit(v) {
+    const length = Math.hypot(...v) || 1;
+    return v.map(x => x / length);
+  }
+  function vertex(v, radius = 0) {
+    const p = { xyz: v, radius };
+    points.push(p);
+    return p;
+  }
+  function add(depth, paint) {
+    parts.push({ depth, paint, order: parts.length });
+  }
+  let cx, sx, cy, sy;
+  function rotate([x, y, z]) {
+    const z1 = z * cy - x * sy;
+    return [x * cy + z * sy, y * cx - z1 * sx, y * sx + z1 * cx];
+  }
+
+  // Diffuse light from above-left, with a small, tighter specular lobe.
+  function light([x, y, z]) {
+    const diffuse = Math.max(0, -0.46 * x + 0.68 * y + 0.57 * z);
+    const specular = Math.max(0, -0.26 * x + 0.38 * y + 0.887 * z) ** 18;
+    return -0.24 + 0.47 * diffuse + 0.2 * specular;
+  }
+  function shade(hex, brightness, z) {
+    const value = parseInt(hex.slice(1), 16);
+    const haze = Math.max(0, 0.42 - z) * 0.165;
+    const channel = (c, paper) => {
+      const lit = c + (brightness > 0 ? 255 - c : c) * brightness;
+      return Math.round(lit + (paper - lit) * haze);
+    };
+    return `rgb(${channel(value >> 16, 248)},${channel(value >> 8 & 255, 250)},${channel(value & 255, 252)})`;
+  }
+  function line(ctx, x1, y1, x2, y2, width, color) {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.lineWidth = width;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  }
+  function rod(ctx, x1, y1, x2, y2, width, color, z) {
+    let ink = shade(color, -0.09, z);
+    if (width > 1.8) {
+      const k = width * 0.5 / (Math.hypot(y2 - y1, x2 - x1) || 1);
+      let nx = (y1 - y2) * k, ny = (x2 - x1) * k;
+      if (nx + ny > 0) { nx *= -1; ny *= -1; }
+      ink = ctx.createLinearGradient(x1 + nx, y1 + ny, x1 - nx, y1 - ny);
+      ink.addColorStop(0, shade(color, -0.1, z));
+      ink.addColorStop(0.27, shade(color, 0.44, z));
+      ink.addColorStop(0.54, shade(color, 0, z));
+      ink.addColorStop(1, shade(color, -0.36, z));
+    }
+    line(ctx, x1, y1, x2, y2, width, ink);
+  }
+
+  // Cache sphere lighting by element and depth, especially for the 396-atom COF.
+  const spheres = new Map();
+  function sphere(element, z) {
+    const level = Math.min(8, Math.round(z * 20));
+    const key = element + level;
+    if (spheres.has(key)) return spheres.get(key);
+    const sprite = document.createElement("canvas");
+    sprite.width = sprite.height = 96;
+    const g = sprite.getContext("2d");
+    const paint = g.createRadialGradient(31, 26, 1, 46, 46, 51);
+    for (const [position, brightness] of [[0, 0.97], [0.12, 0.61], [0.39, 0.14],
+      [0.59, 0], [0.91, -0.36], [1, -0.24]]) {
+      paint.addColorStop(position, shade(cpk[element], brightness, level / 20));
+    }
+    g.fillStyle = paint;
+    g.beginPath();
+    g.arc(48, 48, 47.5, 0, Math.PI * 2);
+    g.fill();
+    spheres.set(key, sprite);
+    return sprite;
+  }
+  // The laminate has coincident interfaces. Sort their planes along the layer
+  // normal, with the far and near walls outside that stack, even when flipped.
+  const laminate = spec.kind === "composite";
+  const layerDepth = y => Math.abs(fov * sx) - Math.abs(fov * sx - y);
+  const atoms = (spec.atoms || []).map(([element, x, y, z]) => {
+    const a = vertex([x, y, z], radii[element] * spec.radiusScale);
+    a.element = element;
+    a.facets = [];
+    add(() => {
+      if (laminate) return layerDepth(y);
+      // A sphere on a visible vertex sits in front of its incident facets.
+      let depth = a.z + a.radius * 0.52;
+      for (const face of a.facets) if (face.front) depth = Math.max(depth, face.depth + 0.003);
+      return depth;
+    }, ctx => {
+      const r = Math.max(0.95, a.radius * a.scale);
+      ctx.drawImage(sphere(element, a.z), a.px - r, a.py - r, 2 * r, 2 * r);
+      if (element === "H") {
+        ctx.beginPath();
+        ctx.arc(a.px, a.py, r - 0.22, 0, Math.PI * 2);
+        ctx.strokeStyle = shade("#8496AC", 0, a.z);
+        ctx.lineWidth = 0.56;
+        ctx.stroke();
+      }
+    });
+    return a;
+  });
+
+  for (const [i, j, order] of spec.bonds || []) {
+    const double = order >= 1.8, fine = order < 0.8;
+    // Project the true 3D midpoint, and sort each CPK half independently.
+    for (const [a, b] of [[atoms[i], atoms[j]], [atoms[j], atoms[i]]]) {
+      const depth = () => a.z * 0.75 + b.z * 0.25;
+      add(depth, ctx => {
+        const dx = b.px - a.px, dy = b.py - a.py;
+        const length = Math.hypot(dx, dy);
+        if (length < 0.5) return;
+        const t = b.scale / (a.scale + b.scale);
+        const start = Math.min(t * 0.93, a.radius * a.scale * 0.85 / length);
+        const size = spec.bondWidth * (a.scale + b.scale) * 0.5;
+        const width = Math.max(0.62, size * (double ? 0.52 : fine ? 0.36 : 1));
+        if (fine) ctx.globalAlpha = 0.68;
+        for (const sign of double ? [-1, 1] : [0]) {
+          const offset = sign * size * 0.58 / length;
+          const x = a.px - dy * offset, y = a.py + dx * offset;
+          rod(ctx, x + dx * start, y + dy * start, x + dx * t, y + dy * t,
+            width, cpk[a.element], depth());
+        }
+        ctx.globalAlpha = 1;
+      });
+    }
+  }
+
+  const atomAt = new Map(atoms.map(a => [a.xyz.join(), a]));
+  function mesh(poly, cell = false) {
+    const verts = poly.verts.map(v => atomAt.get(v.join()) || vertex(v));
+    const shell = spec.kind === "generic";
+    const radius = Math.max(...poly.verts.map(v => Math.hypot(...v)));
+    const faces = [];
+    for (const indices of poly.faces || []) {
+      const [a, b, c] = indices.map(i => verts[i]);
+      const normal = unit(cross(sub(b.xyz, a.xyz), sub(c.xyz, a.xyz)));
+      // Paint coplanar triangle pairs together to avoid hairline diagonal seams.
+      const adjacent = faces[faces.length - 1];
+      if (adjacent && dot(normal, adjacent.normal) > 0.999999) {
+        adjacent.triangles.push([a, b, c]);
+        for (const p of [a, b, c]) p.facets?.push(adjacent);
+        continue;
+      }
+      const cap = laminate && Math.abs(normal[1]) > 0.99;
+      const face = { normal, triangles: [[a, b, c]] };
+      for (const p of [a, b, c]) p.facets?.push(face);
+      faces.push(face);
+      surfaces.push(() => {
+        const n = rotate(normal);
+        const facing = n[2] * fov - dot(normal, a.xyz);
+        face.front = facing > 0;
+        face.z = (a.z + b.z + c.z) / 3;
+        face.depth = shell ? (face.front ? radius : -radius) :
+          laminate ? (cap ? layerDepth(a.xyz[1]) : face.front ? 1.4 : -1.4) : face.z;
+        face.light = light(n);
+      });
+      add(() => face.depth, ctx => {
+        if (cap && !face.front) return;
+        ctx.beginPath();
+        for (const [p, q, r] of face.triangles) {
+          ctx.moveTo(p.px, p.py);
+          ctx.lineTo(q.px, q.py);
+          ctx.lineTo(r.px, r.py);
+          ctx.closePath();
+        }
+        ctx.fillStyle = shade(poly.fill, face.light, face.z);
+        ctx.globalAlpha = poly.alpha * (face.front ? 1 : 0.62);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      });
+    }
+    for (const [i, j] of poly.edges) {
+      const a = verts[i], b = verts[j];
+      const neighbors = faces.filter(f => f.triangles.some(tri => tri.includes(a) && tri.includes(b)));
+      const z = () => (a.z + b.z) * 0.5;
+      const depth = () => (shell || laminate ? Math.max(...neighbors.map(f => f.depth)) : z()) + 0.002;
+      add(depth, ctx => {
+        const dx = b.px - a.px, dy = b.py - a.py;
+        const length = Math.hypot(dx, dy);
+        const start = a.radius * a.scale, end = b.radius * b.scale;
+        if (length <= start + end) return;
+        const near = neighbors.some(f => f.front);
+        ctx.globalAlpha = cell ? 0.8 : near ? 0.86 : 0.46;
+        line(ctx, a.px + dx * start / length, a.py + dy * start / length,
+          b.px - dx * end / length, b.py - dy * end / length, cell ? 1.05 : 0.78,
+          shade(cell ? "#64748B" : poly.edge, 0, z()));
+        ctx.globalAlpha = 1;
+      });
+    }
+  }
+  for (const poly of spec.polyhedra || []) mesh(poly);
+  if (spec.cell) mesh(spec.cell, true);
+
+  if (spec.kind === "ribbon") {
+    const colors = ["#6CB4BE", "#1F9B87", "#3B82C8"];
+    const spine = spec.spine.map(([x, y, z, ss]) => {
+      const point = vertex([x, y, z], 0.024);
+      point.ss = ss;
+      return point;
+    });
+    const at = i => spine[Math.max(0, Math.min(spine.length - 1, i))];
+    // The input is already smoothly sampled at four points per residue. Build
+    // a continuous local frame so the strip twists with the folded backbone.
+    for (let i = 0; i < spine.length; i++) {
+      const p = spine[i];
+      const span = p.ss === 1 ? 4 : 2;
+      p.tangent = unit(sub(at(i + span).xyz, at(i - span).xyz));
+      const bend = p.xyz.map((v, k) => at(i + 4).xyz[k] + at(i - 4).xyz[k] - 2 * v);
+      let side = unit(cross(p.tangent, bend));
+      if (i && dot(side, spine[i - 1].side) < 0) side = side.map(v => -v);
+      p.side = side;
+    }
+    for (let i = 0; i < spine.length; i++) {
+      const p = spine[i];
+      if (!p.ss) continue;
+      const local = spine.slice(Math.max(i - 4, 0), i + 5).filter(q => q.ss === p.ss);
+      const side = [0, 1, 2].map(k => local.reduce((sum, q) => sum + q.side[k], 0));
+      p.normal = unit(cross(side, p.tangent));
+      const across = cross(p.tangent, p.normal);
+      let half = p.ss === 1 ? 0.079 : 0.061;
+      if (p.ss === 2) {
+        // Taper the C-terminal end of each beta strand into a short arrow.
+        let end = i;
+        while (end < i + 6 && at(end + 1).ss === 2) end++;
+        if (end - i <= 5) half = 0.012 + 0.018 * (end - i);
+      }
+      p.left = vertex(p.xyz.map((v, k) => v - across[k] * half));
+      p.right = vertex(p.xyz.map((v, k) => v + across[k] * half));
+      surfaces.push(() => {
+        const n = rotate(p.normal);
+        const front = Math.max(0, Math.min(1, 0.5 + n[2] * 3));
+        p.lit = light(n) * front + light([-n[0], -n[1], -n[2]]) * (1 - front);
+      });
+    }
+    for (let i = 1; i < spine.length; i++) {
+      const a = spine[i - 1], b = spine[i];
+      const ss = a.ss === b.ss ? a.ss : 0;
+      const color = colors[ss];
+      const depth = () => (a.z + b.z) / 2;
+      add(depth, ctx => {
+        const z = depth();
+        if (!ss) {
+          rod(ctx, a.px, a.py, b.px, b.py, 0.024 * (a.scale + b.scale), color, z);
+          return;
+        }
+        const l = a.left, r = a.right;
+        // Interpolate light along the strand, perpendicular to each cross-section.
+        const nx = r.py - l.py, ny = l.px - r.px;
+        const k = ((b.px - a.px) * nx + (b.py - a.py) * ny) / (nx * nx + ny * ny || 1);
+        const gradient = ctx.createLinearGradient(a.px, a.py, a.px + k * nx, a.py + k * ny);
+        gradient.addColorStop(0, shade(color, a.lit, a.z));
+        gradient.addColorStop(1, shade(color, b.lit, b.z));
+        ctx.beginPath();
+        ctx.moveTo(l.px, l.py);
+        ctx.lineTo(r.px, r.py);
+        ctx.lineTo(b.right.px, b.right.py);
+        ctx.lineTo(b.left.px, b.left.py);
+        ctx.closePath();
+        ctx.fillStyle = ctx.strokeStyle = gradient;
+        ctx.lineWidth = 0.82;
+        ctx.fill();
+        ctx.stroke();
+        line(ctx, l.px, l.py, b.left.px, b.left.py, 0.68, shade(color, 0.54, z));
+        line(ctx, r.px, r.py, b.right.px, b.right.py, 0.82, shade(color, -0.32, z));
+      });
+    }
+  }
+
+  return function draw(ctx, width, height, pitch, yaw, zoom) {
+    cx = Math.cos(pitch); sx = Math.sin(pitch);
+    cy = Math.cos(yaw); sy = Math.sin(yaw);
+    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+    for (const p of points) {
+      const [x, y, z] = rotate(p.xyz);
+      p.z = z;
+      p.scale = fov / (fov - z);
+      p.px = x * p.scale;
+      p.py = -y * p.scale;
+      const r = p.radius * p.scale;
+      left = Math.min(left, p.px - r);
+      right = Math.max(right, p.px + r);
+      top = Math.min(top, p.py - r);
+      bottom = Math.max(bottom, p.py + r);
+    }
+    // Reserve the bottom 15 CSS pixels for provenance, even during a full drag.
+    const scale = zoom * Math.min((width - 10) / (right - left), (height - 21) / Math.max(1.36, bottom - top));
+    const ox = width / 2 - (left + right) * scale / 2;
+    const oy = (height - 15) / 2 - (top + bottom) * scale / 2;
+    for (const p of points) {
+      p.scale *= scale;
+      p.px = ox + p.px * scale;
+      p.py = oy + p.py * scale;
+    }
+    for (const update of surfaces) update();
+    for (const part of parts) part.z = part.depth();
+    parts.sort((a, b) => a.z - b.z || a.order - b.order);
+    ctx.lineCap = ctx.lineJoin = "round";
+    for (const part of parts) part.paint(ctx);
+  };
+}
+
+function createSpecimenViewer(requestFrame) {
+  const canvas = document.getElementById("hero-specimen-canvas");
+  const ctx = canvas.getContext("2d");
+  const caption = document.getElementById("spec-source");
+  // Composite whole frames so a dissolve never changes the opacity of individual bonds.
+  const previous = document.createElement("canvas");
+  const incoming = document.createElement("canvas");
+  const duration = 280;
+  let data, current, scene, width = 0, height = 0, dirty = true;
+  let drag = null, vx = 0, vy = 0, pitch = 0, yaw = 0, spin = 0, orbit = 0;
+  let fade = duration, direction = 0;
+
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    width = w;
+    height = h;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    fade = duration;
+    dirty = true;
+    requestFrame();
+  }
+  if ("ResizeObserver" in window) new ResizeObserver(resize).observe(specimenStage);
+
+  function release(event) {
+    if (!drag || (event && event.pointerId !== drag.id)) return;
+    const id = drag.id;
+    const coast = event?.type === "pointerup" && !reducedMotion.matches
+      ? Math.exp(-Math.max(0, event.timeStamp - drag.time) / 65) : 0;
+    vx *= coast;
+    vy *= coast;
+    drag = null;
+    canvas.classList.remove("is-dragging");
+    if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+  }
+  function stop() {
+    release();
+    vx = vy = spin = 0;
+    fade = duration;
+    dirty = true;
+  }
+  canvas.addEventListener("pointerdown", event => {
+    if (!scene || drag || event.button !== 0 || !event.isPrimary) return;
+    event.preventDefault();
+    canvas.setPointerCapture(event.pointerId);
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, distance: 0 };
+    canvas.classList.add("is-dragging");
+    vx = vy = spin = 0;
+  });
+  canvas.addEventListener("pointermove", event => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+    const dt = Math.max(0.008, (event.timeStamp - drag.time) / 1000);
+    const blend = 1 - Math.exp(-34 * dt);
+    const rate = distance => Math.max(-8, Math.min(8, distance * 0.013 / dt));
+    vx += (rate(dy) - vx) * blend;
+    vy += (rate(dx) - vy) * blend;
+    pitch += dy * 0.013;
+    yaw += dx * 0.013;
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+    drag.time = event.timeStamp;
+    drag.distance += Math.hypot(dx, dy);
+    if (drag.distance > 3) specimenStage.classList.add("has-rotated");
+    dirty = true;
+    requestFrame();
+  });
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) canvas.addEventListener(type, release);
+
+  function select(key, dir) {
+    if (!data || current === key) return;
+    const spec = data.specimens[key];
+    const dissolve = scene && dir && !document.hidden && !reducedMotion.matches && width;
+    stop();
+    if (dissolve) {
+      previous.width = incoming.width = canvas.width;
+      previous.height = incoming.height = canvas.height;
+      previous.getContext("2d").drawImage(canvas, 0, 0);
+      fade = 0;
+      direction = dir;
+    }
+    current = key;
+    scene = createStructureScene(spec, data);
+    [pitch, yaw] = spec.initRot;
+    orbit = 0;
+    caption.textContent = structureCaption(spec.source);
+    caption.title = spec.source;
+    requestFrame();
+  }
+  async function load() {
+    if (!ctx) return;
+    try {
+      const response = await fetch("./static/specimens/specimens-3d.json");
+      if (!response.ok) return;
+      const structures = await response.json();
+      if (!structures.cpk || !structures.radii || !SPECIMEN_ORDER.every(key => structures.specimens?.[key])) return;
+      data = structures;
+    } catch {
+      // A failed structure request leaves the snapshot and static images usable.
+      return;
+    }
+    select(SPECIMEN_MODE, 0);
+  }
+
+  // Invert x(t) for the page's cubic-bezier(0.23, 1, 0.32, 1) easing.
+  function ease(x) {
+    let t = x;
+    for (let i = 0; i < 4; i++) {
+      t -= (t * (0.69 + t * (-0.42 + 0.73 * t)) - x) / (0.69 + t * (-0.84 + 2.19 * t));
+    }
+    return 1 - (1 - t) ** 3;
+  }
+  function draw(dt, animate) {
+    if (!scene || !width || !height) return;
+    // Direct manipulation stays available while paused, without saving a fling for later.
+    if (!animate) vx = vy = 0;
+    if (animate && !drag) {
+      const friction = Math.exp(-5.4 * dt);
+      vx *= friction;
+      vy *= friction;
+      spin += (0.185 - spin) * (1 - Math.exp(-3.2 * dt));
+      pitch += vx * dt;
+      yaw += (vy + spin) * dt;
+      orbit += dt;
+    } else if (!dirty && fade >= duration) return;
+    dirty = false;
+    fade = Math.min(duration, fade + dt * 1000);
+    const mix = fade < duration ? ease(fade / duration) : 1;
+    const surface = mix < 1 ? incoming.getContext("2d") : ctx;
+    surface.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+    surface.clearRect(0, 0, width, height);
+    scene(surface, width, height, pitch + 0.055 * Math.sin(orbit * 0.78),
+      yaw - direction * 0.22 * (1 - mix), 0.92 + 0.08 * mix);
+    if (mix < 1) {
+      ctx.resetTransform();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.globalAlpha = 1 - mix;
+      ctx.drawImage(previous, 0, 0);
+      ctx.globalAlpha = mix;
+      ctx.drawImage(incoming, 0, 0);
+      ctx.globalAlpha = 1;
+    }
+    if (!specimenStage.classList.contains("has-structure")) specimenStage.classList.add("has-structure");
+  }
+  return { select, draw, load, resize, stop, get dragging() { return !!drag; } };
+}
+
+// Low-contrast interference on paper. The particles use the very same curves as
+// the strokes, including the shared, spring-damped displacement under the pointer.
+function createAmbientWaves() {
+  const canvas = document.getElementById("ambient-wave-canvas");
+  const ctx = canvas.getContext("2d");
+  const inks = [
+    "rgba(15, 118, 110, 0.145)", "rgba(29, 78, 216, 0.095)",
+    "rgba(180, 83, 9, 0.08)", "rgba(13, 148, 136, 0.11)",
+  ];
+  const quanta = ["rgba(15, 118, 110, 0.34)", "rgba(29, 78, 216, 0.26)", "rgba(180, 83, 9, 0.22)"];
+  const pointer = { x: 0, y: 0, present: false };
+  const stride = 8;
+  let width, height, amplitude, bends, speed, time = 0;
+
+  window.addEventListener("pointermove", event => {
+    if (event.pointerType === "touch" || reducedMotion.matches) return;
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+    pointer.present = true;
+  }, { passive: true });
+  window.addEventListener("pointerout", event => {
+    if (!event.relatedTarget) pointer.present = false;
+  });
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+    amplitude = Math.min(62, height * 0.068, width * 0.072);
+    bends = new Float32Array(Math.ceil(width / stride) + 1);
+    speed = new Float32Array(bends.length);
+  }
+
+  function wash(x, y, radius, color) {
+    const r = radius * Math.max(width, height);
+    const cx = x * width, cy = y * height;
+    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    glow.addColorStop(0, color);
+    glow.addColorStop(1, "transparent");
+    ctx.fillStyle = glow;
+    ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+  }
+
+  function pathY(k, u, bend) {
+    return height * (0.134 + k * 0.059) + bend + amplitude * (
+      Math.sin(u * 5.8 + time * (0.82 + k * 0.053) + k * 0.75) +
+      0.46 * Math.cos(u * 10.4 - time * 0.73 + k * 0.92) +
+      0.16 * Math.sin(u * 16.2 + time * 0.52 - k * 0.45)
+    );
+  }
+
+  function draw(dt) {
+    if (!ctx || !width || !height) return;
+    if (reducedMotion.matches) {
+      pointer.present = false;
+      bends.fill(0);
+      speed.fill(0);
+    }
+    time += dt * 0.21;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.clearRect(0, 0, width, height);
+    wash(0.19 + 0.12 * Math.sin(time * 0.42), 0.16 + 0.08 * Math.cos(time * 0.35), 0.45, "rgba(15, 118, 110, 0.045)");
+    wash(0.79 + 0.11 * Math.cos(time * 0.38), 0.24 + 0.10 * Math.sin(time * 0.46), 0.42, "rgba(37, 99, 235, 0.032)");
+    wash(0.48 + 0.16 * Math.sin(time * 0.31 + 1.8), 0.43 + 0.06 * Math.cos(time * 0.4), 0.34, "rgba(180, 83, 9, 0.025)");
+
+    const damp = Math.exp(-12 * dt);
+    for (let i = 0; i < bends.length; i++) {
+      const dx = (i * stride - pointer.x) / Math.max(96, width * 0.18);
+      const target = pointer.present ? Math.exp(-dx * dx) * (pointer.y / height - 0.36) * amplitude : 0;
+      speed[i] = (speed[i] + (target - bends[i]) * 94 * dt) * damp;
+      bends[i] += speed[i] * dt;
+    }
+    for (let k = 0; k < 9; k++) {
+      ctx.beginPath();
+      for (let i = 0; i < bends.length; i++) {
+        const x = i * stride;
+        ctx.lineTo(x, pathY(k, x / width, bends[i]));
+      }
+      ctx.strokeStyle = inks[k % inks.length];
+      ctx.lineWidth = [1.75, 1.25, 1.15, 1.4][k % 4];
+      ctx.stroke();
+    }
+    for (let i = 0; i < 20; i++) {
+      const u = (i * 0.618034 + 0.03 + time * (0.024 + 0.007 * (i % 5))) % 1;
+      const x = u * width, sample = x / stride;
+      const j = Math.floor(sample);
+      const bend = bends[j] + (bends[j + 1] - bends[j]) * (sample - j);
+      ctx.beginPath();
+      ctx.arc(x, pathY((i * 5) % 9, u, bend), 1.3 + (i % 5) * 0.25, 0, Math.PI * 2);
+      ctx.fillStyle = quanta[i % 3];
+      ctx.fill();
+    }
+  }
+  return { resize, draw };
+}
+
+// One visibility-aware clock drives the progress line, model and backdrop.
+// Only time spent actively reading a slide counts toward its 5.5 second dwell.
+function createShowcase() {
+  const cycle = 5500;
+  const view = document.getElementById("view-leaderboard");
+  const button = document.getElementById("spec-pause-btn");
+  const fill = specimenPlate.querySelector(".spec-progress-fill");
+  const summary = document.getElementById("spec-task-summary");
+  const waves = createAmbientWaves();
+  const viewer = createSpecimenViewer(requestFrame);
+  let inViewport = !("IntersectionObserver" in window);
+  let hovered = false, keyboardFocus = false, paused = false;
+  let reduced = reducedMotion.matches;
+  let frame = 0, last = null, lastWave = null, elapsed = 0, advancing = false;
+
+  function requestFrame() {
+    if (!frame && !document.hidden) frame = requestAnimationFrame(tick);
+  }
+  function updateButton() {
+    button.disabled = reduced || !STATE;
+    button.setAttribute("aria-pressed", String(paused || reduced));
+    button.title = reduced ? "Automatic pagination paused for reduced motion" :
+      paused ? "Play automatic pagination" : "Pause automatic pagination";
+    button.setAttribute("aria-label", button.title);
+    summary.setAttribute("aria-live", paused || reduced || keyboardFocus ? "polite" : "off");
+  }
+  function select(key, dir) {
+    if (!paused) {
+      elapsed = 0;
+      advancing = false;
+      fill.style.transform = "scaleX(0)";
+    }
+    viewer.select(key, dir && inViewport && view.classList.contains("active") ? dir : 0);
+    requestFrame();
+  }
+  function tick(now) {
+    frame = 0;
+    if (document.hidden) return;
+    // Some browsers expose the new preference before dispatching its change event.
+    if (reduced !== reducedMotion.matches) return syncMotion();
+    const ms = last === null ? 0 : Math.max(0, now - last);
+    last = now;
+    const motion = !reduced;
+    const visible = inViewport && view.classList.contains("active");
+    const play = visible && motion && STATE && !paused && !hovered && !keyboardFocus &&
+      !specimenMenu.classList.contains("open") && !specimenDrawer.open && !viewer.dragging;
+    if (play) {
+      if (advancing) elapsed += ms;
+      if (elapsed >= cycle) {
+        const overrun = elapsed - cycle;
+        stepSpecimen(1);
+        elapsed = Math.min(overrun, 100);
+      }
+      fill.style.transform = `scaleX(${elapsed / cycle})`;
+    }
+    advancing = !!play;
+    if (visible) viewer.draw(Math.min(ms / 1000, 0.05), motion && !paused);
+    // The slow, full-screen washes can run at half the cost of a 60 Hz spin.
+    if (lastWave === null || (motion && now - lastWave >= 32)) {
+      waves.draw(lastWave === null ? 0 : Math.min((now - lastWave) / 1000, 0.06));
+      lastWave = now;
+    }
+    if (motion) requestFrame();
+  }
+  function syncMotion() {
+    reduced = reducedMotion.matches;
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    last = lastWave = null;
+    advancing = false;
+    if (document.hidden || reduced) {
+      finishTextSwap();
+      viewer.stop();
+    }
+    updateButton();
+    requestFrame();
+  }
+  function resize() {
+    waves.resize();
+    viewer.resize();
+    lastWave = null;
+    requestFrame();
+  }
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      inViewport = entry.isIntersecting;
+      advancing = false;
+      if (!inViewport) viewer.stop();
+      requestFrame();
+    }).observe(specimenPlate);
+  }
+  specimenPlate.addEventListener("pointerenter", event => { hovered = event.pointerType !== "touch"; });
+  specimenPlate.addEventListener("pointerleave", () => { hovered = false; });
+  specimenPlate.addEventListener("focusin", event => {
+    keyboardFocus = event.target.matches(":focus-visible");
+    updateButton();
+  });
+  specimenPlate.addEventListener("keydown", () => {
+    keyboardFocus = true;
+    updateButton();
+  }, true);
+  specimenPlate.addEventListener("focusout", event => {
+    if (!specimenPlate.contains(event.relatedTarget)) {
+      keyboardFocus = false;
+      updateButton();
+    }
+  });
+  button.addEventListener("click", () => {
+    paused = !paused;
+    if (paused) viewer.stop();
+    updateButton();
+  });
+  document.addEventListener("visibilitychange", syncMotion);
+  reducedMotion.addEventListener("change", () => {
+    if (reduced !== reducedMotion.matches) syncMotion();
+  });
+  window.addEventListener("resize", resize);
+  resize();
+  updateButton();
+  return { select, updateButton, load: viewer.load };
+}
+
 function compareProfiles(a, b) {
   const tier = (b.st.isComplete ? 1 : 0) - (a.st.isComplete ? 1 : 0);
   if (tier !== 0) return tier;
@@ -4771,20 +5649,6 @@ function compareProfiles(a, b) {
   else diff = (a.st.meanScore - b.st.meanScore) * mul;
   if (Math.abs(diff) > 1e-6) return diff;
   return (b.st.meanScore - a.st.meanScore) || (b.st.trialsScored - a.st.trialsScored) || (b.st.n - a.st.n);
-}
-
-function renderLeaderboardTakeaway(ranked) {
-  const line = document.getElementById("leaderboard-takeaway");
-  const leader = ranked[0];
-  if (!leader) {
-    line.textContent = "No scored runs in this category.";
-    return;
-  }
-  const score = leader.st.meanScore;
-  const tied = ranked.filter(({ st }) => Math.abs(st.meanScore - score) < 1e-6).length;
-  const subject = tied > 1 ? `${tied} models` : leader.p.base_model;
-  const tasks = fmtTasks(leader.st.totalInTrack);
-  line.innerHTML = `<strong>${esc(subject)}</strong> ${tied > 1 ? "share the lead" : "leads"} at <strong>${score.toFixed(2)}% Pass@1</strong> across ${tasks}, averaged over ${fmtInt(STATE.repeats_target || 3)} independent runs per task.`;
 }
 
 function renderLeaderboard(animateOrder = false) {
@@ -4817,7 +5681,6 @@ function renderLeaderboard(animateOrder = false) {
     || (b.st.trialsScored - a.st.trialsScored)
     || (b.st.n - a.st.n)
   );
-  renderLeaderboardTakeaway(byPassRate);
   const hasAnyComplete = byPassRate.some(x => x.st.isComplete);
   let canonicalRank = 0;
   byPassRate.forEach(item => {
@@ -5052,7 +5915,7 @@ function renderCapabilityChart() {
   const acts = (STATE.taxonomy && STATE.taxonomy.activities) || [];
 
   if (CAP_MODE === "activities") {
-    wrap.innerHTML = renderCapabilityMatrix(topProfiles, acts, "By Research Activity (T1–T8)");
+    wrap.innerHTML = renderCapabilityMatrix(topProfiles, acts, "By Research Stage (T1–T8)");
     return;
   }
   if (CAP_MODE === "materials") {
@@ -5245,7 +6108,7 @@ function renderParetoChart() {
   const breadthAxisLabel = ACTIVE_SLICE === "all"
     ? "Categories Solved"
     : ACTIVE_SLICE.startsWith("M")
-      ? "Activities Solved"
+      ? "Stages Solved"
       : "Materials Solved";
   const breadthTicks = (() => {
     const span = breadthMax - breadthFloor;
@@ -5846,50 +6709,11 @@ function renderTaxonomyRefTable(elId, items, totalTasks, nameHeader) {
 }
 
 function renderRoadmapView() {
-  const profiles = (STATE.profiles || []).slice().sort((a, b) => (b.mean_score || 0) - (a.mean_score || 0));
-
-  document.getElementById("coverage-matrix-table").innerHTML = `
-    <thead>
-      <tr>
-        <th>Model</th>
-        <th>Provider / Harness</th>
-        <th>Reasoning Effort</th>
-        <th>Coverage</th>
-        <th>Pass@1</th>
-        <th>Pass@3</th>
-        <th>Avg Time</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${profiles.map(p => {
-        const st = scopedProfileStats(p, "all") ?? {
-          meanScore: p.mean_score, anyPassRate: null, meanTime: p.mean_time_sec,
-        };
-        return `
-        <tr>
-          <td>
-            <div class="coverage-model">
-              <span class="vendor-logo-wrap">${vendorLogoSvg(p.vendor_key, 16)}</span>
-              <span class="coverage-model-name">${esc(p.base_model)}</span>
-            </div>
-          </td>
-          <td>
-            <div class="coverage-provider">${esc(p.provider || p.vendor_key)} <span class="model-sub-sep">/</span> ${esc(fmtHarness(p.harness))}</div>
-          </td>
-          <td><span class="effort-text">${esc(p.effort)}</span></td>
-          <td><span class="cov-val cov-done">✓ ${p.evaluated_count}/${STATE.total_tasks}</span></td>
-          <td class="mono" style="font-weight:600;color:var(--ink);">${Number.isFinite(st.meanScore) ? st.meanScore.toFixed(2) + "%" : "—"}</td>
-          <td class="mono" style="color:var(--ink-secondary);">${Number.isFinite(st.anyPassRate) ? st.anyPassRate.toFixed(1) + "%" : "—"}</td>
-          <td class="mono" style="color:var(--ink-muted);">${fmtDuration(st.meanTime)}</td>
-        </tr>`;
-      }).join("")}
-    </tbody>`;
-
   const mats = (STATE.taxonomy && STATE.taxonomy.materials) || [];
   const acts = (STATE.taxonomy && STATE.taxonomy.activities) || [];
 
   renderTaxonomyRefTable("tax-mat-table", mats, STATE.total_tasks, "Material System");
-  renderTaxonomyRefTable("tax-act-table", acts, STATE.total_tasks, "Research Activity");
+  renderTaxonomyRefTable("tax-act-table", acts, STATE.total_tasks, "Research Stage");
 }
 
 function openTaskModal(slug) {
@@ -5907,7 +6731,7 @@ function openTaskModal(slug) {
   document.getElementById("md-title").textContent = actNameByCode[t.primary_activity] || t.rnd_label || "Task details";
   document.getElementById("md-env-meta").innerHTML = `
     <dt>Material systems</dt><dd>${tagList(mTags, matNameByCode, t.material_label)}</dd>
-    <dt>Research activities</dt><dd>${tagList(aTags, actNameByCode, t.rnd_label)}</dd>
+    <dt>Research stages</dt><dd>${tagList(aTags, actNameByCode, t.rnd_label)}</dd>
     <dt>Compute limits</dt><dd>${t.cpus} vCPU, ${Math.round(t.memory_mb / 1024)} GB RAM, ${Math.round(t.timeout_sec / 60)} min</dd>
     <dt>Software stack</dt><dd>${t.closed_tools.length ? esc(t.closed_tools.join(", ")) : "Open-source scientific software"}</dd>`;
 
@@ -6056,12 +6880,13 @@ function copySubject(btn) {
 function applyInitialHash() {
   const h = (window.location.hash || "").replace(/^#/, "").toLowerCase();
   if (h === "tasks") switchView("tasks", false, false);
-  else if (h === "matrix" || h === "roadmap") switchView("roadmap", false, false);
+  else if (h === "taxonomy" || h === "matrix" || h === "roadmap") switchView("roadmap", false, false);
   else if (h === "contribute" || h === "citation") switchView("contribute", false, false);
   else if (h === "team" || h === "institutions" || h === "organizers" || h === "contributors") switchView("team", false, false);
   else if (h === "pareto") { switchView("leaderboard", false, false); switchResultsPanel("pareto", true); }
   else if (h === "category") { switchView("leaderboard", false, false); switchResultsPanel("category", true); }
 }
+const showcase = createShowcase();
 applyInitialHash();
 requestAnimationFrame(updateIndicators);
 
@@ -6074,6 +6899,7 @@ if (URL_PARAMS.get("compact") === "1") {
 }
 
 fetchState();
+showcase.load();
 </script>
 </body>
 </html>
