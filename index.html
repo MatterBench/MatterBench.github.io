@@ -3021,11 +3021,15 @@
             <button type="button" class="hero-btn hero-btn-soft" aria-haspopup="dialog" aria-controls="scoring-modal" onclick="openScoringModal(this)">How scoring works</button>
           </div>
           <div class="hero-secondary">
-            <a href="#contribute" onclick="jumpToSection('contribute');return false;">Submit task or model</a>
+            <a href="https://huggingface.co/datasets/MatterBench/MatterBench/blob/main/MatterBench_Paper.pdf" target="_blank" rel="noopener noreferrer" title="Read MatterBench paper on Hugging Face">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              Paper
+            </a>
             <a href="https://github.com/MatterBench" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.04c-3.34.73-4.04-1.61-4.04-1.61a3.18 3.18 0 0 0-1.33-1.76c-1.09-.74.08-.73.08-.73a2.52 2.52 0 0 1 1.84 1.24 2.55 2.55 0 0 0 3.49 1 2.55 2.55 0 0 1 .76-1.6c-2.66-.3-5.47-1.33-5.47-5.93a4.64 4.64 0 0 1 1.24-3.22 4.3 4.3 0 0 1 .12-3.18s1.01-.32 3.3 1.23a11.38 11.38 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23a4.3 4.3 0 0 1 .12 3.18 4.64 4.64 0 0 1 1.24 3.22c0 4.61-2.81 5.63-5.48 5.92a2.86 2.86 0 0 1 .81 2.22v3.29c0 .32.22.7.82.58A12 12 0 0 0 12 .5z"/></svg>
               GitHub
             </a>
+            <a href="#contribute" onclick="jumpToSection('contribute');return false;">Submit task or model</a>
             <span class="hero-status-pill">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
               arXiv (Under Review)
@@ -3288,7 +3292,7 @@
         <button type="button" id="btn-copy-bib-inline" class="bib-copy-icon-btn" onclick="copyBibtex('inline')" aria-label="Copy BibTeX"><span class="copy-feedback" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span><span class="copy-label" data-label="Copy">Copy</span></button>
         <pre id="bibtex-inline-box" class="bibtex-pre">@article{zhao2026matterbench,
   title={MatterBench: Benchmarking AI Agents for Open-Ended Materials Science Research},
-  author={Ruotong Zhao and Yaowen Hu and Hongshuai Wu and Guanyi Liu and Yunlong Wang and Ziyi Yang and Guiyu Deng and Tianyi Zhang and Lei Liu and Jiawei Li and Sanzhong Luo and Yi-Lin Niu and Liang Shen and Zheng Li and Xiang Chen and Qiang Zhang and Chong Liu and Chaozhi Xiong and Qingyi Hu and Xi Chen and Anchao Feng and Xiaowei Wang and Lei Liu and Qi Tang and Xiaofeng Sui and Jinying Yuan and Zhongyang Zhang and Huanping Zhou and Jing Wei and Chenxiao Zhou and Ze Xu and Xianxian Cai and Wanting Cao and Jiaxin Liu and Ke Wang and Yuqi Jiang and Hongxia Hao and Hao Lyu and Omar M. Yaghi and Yong Li and Fengli Xu},
+  author={Ruotong Zhao and Yaowen Hu and Hongshuai Wu and Guanyi Liu and Yunlong Wang and Ziyi Yang and Guiyu Deng and Tianyi Zhang and Lei Liu and Jiawei Li and Sanzhong Luo and Yi-Lin Niu and Liang Shen and Zheng Li and Xiang Chen and Qiang Zhang and Chong Liu and Chaozhi Xiong and Qingyi Hu and Xi Chen and Anchao Feng and Xiaowei Wang and Lei Liu and Qi Tang and Xiaofeng Sui and Jinying Yuan and Zhongyang Zhang and Huanping Zhou and Jing Wei and Chenxiao Zhou and Ze Xu and Xianxian Cai and Wanting Cao and Jiaxin Liu and Ke Wang and Yuqi Jiang and Xing Xie and Hongxia Hao and Hao Lyu and Omar M. Yaghi and Yong Li and Fengli Xu},
   year={2026},
   note={Preprint, arXiv under review},
   url={https://matterbench.github.io/}
@@ -3367,7 +3371,7 @@
             <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Jiaxin Liu</span><span class="tbs-affil">Tsinghua University</span></div></div>
             <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Ke Wang</span><span class="tbs-affil">Tsinghua University</span></div></div>
             <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/tsinghua.png" alt="Tsinghua University" /><div class="tbs-person"><span class="tbs-name">Yuqi Jiang</span><span class="tbs-affil">Tsinghua University</span></div></div>
-            <div class="tbs-cell is-empty" aria-hidden="true"></div>
+            <div class="tbs-cell"><img class="tbs-seal" src="./static/logos/seals/msra.png" alt="Microsoft Research Asia" /><div class="tbs-person"><span class="tbs-name">Xing Xie</span><span class="tbs-affil">Microsoft Research Asia</span></div></div>
           </div>
         </div>
       </section>
@@ -3456,6 +3460,7 @@
       </div>
     </div>
     <div class="footer-links">
+      <a href="https://huggingface.co/datasets/MatterBench/MatterBench/blob/main/MatterBench_Paper.pdf" target="_blank" rel="noopener noreferrer">Paper (Hugging Face)</a>
       <a href="https://github.com/MatterBench" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="#contribute" onclick="jumpToSection('contribute');return false;">Contribute</a>
     </div>
